@@ -52,11 +52,12 @@ public final class KcdXpEvents {
         }
 
         double moved;
-        boolean riding = player.isPassenger() && player.getVehicle() instanceof AbstractHorse vehicle;
-        if (riding) {
+        boolean riding;
+        if (player.isPassenger() && player.getVehicle() instanceof AbstractHorse horse) {
             // A rider is moved by the horse, so the horse's motion is what counts.
-            Vec3 motion = vehicle.getDeltaMovement();
+            Vec3 motion = horse.getDeltaMovement();
             moved = Math.sqrt(motion.x * motion.x + motion.z * motion.z);
+            riding = true;
         } else {
             if (!player.isSprinting()) {
                 return;
@@ -64,6 +65,7 @@ public final class KcdXpEvents {
             double dx = player.getX() - player.xo;
             double dz = player.getZ() - player.zo;
             moved = Math.sqrt(dx * dx + dz * dz);
+            riding = false;
         }
         if (moved <= 0.0 || moved > 1.0) {
             // Nothing moved, or a teleport: do not count it.
