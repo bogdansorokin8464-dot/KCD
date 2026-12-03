@@ -33,19 +33,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'EOF'
-          Первый вертикальный срез: каркас и RPG-системы.
+          Установка: Minecraft 1.21.1 и NeoForge 21.1.265+ (Java 21). Положите jar-файл в папку mods клиента и сервера.
 
-          - Характеристики: Сила, Ловкость, Живучесть, Красноречие (уровни 1–20, очки перков).
-          - 18 навыков первой части игры (боевые и общие).
-          - Выносливость, сытость, энергия, общий уровень и обаяние.
-          - HUD с полосками показателей и экран статистики (клавиша P).
-          - Одиночная игра и сервер: вся логика считается на сервере.
-
-          Установка: Minecraft 1.21.1 и NeoForge 21.1.265+ (Java 21). Положите kcd-0.1.0.jar в папку mods клиента и сервера.
-
-          Сборка проверена только компиляцией; в игре ещё не запускалась.
+          Мод уже запускался в одиночной игре; серверная часть проверена только компиляцией.
           EOF
           if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --title "KCD: Bohemia $GITHUB_REF_NAME" --notes-file notes.md
+            gh release create "$GITHUB_REF_NAME" --title "KCD: Bohemia $GITHUB_REF_NAME" --generate-notes --notes-file notes.md
           fi
           gh release upload "$GITHUB_REF_NAME" build/libs/*.jar --clobber

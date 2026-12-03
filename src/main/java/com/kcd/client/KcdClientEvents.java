@@ -43,7 +43,8 @@ public final class KcdClientEvents {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.options.hideGui) {
+        // The statistics screen shows the same vitals, so the HUD would only peek out beside it.
+        if (minecraft.player == null || minecraft.options.hideGui || minecraft.screen instanceof StatsScreen) {
             return;
         }
         KcdHud.render(event.getGuiGraphics(), minecraft.player);
