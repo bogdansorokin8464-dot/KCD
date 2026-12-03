@@ -8,8 +8,11 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 /**
  * Client-side mod bus listeners.
+ *
+ * <p>Listeners for events that implement {@code IModBusEvent} are registered on the mod bus
+ * automatically, so no bus has to be specified.
  */
-@EventBusSubscriber(modid = KcdMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = KcdMod.MODID, value = Dist.CLIENT)
 public final class KcdClientModEvents {
     private KcdClientModEvents() {}
 
