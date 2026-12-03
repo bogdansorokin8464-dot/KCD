@@ -9,28 +9,29 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The in-game HUD: health, stamina, nourishment and energy bars in the bottom-right corner.
+ * The in-game vitals: health, stamina, nourishment and energy in a dark plate with a gold frame,
+ * in the bottom-right corner above the hotbar. Statuses appear as tags over the plate.
  */
 public final class KcdHud {
     private static final int MARGIN = 8;
-    private static final int LABEL_WIDTH = 76;
-    private static final int BAR_WIDTH = 92;
-    private static final int BAR_HEIGHT = 5;
-    private static final int ROW_HEIGHT = 12;
-    private static final int STATUS_LINE_HEIGHT = 10;
+    private static final int PADDING = 5;
+    private static final int ICON_SIZE = 9;
+    private static final int ICON_GAP = 4;
+    private static final int BAR_WIDTH = 84;
+    private static final int BAR_HEIGHT = 7;
+    private static final int ROW_GAP = 4;
+    private static final int HOTBAR_HEIGHT = 22;
+    private static final int HOTBAR_GAP = 4;
+    private static final int STATUS_HEIGHT = 12;
+    private static final int STATUS_GAP = 3;
 
-    private static final int COLOR_HEALTH = 0xFFC62828;
-    private static final int COLOR_STAMINA = 0xFFD4B02A;
-    private static final int COLOR_NOURISHMENT = 0xFFE67E22;
-    private static final int COLOR_ENERGY = 0xFF3D8BD9;
-    private static final int COLOR_BAR_BACKGROUND = 0xFF3A3A3A;
-    private static final int COLOR_BAR_BORDER = 0xB0000000;
+    private static final int PLATE_WIDTH = PADDING * 2 + ICON_SIZE + ICON_GAP + BAR_WIDTH;
+    private static final int PLATE_HEIGHT = PADDING * 2 + 4 * BAR_HEIGHT + 3 * ROW_GAP;
 
     /** Displayed values, eased towards the synced values so the bars do not jump. */
     private static float shownHealth = -1.0F;
@@ -52,34 +53,30 @@ public final class KcdHud {
         shownNourishment = ease(shownNourishment, data.getNourishment());
         shownEnergy = ease(shownEnergy, data.getEnergy());
 
-        // Bottom-right: the bottom-left corner belongs to the chat.
-        int x = graphics.guiWidth() - MARGIN - LABEL_WIDTH - BAR_WIDTH;
-        int y = graphics.guiHeight() - MARGIN - ROW_HEIGHT * 4;
+        // Above the hotbar line, so the plate never overlaps the hotbar on a narrow window.
+        int x = graphics.guiWidth() - MARGIN - PLATE_WIDTH;
+        int y = graphics.guiHeight() - HOTBAR_HEIGHT - HOTBAR_GAP - PLATE_HEIGHT;
 
-        drawStatuses(graphics, font, data, x, y);
-        drawBar(graphics, font, x, y, "kcd.vital.health", shownHealth, maxHealth, COLOR_HEALTH);
-        drawBar(graphics, font, x, y + ROW_HEIGHT, "kcd.vital.stamina", shownStamina, staminaCap, COLOR_STAMINA);
-        drawBar(graphics, font, x, y + ROW_HEIGHT * 2, "kcd.vital.nourishment",
-                Math.min(shownNourishment, KcdPlayerData.NOURISHMENT_OVEREATING),
-                KcdPlayerData.NOURISHMENT_OVEREATING, COLOR_NOURISHMENT);
-        drawBar(graphics, font, x, y + ROW_HEIGHT * 3, "kcd.vital.energy", shownEnergy, KcdPlayerData.ENERGY_MAX, COLOR_ENERGY);
+        drawStatuses(graphics, font, data, graphics.guiWidth() - MARGIN, y - STATUS_GAP);
+
+        KcdUi.drawPlate(graphics, x, y, PLATE_WIDTH, PLATE_HEIGHT);
+
+        int iconX = x + PADDING;
+        int barX = iconX + ICON_SIZE + ICON_GAP;
+        int rowY = y + PADDING;
+        drawVital(graphics, iconX, barX, rowY, KcdUi.ICON_HEALTH, shownHealth / maxHealth, KcdUi.HEALTH);
+        rowY += BAR_HEIGHT + ROW_GAP;
+        drawVital(graphics, iconX, barX, rowY, KcdUi.ICON_STAMINA, shownStamina / staminaCap, KcdUi.STAMINA);
+        rowY += BAR_HEIGHT + ROW_GAP;
+        drawVital(graphics, iconX, barX, rowY, KcdUi.ICON_NOURISHMENT,
+                Math.min(shownNourishment, KcdPlayerData.NOURISHMENT_OVEREATING) / KcdPlayerData.NOURISHMENT_OVEREATING,
+                KcdUi.NOURISHMENT);
+        rowY += BAR_HEIGHT + ROW_GAP;
+        drawVital(graphics, iconX, barX, rowY, KcdUi.ICON_ENERGY, shownEnergy / KcdPlayerData.ENERGY_MAX, KcdUi.ENERGY);
     }
 
-    private static void drawBar(GuiGraphics graphics, Font font, int x, int y, String labelKey,
-                                float value, float max, int color) {
-        graphics.drawString(font, Component.translatable(labelKey), x, y, 0xFFE0E0E0, true);
-
-        int barX = x + LABEL_WIDTH;
-        graphics.fill(barX - 1, y - 1, barX + BAR_WIDTH + 1, y + BAR_HEIGHT + 1, COLOR_BAR_BORDER);
-        graphics.fill(barX, y, barX + BAR_WIDTH, y + BAR_HEIGHT, COLOR_BAR_BACKGROUND);
-
-        int filled = Mth.clamp(Math.round(BAR_WIDTH * (value / max)), 0, BAR_WIDTH);
-        if (filled > 0) {
-            graphics.fill(barX, y, barX + filled, y + BAR_HEIGHT, color);
-        }
-    }
-
-    private static void drawStatuses(GuiGraphics graphics, Font font, KcdPlayerData data, int x, int y) {
+    /** The active statuses, in the order they are stacked. */
+    public static List<Component> statuses(KcdPlayerData data) {
         List<Component> statuses = new ArrayList<>();
         if (data.isWinded()) {
             statuses.add(Component.translatable("kcd.status.winded").withStyle(ChatFormatting.RED));
@@ -93,11 +90,25 @@ public final class KcdHud {
         if (DerivedStats.isOvereating(data)) {
             statuses.add(Component.translatable("kcd.status.overeating").withStyle(ChatFormatting.YELLOW));
         }
+        return statuses;
+    }
 
-        int statusY = y - 2 - statuses.size() * STATUS_LINE_HEIGHT;
-        for (Component status : statuses) {
-            graphics.drawString(font, status, x, statusY, 0xFFFFFFFF, true);
-            statusY += STATUS_LINE_HEIGHT;
+    private static void drawVital(GuiGraphics graphics, int iconX, int barX, int y, String[] icon,
+                                  float fraction, KcdUi.BarColors colors) {
+        KcdUi.drawIcon(graphics, iconX, y - 1, icon, colors.base(), colors.light());
+        KcdUi.drawBar(graphics, barX, y, BAR_WIDTH, BAR_HEIGHT, fraction, colors);
+    }
+
+    /** Draws the status tags stacked upwards from the given bottom-right corner. */
+    private static void drawStatuses(GuiGraphics graphics, Font font, KcdPlayerData data, int right, int bottom) {
+        List<Component> statuses = statuses(data);
+        for (int i = statuses.size() - 1; i >= 0; i--) {
+            Component status = statuses.get(i);
+            int width = font.width(status) + 8;
+            int y = bottom - STATUS_HEIGHT;
+            KcdUi.drawPlate(graphics, right - width, y, width, STATUS_HEIGHT);
+            graphics.drawString(font, status, right - width + 4, y + 2, KcdUi.TEXT_BRIGHT);
+            bottom = y - 2;
         }
     }
 
