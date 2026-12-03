@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish the mod jar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build with Gradle
+        run: ./gradlew build --stacktrace
+
+      # The jar is attached to a GitHub release, where it can be downloaded without signing in.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          Первый вертикальный срез: каркас и RPG-системы.
+
+          - Характеристики: Сила, Ловкость, Живучесть, Красноречие (уровни 1–20, очки перков).
+          - 18 навыков первой части игры (боевые и общие).
+          - Выносливость, сытость, энергия, общий уровень и обаяние.
+          - HUD с полосками показателей и экран статистики (клавиша P).
+          - Одиночная игра и сервер: вся логика считается на сервере.
+
+          Установка: Minecraft 1.21.1 и NeoForge 21.1.265+ (Java 21). Положите kcd-0.1.0.jar в папку mods клиента и сервера.
+
+          Сборка проверена только компиляцией; в игре ещё не запускалась.
+          EOF
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --title "KCD: Bohemia $GITHUB_REF_NAME" --notes-file notes.md
+          fi
+          gh release upload "$GITHUB_REF_NAME" build/libs/*.jar --clobber
