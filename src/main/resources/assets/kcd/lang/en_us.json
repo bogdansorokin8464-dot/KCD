@@ -74,6 +74,7 @@
   "kcd.status.tired": "Tired",
   "kcd.status.overeating": "Overeating",
 
+  "kcd.message.full": "You are full and cannot eat.",
   "kcd.message.stat_level_up": "%s: level raised to %s",
   "kcd.message.skill_level_up": "%s: level raised to %s",
 

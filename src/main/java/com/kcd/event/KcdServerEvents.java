@@ -6,6 +6,7 @@ import com.kcd.command.KcdCommand;
 import com.kcd.rpg.KcdPlayerData;
 import com.kcd.rpg.KcdPlayerManager;
 import com.kcd.rpg.KcdVitalsHandler;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -65,6 +67,25 @@ public final class KcdServerEvents {
     public static void onJump(LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             KcdVitalsHandler.onJump(player);
+        }
+    }
+
+    /** Tells a full character that they cannot eat. */
+    @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.isCreative() || player.isSpectator()) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        FoodProperties food = stack.getFoodProperties(player);
+        if (food == null || food.canAlwaysEat()) {
+            return;
+        }
+        if (KcdPlayerManager.get(player).getNourishment() >= KcdPlayerData.NOURISHMENT_OVEREATING) {
+            player.displayClientMessage(Component.translatable("kcd.message.full"), true);
         }
     }
 

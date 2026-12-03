@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The in-game HUD: health, stamina, nourishment and energy bars in the bottom-left corner.
+ * The in-game HUD: health, stamina, nourishment and energy bars in the bottom-right corner.
  */
 public final class KcdHud {
     private static final int MARGIN = 8;
@@ -52,7 +52,8 @@ public final class KcdHud {
         shownNourishment = ease(shownNourishment, data.getNourishment());
         shownEnergy = ease(shownEnergy, data.getEnergy());
 
-        int x = MARGIN;
+        // Bottom-right: the bottom-left corner belongs to the chat.
+        int x = graphics.guiWidth() - MARGIN - LABEL_WIDTH - BAR_WIDTH;
         int y = graphics.guiHeight() - MARGIN - ROW_HEIGHT * 4;
 
         drawStatuses(graphics, font, data, x, y);

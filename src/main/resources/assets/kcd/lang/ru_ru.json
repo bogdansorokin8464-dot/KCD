@@ -74,6 +74,7 @@
   "kcd.status.tired": "Усталость",
   "kcd.status.overeating": "Переедание",
 
+  "kcd.message.full": "Вы сыты и не можете есть.",
   "kcd.message.stat_level_up": "%s: уровень повышен до %s",
   "kcd.message.skill_level_up": "%s: уровень повышен до %s",
 

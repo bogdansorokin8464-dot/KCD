@@ -64,8 +64,8 @@ public final class KcdConfig {
                 .comment("Stamina drained per second while swimming.")
                 .defineInRange("swimDrainPerSecond", 2.0, 0.0, 100.0);
         JUMP_COST = BUILDER
-                .comment("Stamina consumed by a single jump.")
-                .defineInRange("jumpCost", 4.0, 0.0, 100.0);
+                .comment("Stamina consumed by a single jump. Keep it low: auto-jump makes players jump constantly.")
+                .defineInRange("jumpCost", 1.0, 0.0, 100.0);
         STAMINA_REGEN_DELAY_SECONDS = BUILDER
                 .comment("Seconds without spending stamina before regeneration starts.")
                 .defineInRange("regenDelaySeconds", 1.5, 0.0, 60.0);
@@ -142,7 +142,7 @@ public final class KcdConfig {
     }
 
     public static double jumpCost() {
-        return get(JUMP_COST, 4.0);
+        return get(JUMP_COST, 1.0);
     }
 
     public static int staminaRegenDelayTicks() {

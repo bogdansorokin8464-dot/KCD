@@ -28,7 +28,7 @@ public final class KcdVitalsHandler {
     /** Called every server tick for every player. */
     public static void tick(ServerPlayer player) {
         KcdPlayerData data = KcdPlayerManager.get(player);
-        neutralizeVanillaHunger(player);
+        neutralizeVanillaHunger(player, data);
 
         float cap = DerivedStats.maxStamina(data, player);
         data.setStaminaCap(cap);
@@ -137,13 +137,17 @@ public final class KcdVitalsHandler {
     }
 
     /**
-     * Keeps the vanilla food bar full and inactive. The mod has its own nourishment system, so the
+     * Keeps the vanilla food bar out of the way. The mod has its own nourishment system, so the
      * vanilla one must neither starve the player nor grant regeneration or sprint penalties.
+     *
+     * <p>The food level is kept at 19 while the character can still eat and at 20 once full: vanilla
+     * refuses to start eating at level 20, which is exactly the "you are full" rule of the original
+     * game.
      */
-    private static void neutralizeVanillaHunger(Player player) {
+    private static void neutralizeVanillaHunger(Player player, KcdPlayerData data) {
         FoodData food = player.getFoodData();
-        food.setFoodLevel(20);
-        food.setSaturation(5.0F);
+        food.setFoodLevel(data.getNourishment() >= KcdPlayerData.NOURISHMENT_OVEREATING ? 20 : 19);
+        food.setSaturation(0.0F);
         food.setExhaustion(0.0F);
     }
 }
