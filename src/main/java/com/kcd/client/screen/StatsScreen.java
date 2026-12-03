@@ -77,54 +77,68 @@ public class StatsScreen extends Screen {
         if (player == null) {
             return;
         }
+        // The background blur is applied to everything already drawn, so it has to come first.
+        super.render(graphics, mouseX, mouseY, partialTick);
+
         KcdPlayerData data = KcdPlayerManager.get(player);
         Font font = this.font;
 
         graphics.fill(0, 0, this.width, this.height, COLOR_BACKDROP);
 
-        int panelWidth = Math.min(PANEL_WIDTH, this.width - 8);
-        int panelHeight = Math.min(PANEL_HEIGHT, this.height - 8);
-        int left = (this.width - panelWidth) / 2;
-        int top = (this.height - panelHeight) / 2;
+        // The panel keeps its layout and shrinks as a whole when the window is too small.
+        float scale = Mth.clamp(Math.min((this.width - 8) / (float) PANEL_WIDTH,
+                (this.height - 8) / (float) PANEL_HEIGHT), 0.1F, 1.0F);
+        int panelLeft = (this.width - Math.round(PANEL_WIDTH * scale)) / 2;
+        int panelTop = (this.height - Math.round(PANEL_HEIGHT * scale)) / 2;
+        int localMouseX = Math.round((mouseX - panelLeft) / scale);
+        int localMouseY = Math.round((mouseY - panelTop) / scale);
 
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, COLOR_PANEL);
-        graphics.fill(left, top, left + panelWidth, top + 1, COLOR_PANEL_BORDER);
-        graphics.fill(left, top + panelHeight - 1, left + panelWidth, top + panelHeight, COLOR_PANEL_BORDER);
-        graphics.fill(left, top, left + 1, top + panelHeight, COLOR_PANEL_BORDER);
-        graphics.fill(left + panelWidth - 1, top, left + panelWidth, top + panelHeight, COLOR_PANEL_BORDER);
+        graphics.pose().pushPose();
+        graphics.pose().translate(panelLeft, panelTop, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        try {
+            int panelWidth = PANEL_WIDTH;
+            int panelHeight = PANEL_HEIGHT;
 
-        graphics.drawString(font, this.title, left + PADDING, top + TITLE_Y, COLOR_SECTION);
-        Component level = Component.translatable("kcd.screen.stats.level", data.getMainLevel());
-        graphics.drawString(font, level, left + panelWidth - PADDING - font.width(level), top + TITLE_Y, COLOR_TEXT);
+            graphics.fill(0, 0, panelWidth, panelHeight, COLOR_PANEL);
+            graphics.fill(0, 0, panelWidth, 1, COLOR_PANEL_BORDER);
+            graphics.fill(0, panelHeight - 1, panelWidth, panelHeight, COLOR_PANEL_BORDER);
+            graphics.fill(0, 0, 1, panelHeight, COLOR_PANEL_BORDER);
+            graphics.fill(panelWidth - 1, 0, panelWidth, panelHeight, COLOR_PANEL_BORDER);
 
-        int columnWidth = (panelWidth - 2 * PADDING - 2 * COLUMN_GAP) / 3;
-        int x0 = left + PADDING;
-        int x1 = x0 + columnWidth + COLUMN_GAP;
-        int x2 = x1 + columnWidth + COLUMN_GAP;
+            graphics.drawString(font, this.title, PADDING, TITLE_Y, COLOR_SECTION);
+            Component level = Component.translatable("kcd.screen.stats.level", data.getMainLevel());
+            graphics.drawString(font, level, panelWidth - PADDING - font.width(level), TITLE_Y, COLOR_TEXT);
 
-        graphics.drawString(font, Component.translatable("kcd.screen.stats.stats"), x0, top + HEADER_Y, COLOR_SECTION);
-        graphics.drawString(font, Component.translatable("kcd.screen.stats.combat"), x1, top + HEADER_Y, COLOR_SECTION);
-        graphics.drawString(font, Component.translatable("kcd.screen.stats.skills"), x2, top + HEADER_Y, COLOR_SECTION);
+            int columnWidth = (panelWidth - 2 * PADDING - 2 * COLUMN_GAP) / 3;
+            int x0 = PADDING;
+            int x1 = x0 + columnWidth + COLUMN_GAP;
+            int x2 = x1 + columnWidth + COLUMN_GAP;
 
-        buildEntries(data, x0, x1, x2, top + ROWS_Y, columnWidth);
+            graphics.drawString(font, Component.translatable("kcd.screen.stats.stats"), x0, HEADER_Y, COLOR_SECTION);
+            graphics.drawString(font, Component.translatable("kcd.screen.stats.combat"), x1, HEADER_Y, COLOR_SECTION);
+            graphics.drawString(font, Component.translatable("kcd.screen.stats.skills"), x2, HEADER_Y, COLOR_SECTION);
 
-        Entry hovered = null;
-        for (Entry entry : entries) {
-            entry.hovered = isHovered(entry, mouseX, mouseY);
-            if (entry.hovered) {
-                hovered = entry;
+            buildEntries(data, x0, x1, x2, ROWS_Y, columnWidth);
+
+            Entry hovered = null;
+            for (Entry entry : entries) {
+                entry.hovered = isHovered(entry, localMouseX, localMouseY);
+                if (entry.hovered) {
+                    hovered = entry;
+                }
             }
+            Entry shown = hovered != null ? hovered : findPinned();
+
+            for (Entry entry : entries) {
+                drawEntry(graphics, font, entry, entry == shown);
+            }
+
+            drawCondition(graphics, font, data, player, x0, CONDITION_HEADER_Y, CONDITION_ROWS_Y, columnWidth);
+            drawDetails(graphics, font, shown, PADDING, DETAILS_Y, panelWidth - 2 * PADDING);
+        } finally {
+            graphics.pose().popPose();
         }
-        Entry shown = hovered != null ? hovered : findPinned();
-
-        for (Entry entry : entries) {
-            drawEntry(graphics, font, entry, entry == shown);
-        }
-
-        drawCondition(graphics, font, data, player, x0, top + CONDITION_HEADER_Y, top + CONDITION_ROWS_Y, columnWidth);
-        drawDetails(graphics, font, shown, left + PADDING, top + DETAILS_Y, panelWidth - 2 * PADDING);
-
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -268,32 +282,34 @@ public class StatsScreen extends Screen {
 
         int textX = x + 4;
         int textY = y + 3;
+        Component description;
         if (entry == null) {
-            graphics.drawString(font, Component.translatable("kcd.screen.stats.hint"), textX, textY, COLOR_TEXT_DIM);
-            return;
-        }
-
-        MutableComponent title = Component.translatable(entry.nameKey).withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(" — ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.translatable("kcd.screen.stats.level_value", entry.level).withStyle(ChatFormatting.WHITE));
-        if (entry.level >= RpgLevel.MAX) {
-            title.append(Component.literal("  "))
-                    .append(Component.translatable("kcd.screen.stats.max_level").withStyle(ChatFormatting.GREEN));
+            description = Component.translatable("kcd.screen.stats.hint");
         } else {
-            title.append(Component.literal("  "))
-                    .append(Component.translatable("kcd.screen.stats.xp", entry.xp, entry.xpToNext).withStyle(ChatFormatting.GRAY));
+            MutableComponent title = Component.translatable(entry.nameKey).withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(" — ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Component.translatable("kcd.screen.stats.level_value", entry.level).withStyle(ChatFormatting.WHITE));
+            if (entry.level >= RpgLevel.MAX) {
+                title.append(Component.literal("  "))
+                        .append(Component.translatable("kcd.screen.stats.max_level").withStyle(ChatFormatting.GREEN));
+            } else {
+                title.append(Component.literal("  "))
+                        .append(Component.translatable("kcd.screen.stats.xp", entry.xp, entry.xpToNext).withStyle(ChatFormatting.GRAY));
+            }
+            if (entry.perkPoints > 0) {
+                title.append(Component.literal("  "))
+                        .append(Component.translatable("kcd.screen.stats.perk_points", entry.perkPoints).withStyle(ChatFormatting.YELLOW));
+            }
+            graphics.drawString(font, title, textX, textY, COLOR_TEXT_BRIGHT);
+            description = Component.translatable(entry.descriptionKey);
+            textY += 11;
         }
-        if (entry.perkPoints > 0) {
-            title.append(Component.literal("  "))
-                    .append(Component.translatable("kcd.screen.stats.perk_points", entry.perkPoints).withStyle(ChatFormatting.YELLOW));
-        }
-        graphics.drawString(font, title, textX, textY, COLOR_TEXT_BRIGHT);
 
-        List<FormattedCharSequence> lines = font.split(Component.translatable(entry.descriptionKey), width - 8);
-        int lineY = textY + 11;
+        // Wrapped to the box: an unwrapped line runs past the panel border.
+        List<FormattedCharSequence> lines = font.split(description, width - 8);
         for (int i = 0; i < Math.min(lines.size(), 2); i++) {
-            graphics.drawString(font, lines.get(i), textX, lineY, COLOR_TEXT_DIM);
-            lineY += 10;
+            graphics.drawString(font, lines.get(i), textX, textY, COLOR_TEXT_DIM);
+            textY += 10;
         }
     }
 
