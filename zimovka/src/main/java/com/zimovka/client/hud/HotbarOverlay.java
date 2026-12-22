@@ -4,7 +4,6 @@ import com.zimovka.config.ZimovkaClientConfig;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -12,11 +11,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
-/** The hotbar as a row of pockets sewn onto a leather strap; items behave as in vanilla. */
+/** The hotbar as a row of dark tiles; items behave as in vanilla. */
 public final class HotbarOverlay implements IGuiOverlay {
     public static final HotbarOverlay INSTANCE = new HotbarOverlay();
-
-    private static final ResourceLocation VANILLA_ICONS = new ResourceLocation("textures/gui/icons.png");
 
     private HotbarOverlay() {
     }
@@ -36,15 +33,13 @@ public final class HotbarOverlay implements IGuiOverlay {
 
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, -90);
-        Hud.image(graphics, Hud.HOTBAR, center - 91, height - 22, 182, 22);
+        // The textures reach past their boxes with soft edges.
+        Hud.image(graphics, Hud.HOTBAR, center - 97, height - 28, 194, 34);
         if (!offhand.isEmpty()) {
-            if (offArm == HumanoidArm.LEFT) {
-                Hud.image(graphics, Hud.OFFHAND_LEFT, center - 91 - 29, height - 23, 29, 23);
-            } else {
-                Hud.image(graphics, Hud.OFFHAND_RIGHT, center + 91, height - 23, 29, 23);
-            }
+            int x = offArm == HumanoidArm.LEFT ? center - 120 : center + 98;
+            Hud.image(graphics, Hud.OFFHAND, x - 6, height - 28, 34, 34);
         }
-        Hud.image(graphics, Hud.SELECTION, center - 92 + player.getInventory().selected * 20, height - 23, 24, 23);
+        Hud.image(graphics, Hud.SELECTION, center - 96 + player.getInventory().selected * 20, height - 27, 32, 32);
         graphics.pose().popPose();
 
         int seed = 1;
@@ -59,11 +54,10 @@ public final class HotbarOverlay implements IGuiOverlay {
         if (minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR && minecraft.player != null) {
             float strength = minecraft.player.getAttackStrengthScale(0);
             if (strength < 1) {
-                int x = offArm == HumanoidArm.RIGHT ? center - 91 - 22 : center + 91 + 6;
-                int y = height - 20;
-                int filled = (int) (strength * 19);
-                graphics.blit(VANILLA_ICONS, x, y, 0, 94, 18, 18);
-                graphics.blit(VANILLA_ICONS, x, y + 18 - filled, 18, 112 - filled, 18, filled);
+                int x = offArm == HumanoidArm.RIGHT ? center - 91 - 14 : center + 91 + 14;
+                int y = height - 11;
+                Hud.disc(graphics, x, y, 16, 0xA8101113);
+                Hud.arc(graphics, Hud.RING, x, y, 16, strength, Hud.WHITE);
             }
         }
     }

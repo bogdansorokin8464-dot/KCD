@@ -12,7 +12,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ZimovkaNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ZimovkaMod.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -33,6 +33,7 @@ public final class ZimovkaNetwork {
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new HealthSyncPacket(health.save(),
                 (float) ColdSweatBridge.bodyTemp(player), (float) ColdSweatBridge.exposureTemp(player),
-                ColdSweatBridge.surroundings(player), health.nearHeat()));
+                (float) ColdSweatBridge.worldTemp(player), (float) ColdSweatBridge.freezingPoint(player),
+                (float) ColdSweatBridge.burningPoint(player), ColdSweatBridge.surroundings(player), health.nearHeat()));
     }
 }

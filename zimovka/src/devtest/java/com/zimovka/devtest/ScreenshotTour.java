@@ -1,13 +1,16 @@
 package com.zimovka.devtest;
 
+import com.mojang.blaze3d.platform.Window;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.zimovka.client.ClientHealth;
+import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.screen.JournalScreen;
 import com.zimovka.health.Disease;
 import com.zimovka.health.HealthCapability;
 import com.zimovka.health.Medicine;
 import com.zimovka.health.PlayerHealth;
 import com.zimovka.registry.ModItems;
+import com.zimovka.voice.Thought;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -17,6 +20,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +34,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -135,6 +140,16 @@ public final class ScreenshotTour {
         });
     }
 
+    private void think(Thought thought, int line) {
+        step(35, "think " + thought, () -> ThoughtOverlay.show(thought, line));
+    }
+
+    private void inventory(Minecraft mc, String name) {
+        step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
+        shot(name);
+        step(10, "close", () -> mc.setScreen(null));
+    }
+
     private void plan(Minecraft mc) {
         command("gamerule doDaylightCycle false");
         command("gamerule doWeatherCycle false");
@@ -149,10 +164,12 @@ public final class ScreenshotTour {
             player.getInventory().clearContent();
             Item[] hotbar = {Items.IRON_SWORD, ModItems.of(Medicine.HERBAL_TEA), ModItems.of(Medicine.BANDAGE),
                     ModItems.of(Medicine.ANTISEPTIC), ModItems.of(Medicine.FEVER_PILLS), ModItems.of(Medicine.ANTIBIOTICS),
-                    ModItems.of(Medicine.ACTIVATED_CHARCOAL), ModItems.of(Medicine.FROSTBITE_SALVE), Items.BREAD};
+                    ModItems.of(Medicine.ACTIVATED_CHARCOAL), ModItems.of(Medicine.FROSTBITE_SALVE),
+                    ForgeRegistries.ITEMS.getValue(new ResourceLocation("cold_sweat", "thermometer"))};
             for (int i = 0; i < hotbar.length; i++) {
-                player.getInventory().setItem(i, new ItemStack(hotbar[i], i == 0 ? 1 : 3 + i));
+                player.getInventory().setItem(i, new ItemStack(hotbar[i], i == 0 || i == 8 ? 1 : 3 + i));
             }
+            player.getInventory().setItem(20, new ItemStack(Items.BREAD, 12));
             player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.TORCH, 24));
             player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
             player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.CHAINMAIL_LEGGINGS));
@@ -167,6 +184,7 @@ public final class ScreenshotTour {
             player.getFoodData().setSaturation(4);
         });
         shot("01_healthy");
+        inventory(mc, "02_inventory_healthy");
 
         command("fill ~-24 ~ ~-24 ~24 ~ ~40 minecraft:snow[layers=1]");
         command("fillbiome ~-48 ~-4 ~-48 ~48 ~20 ~60 minecraft:snowy_plains");
@@ -183,7 +201,19 @@ public final class ScreenshotTour {
             health.setWetness(0.6F);
             health.setImmunity(35);
         });
-        shot("02_freezing");
+        think(Thought.FREEZING, 0);
+        shot("03_freezing");
+        inventory(mc, "04_inventory_freezing");
+        step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
+        // Over the first ailment of the panel beside the inventory.
+        step(10, "hover", () -> {
+            Window window = mc.getWindow();
+            double x = (window.getGuiScaledWidth() - 176) / 2.0 - 80;
+            double y = (window.getGuiScaledHeight() - 166) / 2.0 + 127;
+            GLFW.glfwSetCursorPos(window.getWindow(), x * window.getGuiScale(), y * window.getGuiScale());
+        });
+        shot("04b_inventory_tooltip");
+        step(10, "close", () -> mc.setScreen(null));
 
         server(40, "fever", player -> {
             Temperature.set(player, Temperature.Trait.CORE, 40);
@@ -194,18 +224,21 @@ public final class ScreenshotTour {
             health.setSeverity(Disease.POISONING, 45);
             health.setSeverity(Disease.INFECTION, 20);
             health.setImmunity(70);
-            player.setHealth(9);
+            player.setHealth(5);
         });
-        shot("03_fever_and_poison");
+        think(Thought.ILL_INFECTION, 0);
+        shot("05_fever_and_wound");
+        think(Thought.OVERHEATED, 0);
+        shot("06_thought_heat");
+        inventory(mc, "07_inventory_fever");
 
         step(10, "open journal", () -> mc.setScreen(new JournalScreen()));
-        shot("04_journal_status");
-        step(5, "open guide", () -> click((mc.screen.width - 256) / 2 + 92 + 38, (mc.screen.height - 220) / 2 + 13 + 8));
-        step(10, "guide flu", () -> click((mc.screen.width - 256) / 2 + 14 + 11,
-                (mc.screen.height - 220) / 2 + 36 + 24 * Disease.FLU.ordinal() + 11));
-        shot("05_journal_guide");
-        step(10, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
-        shot("06_inventory");
+        shot("08_journal_status");
+        step(5, "open guide", () -> click((mc.screen.width - JournalScreen.WIDTH) / 2 + 186 + 30,
+                (mc.screen.height - JournalScreen.HEIGHT) / 2 + 10 + 7));
+        step(10, "guide flu", () -> click((mc.screen.width - JournalScreen.WIDTH) / 2 + 12 + 11,
+                (mc.screen.height - JournalScreen.HEIGHT) / 2 + 36 + 25 * Disease.FLU.ordinal() + 11));
+        shot("09_journal_guide");
         step(10, "close", () -> mc.setScreen(null));
 
         server(20, "heal before tea", player -> {
@@ -217,19 +250,22 @@ public final class ScreenshotTour {
         });
         step(5, "select tea", () -> mc.player.getInventory().selected = 1);
         step(14, "start drinking", () -> mc.options.keyUse.setDown(true));
-        shot("07_drinking_tea");
+        shot("10_drinking_tea");
         step(40, "finish drinking", () -> {
         });
         step(30, "stop drinking", () -> mc.options.keyUse.setDown(false));
-        shot("08_after_tea");
+        think(Thought.WARMED, 0);
+        shot("11_after_tea");
 
         step(20, "gui scale 2", () -> {
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
         });
-        shot("09_gui_scale_2");
-        step(20, "done", () -> {
-        });
+        think(Thought.HURT, 3);
+        shot("12_gui_scale_2");
+        step(5, "open recipe book", () -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, true));
+        inventory(mc, "13_inventory_recipe_book");
+        step(20, "done", () -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, false));
     }
 
     private static void click(double x, double y) {

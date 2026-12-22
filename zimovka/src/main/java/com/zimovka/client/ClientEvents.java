@@ -8,6 +8,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.gui.overlay.NamedGuiOverlay;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
@@ -35,7 +36,7 @@ public final class ClientEvents {
                     && minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR) {
                 event.setCanceled(true);
             }
-        } else if (ZimovkaClientConfig.STATUS_BARS.get()) {
+        } else if (ZimovkaClientConfig.VITALS.get()) {
             for (VanillaGuiOverlay bar : REPLACED_BARS) {
                 if (overlay == bar.type()) {
                     event.setCanceled(true);
@@ -45,12 +46,23 @@ public final class ClientEvents {
         }
     }
 
+    /** Tooltips in the dark style of the inventory. */
+    @SubscribeEvent
+    public static void tooltips(RenderTooltipEvent.Color event) {
+        if (ZimovkaClientConfig.DARK_INVENTORY.get()) {
+            event.setBackground(0xF0101113);
+            event.setBorderStart(0xFF6A6B70);
+            event.setBorderEnd(0xFF34353A);
+        }
+    }
+
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        Thoughts.tick(minecraft);
         while (ClientSetup.JOURNAL.consumeClick()) {
             if (minecraft.screen == null && minecraft.player != null) {
                 minecraft.setScreen(new JournalScreen());
@@ -61,5 +73,11 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void leaveWorld(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientHealth.reset();
+        Thoughts.reset();
+    }
+
+    @SubscribeEvent
+    public static void respawn(ClientPlayerNetworkEvent.Clone event) {
+        Thoughts.reset();
     }
 }

@@ -1,0 +1,19 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "zimovka:oswald_medium.ttf",
+      "size": 15.0,
+      "oversample": 5,
+      "shift": [
+        0.0,
+        -1.04
+      ],
+      "skip": ""
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

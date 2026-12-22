@@ -15,6 +15,10 @@ public final class ClientHealth {
     private static float exposureTemp;
     private static Surroundings surroundings = Surroundings.COMFORT;
     private static boolean nearHeat;
+    private static float worldTemp;
+    private static float freezingPoint;
+    private static float burningPoint;
+    private static boolean synced;
 
     private ClientHealth() {
     }
@@ -32,6 +36,10 @@ public final class ClientHealth {
         exposureTemp = packet.exposureTemp();
         surroundings = packet.surroundings();
         nearHeat = packet.nearHeat();
+        worldTemp = packet.worldTemp();
+        freezingPoint = packet.freezingPoint();
+        burningPoint = packet.burningPoint();
+        synced = true;
     }
 
     public static void reset() {
@@ -39,6 +47,28 @@ public final class ClientHealth {
         exposureTemp = 0;
         surroundings = Surroundings.COMFORT;
         nearHeat = false;
+        worldTemp = 0;
+        freezingPoint = 0;
+        burningPoint = 0;
+        synced = false;
+    }
+
+    /** Whether the server has told about this player since joining. */
+    public static boolean synced() {
+        return synced;
+    }
+
+    /** Temperature of the air around, in Cold Sweat's Minecraft units. */
+    public static float worldTemp() {
+        return worldTemp;
+    }
+
+    public static float freezingPoint() {
+        return freezingPoint;
+    }
+
+    public static float burningPoint() {
+        return burningPoint;
     }
 
     /** The local player's health; never null. */

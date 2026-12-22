@@ -1,4 +1,4 @@
-package com.zimovka.client.hud;
+package com.zimovka.health;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,6 +38,11 @@ public enum BodyState {
             return WARM;
         }
         return bodyTemp < 75 ? HOT : OVERHEATED;
+    }
+
+    /** How far from normal: -3 freezing, 0 normal, 3 overheated. */
+    public int level() {
+        return ordinal() - NORMAL.ordinal();
     }
 
     public int color() {

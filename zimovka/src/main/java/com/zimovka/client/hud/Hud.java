@@ -1,41 +1,44 @@
 package com.zimovka.client.hud;
 
-import com.zimovka.health.Disease;
-import net.minecraft.client.gui.Font;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
 
-/** Textures and drawing helpers shared by the HUD and the journal. */
+/** Textures, colours and drawing helpers shared by the HUD, the inventory and the journal. */
 public final class Hud {
     public static final ResourceLocation HOTBAR = texture("hotbar");
     public static final ResourceLocation SELECTION = texture("hotbar_selection");
-    public static final ResourceLocation OFFHAND_LEFT = texture("offhand_left");
-    public static final ResourceLocation OFFHAND_RIGHT = texture("offhand_right");
-    public static final ResourceLocation BAR_FRAME = texture("bar_frame");
-    public static final ResourceLocation BAR_FROST = texture("bar_frost");
+    public static final ResourceLocation OFFHAND = texture("offhand");
     public static final ResourceLocation ICONS = texture("icons");
-    public static final ResourceLocation DISEASE_ICONS = texture("disease_icons");
-    public static final ResourceLocation PATCH = texture("patch");
-    public static final ResourceLocation THERMOMETER = texture("thermometer");
+    public static final ResourceLocation RING = texture("ring");
+    public static final ResourceLocation DISC = texture("disc");
+    public static final ResourceLocation TILE = texture("tile");
+    public static final ResourceLocation SMUDGE = texture("smudge");
+    public static final ResourceLocation PANEL = texture("panel");
+    public static final ResourceLocation INVENTORY = texture("inventory");
     public static final ResourceLocation VIGNETTE = texture("vignette");
     public static final ResourceLocation FROST = texture("frost");
 
-    /** Cells of the 9x9 icon sheet. */
-    public static final int ICON_HEART = 0;
-    public static final int ICON_HEART_FROZEN = 1;
-    public static final int ICON_HEART_POISONED = 2;
-    public static final int ICON_HEART_WITHERED = 3;
-    public static final int ICON_FOOD = 4;
-    public static final int ICON_FOOD_HUNGER = 5;
-    public static final int ICON_ARMOR = 6;
-    public static final int ICON_AIR = 7;
-    public static final int ICON_IMMUNITY = 8;
-    public static final int ICON_SNOWFLAKE = 10;
-    public static final int ICON_SUN = 11;
-    public static final int ICON_CAMPFIRE = 12;
-    public static final int ICON_PILL = 13;
-    public static final int ICON_MOUNT = 14;
-    public static final int ICON_WARNING = 15;
+    /** Off-white, the colour of text and icons. */
+    public static final int WHITE = 0xFFF0EDE6;
+    public static final int GRAY = 0xFF9C9A93;
+    public static final int RED = 0xFFE0524F;
+    public static final int YELLOW = 0xFFE6C15A;
+    public static final int GOOD = 0xFF86CFB4;
+    public static final int COLD = 0xFF9FD0F2;
+    public static final int HOT = 0xFFF0A556;
+    public static final int GOLD = 0xFFE9C46A;
 
     private Hud() {
     }
@@ -44,62 +47,177 @@ public final class Hud {
         return new ResourceLocation("zimovka", "textures/gui/hud/" + name + ".png");
     }
 
-    /** Draws a whole texture of the given size. */
+    /** Draws a whole texture stretched to the given size. */
     public static void image(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
+        RenderSystem.enableBlend();
         graphics.blit(texture, x, y, 0, 0, width, height, width, height);
     }
 
-    public static void icon(GuiGraphics graphics, int index, int x, int y) {
-        graphics.blit(ICONS, x, y, index * 9, 0, 9, 9, 144, 9);
+    /** A whole texture, tinted; any position and size. */
+    public static void image(GuiGraphics graphics, ResourceLocation texture, float x, float y, float width, float height,
+                             int color) {
+        if (color >>> 24 == 0) {
+            return;
+        }
+        tint(graphics, color);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(width / 64, height / 64, 1);
+        RenderSystem.enableBlend();
+        graphics.blit(texture, 0, 0, 0, 0, 64, 64, 64, 64);
+        graphics.pose().popPose();
+        graphics.setColor(1, 1, 1, 1);
     }
 
-    public static void diseaseIcon(GuiGraphics graphics, Disease disease, int x, int y) {
-        graphics.blit(DISEASE_ICONS, x, y, disease.ordinal() * 16, 0, 16, 16, 16 * Disease.values().length, 16);
+    /** An icon of the given size, its top left corner at x, y. */
+    public static void icon(GuiGraphics graphics, Icon icon, float x, float y, float size, int color) {
+        if (color >>> 24 == 0) {
+            return;
+        }
+        tint(graphics, color);
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(size / 16, size / 16, 1);
+        RenderSystem.enableBlend();
+        graphics.blit(ICONS, 0, 0, 16, 16, icon.u(), icon.v(), Icon.CELL, Icon.CELL, Icon.COLUMNS * Icon.CELL, 4 * Icon.CELL);
+        graphics.pose().popPose();
+        graphics.setColor(1, 1, 1, 1);
     }
 
-    /** A thin bar on a dark background. */
-    public static void meter(GuiGraphics graphics, int x, int y, int width, int height, float fraction, int color) {
-        graphics.fill(x, y, x + width, y + height, 0xFF120D0A);
-        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF2B2119);
-        int filled = Math.round((width - 2) * Math.max(0, Math.min(1, fraction)));
+    private static void tint(GuiGraphics graphics, int color) {
+        graphics.setColor(FastColor.ARGB32.red(color) / 255F, FastColor.ARGB32.green(color) / 255F,
+                FastColor.ARGB32.blue(color) / 255F, FastColor.ARGB32.alpha(color) / 255F);
+    }
+
+    /**
+     * The part of a ring or disc texture from twelve o'clock clockwise, {@code fraction} of the way round,
+     * centred on x, y.
+     */
+    public static void arc(GuiGraphics graphics, ResourceLocation texture, float x, float y, float diameter,
+                           float fraction, int color) {
+        if (fraction <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        fraction = Math.min(1, fraction);
+        graphics.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderTexture(0, texture);
+        Matrix4f matrix = graphics.pose().last().pose();
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR_TEX);
+        vertex(buffer, matrix, x, y, 0.5F, 0.5F, color);
+        float radius = diameter * 0.502F;
+        int steps = Math.max(2, Math.round(64 * fraction));
+        for (int i = 0; i <= steps; i++) {
+            float angle = Mth.TWO_PI * fraction * i / steps;
+            float dx = Mth.sin(angle) * radius;
+            float dy = -Mth.cos(angle) * radius;
+            vertex(buffer, matrix, x + dx, y + dy, 0.5F + dx / diameter, 0.5F + dy / diameter, color);
+        }
+        BufferUploader.drawWithShader(buffer.end());
+        RenderSystem.enableCull();
+    }
+
+    private static void vertex(BufferBuilder buffer, Matrix4f matrix, float x, float y, float u, float v, int color) {
+        buffer.vertex(matrix, x, y, 0)
+                .color(FastColor.ARGB32.red(color), FastColor.ARGB32.green(color), FastColor.ARGB32.blue(color),
+                        FastColor.ARGB32.alpha(color))
+                .uv(u, v)
+                .endVertex();
+    }
+
+    /** A disc of the given diameter centred on x, y. */
+    public static void disc(GuiGraphics graphics, float x, float y, float diameter, int color) {
+        image(graphics, DISC, x - diameter / 2, y - diameter / 2, diameter, diameter, color);
+    }
+
+    /** Darkness behind white drawings, so they stay readable against snow. */
+    public static void smudge(GuiGraphics graphics, float x, float y, float width, float height, float alpha) {
+        image(graphics, SMUDGE, x - width / 2, y - height / 2, width, height, alpha(0xFFFFFFFF, alpha));
+    }
+
+    /**
+     * A round meter in the manner of survival games: a dark disc, a faint track and a bright arc with an
+     * icon in the middle.
+     */
+    public static void meter(GuiGraphics graphics, float x, float y, float size, float fraction, int ring, Icon icon,
+                             float iconSize, int iconColor) {
+        smudge(graphics, x, y, size * 1.7F, size * 1.7F, 0.6F);
+        disc(graphics, x, y, size, 0xA8101113);
+        arc(graphics, RING, x, y, size, 1, 0x38F0EDE6);
+        arc(graphics, RING, x, y, size, Mth.clamp(fraction, 0, 1), ring);
+        Hud.icon(graphics, icon, x - iconSize / 2, y - iconSize / 2, iconSize, iconColor);
+    }
+
+    /** A thin bar with a faint track. */
+    public static void bar(GuiGraphics graphics, int x, int y, int width, int height, float fraction, int color) {
+        graphics.fill(x, y, x + width, y + height, 0x50F0EDE6);
+        int filled = Math.round(width * Mth.clamp(fraction, 0, 1));
         if (filled > 0) {
-            graphics.fill(x + 1, y + 1, x + 1 + filled, y + height - 1, color);
+            graphics.fill(x, y, x + filled, y + height, color);
         }
     }
 
-    /** A translucent piece of leather with a stitched edge. */
-    public static void plate(GuiGraphics graphics, int x, int y, int width, int height) {
-        graphics.fill(x + 1, y, x + width - 1, y + height, 0xE6120D0A);
-        graphics.fill(x, y + 1, x + width, y + height - 1, 0xE6120D0A);
-        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xD0342318);
-        graphics.fill(x + 3, y + 3, x + width - 3, y + height - 3, 0xC0221A14);
-        for (int i = x + 4; i < x + width - 5; i += 5) {
-            graphics.fill(i, y + 2, i + 2, y + 3, 0x90C6AC80);
-            graphics.fill(i, y + height - 3, i + 2, y + height - 2, 0x90C6AC80);
-        }
+    public static float width(Component text) {
+        return Minecraft.getInstance().font.getSplitter().stringWidth(text);
     }
 
-    /** Severity colours of the three stages. */
+    /** Text at any position, in the font its style names. */
+    public static void text(GuiGraphics graphics, Component text, float x, float y, int color, boolean shadow) {
+        // The font renderer draws almost transparent colours opaque.
+        if (color >>> 24 < 8) {
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.drawString(Minecraft.getInstance().font, text, 0, 0, color, shadow);
+        graphics.pose().popPose();
+    }
+
+    public static void centered(GuiGraphics graphics, Component text, float x, float y, int color, boolean shadow) {
+        text(graphics, text, x - width(text) / 2, y, color, shadow);
+    }
+
+    public static void right(GuiGraphics graphics, Component text, float x, float y, int color, boolean shadow) {
+        text(graphics, text, x - width(text), y, color, shadow);
+    }
+
+    /** The colour with its alpha scaled by {@code alpha}. */
+    public static int alpha(int color, float alpha) {
+        int value = Math.round((color >>> 24) * Mth.clamp(alpha, 0, 1));
+        return value << 24 | color & 0xFFFFFF;
+    }
+
+    /** The colours of the three stages of a disease. */
     public static int stageColor(int stage) {
-        return stage == 1 ? 0xFFE8C048 : stage == 2 ? 0xFFE88C30 : 0xFFD83A30;
+        return stage == 1 ? 0xFFE0A84E : stage == 2 ? 0xFFDE6A3A : 0xFFD8403E;
     }
 
-    /** A small arrow: red and up while getting worse, green and down while healing. */
-    public static void trend(GuiGraphics graphics, int x, int y, float trend) {
+    /** A small chevron: red and up while getting worse, teal and down while healing; nothing when steady. */
+    public static void trend(GuiGraphics graphics, float x, float y, float size, float trend) {
         if (trend > 0.001F) {
-            graphics.fill(x + 2, y, x + 3, y + 1, 0xFFE8604C);
-            graphics.fill(x + 1, y + 1, x + 4, y + 2, 0xFFE8604C);
-            graphics.fill(x, y + 2, x + 5, y + 3, 0xFFE8604C);
+            icon(graphics, Icon.CHEVRON_UP, x, y, size, RED);
         } else if (trend < -0.001F) {
-            graphics.fill(x, y, x + 5, y + 1, 0xFF8CD070);
-            graphics.fill(x + 1, y + 1, x + 4, y + 2, 0xFF8CD070);
-            graphics.fill(x + 2, y + 2, x + 3, y + 3, 0xFF8CD070);
-        } else {
-            graphics.fill(x, y + 1, x + 5, y + 2, 0xFFB0B0B0);
+            icon(graphics, Icon.CHEVRON_DOWN, x, y, size, GOOD);
         }
     }
 
-    public static void centered(GuiGraphics graphics, Font font, String text, int centerX, int y, int color) {
-        graphics.drawString(font, text, centerX - font.width(text) / 2, y, color, true);
+    /** A rounded square for an affliction, coloured by its stage, with its white icon and stage. */
+    public static void tile(GuiGraphics graphics, Icon icon, int stage, float x, float y, float size) {
+        image(graphics, TILE, x, y, size, size, stageColor(stage));
+        float inner = size * 0.68F;
+        Hud.icon(graphics, icon, x + (size - inner) / 2, y + (size - inner) / 2, inner, WHITE);
+    }
+
+    /** Stage as a Roman numeral. */
+    public static String roman(int stage) {
+        return "I".repeat(Mth.clamp(stage, 1, 3));
+    }
+
+    public static String clock(int seconds) {
+        return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 }

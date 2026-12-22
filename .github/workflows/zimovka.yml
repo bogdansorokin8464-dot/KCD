@@ -106,7 +106,7 @@ jobs:
           cp ci/options.txt run-screenshots/options.txt
           echo 'earlyWindowControl = false' > run-screenshots/config/fml.toml
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runScreenshots --stacktrace 2>&1 | tee screenshots.log
-          ls run-screenshots/screenshots/09_gui_scale_2.png
+          ls run-screenshots/screenshots/13_inventory_recipe_book.png
 
       - name: Upload screenshots
         if: always() && steps.build.outcome == 'success'

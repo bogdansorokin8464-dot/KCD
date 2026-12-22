@@ -1,6 +1,10 @@
 package com.zimovka.compat;
 
 import com.momosoftworks.coldsweat.api.util.Temperature;
+import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
+import com.momosoftworks.coldsweat.common.capability.temperature.AbstractTempCap;
+import com.momosoftworks.coldsweat.config.ConfigSettings;
+import com.zimovka.config.ZimovkaClientConfig;
 import com.zimovka.health.Surroundings;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -58,10 +62,56 @@ public final class ColdSweatBridge {
         }
     }
 
+    /** Temperature of the air around the player, in Cold Sweat's Minecraft units. */
+    public static double worldTemp(Player player) {
+        return Temperature.get(player, Temperature.Trait.WORLD);
+    }
+
+    public static double freezingPoint(Player player) {
+        return Temperature.get(player, Temperature.Trait.FREEZING_POINT);
+    }
+
+    public static double burningPoint(Player player) {
+        return Temperature.get(player, Temperature.Trait.BURNING_POINT);
+    }
+
+    /** An air temperature in the degrees of the interface, calibrated as in Cold Sweat. Client only. */
+    public static int degrees(double minecraftUnits) {
+        double converted = Temperature.convert(minecraftUnits, Temperature.Units.MC, units(), true);
+        return (int) Math.round(converted) + ConfigSettings.TEMP_OFFSET.get();
+    }
+
+    /** The sign of those degrees. Client only. */
+    public static String degreeSign() {
+        return switch (units()) {
+            case C -> "°C";
+            case F -> "°F";
+            default -> "°";
+        };
+    }
+
+    private static Temperature.Units units() {
+        return switch (ZimovkaClientConfig.DEGREES.get()) {
+            case CELSIUS -> Temperature.Units.C;
+            case FAHRENHEIT -> Temperature.Units.F;
+            case COLD_SWEAT -> ConfigSettings.UNITS.get();
+        };
+    }
+
+    /**
+     * Whether the player may read the exact air temperature: Cold Sweat asks for its thermometer unless
+     * set otherwise. Client only.
+     */
+    public static boolean readsAirTemperature(Player player) {
+        return EntityTempManager.getTemperatureCap(player)
+                .map(cap -> cap instanceof AbstractTempCap temperature && temperature.showAdvancedWorldTemp())
+                .orElse(false);
+    }
+
     public static Surroundings surroundings(Player player) {
-        double world = Temperature.get(player, Temperature.Trait.WORLD);
-        double freezing = Temperature.get(player, Temperature.Trait.FREEZING_POINT);
-        double burning = Temperature.get(player, Temperature.Trait.BURNING_POINT);
+        double world = worldTemp(player);
+        double freezing = freezingPoint(player);
+        double burning = burningPoint(player);
         if (burning <= freezing) {
             return Surroundings.COMFORT;
         }

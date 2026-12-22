@@ -18,6 +18,9 @@ import com.zimovka.health.SymptomProfile;
 import com.zimovka.health.Symptoms;
 import com.zimovka.registry.ModItems;
 import com.zimovka.registry.ModTags;
+import com.zimovka.voice.Condition;
+import com.zimovka.voice.Narrator;
+import com.zimovka.voice.Thought;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -271,6 +274,40 @@ public class ZimovkaGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void thoughtsFollowTheCondition(GameTestHelper helper) {
+        Condition well = Condition.WELL;
+        expect(helper, well, well, null);
+        expect(helper, well, well.withBody(-90), Thought.FREEZING);
+        expect(helper, well, well.withBody(-20), Thought.CHILLY);
+        expect(helper, well.withBody(-50), well, Thought.WARMED);
+        expect(helper, well, well.withBody(90), Thought.OVERHEATED);
+        expect(helper, well, well.withStage(Disease.COLD, 1), Thought.ILL_COLD);
+        expect(helper, well.withStage(Disease.FLU, 1), well.withStage(Disease.FLU, 2), Thought.WORSE);
+        expect(helper, well.withStage(Disease.FLU, 1), well, Thought.RECOVERED);
+        // The most urgent change wins.
+        expect(helper, well, well.withStage(Disease.COLD, 1).withStage(Disease.PNEUMONIA, 1), Thought.ILL_PNEUMONIA);
+        expect(helper, well, well.withBody(-90).withStage(Disease.COLD, 1), Thought.FREEZING);
+        expect(helper, well, well.withHealth(0.5F), Thought.HURT);
+        expect(helper, well.withHealth(0.5F), well.withHealth(0.2F), Thought.CRITICAL);
+        expect(helper, well, well.withFood(5), Thought.STARVING);
+        expect(helper, well, well.withWetness(0.8F), Thought.WET);
+
+        RandomSource random = RandomSource.create(7);
+        helper.assertTrue(Narrator.dwellingOn(well, random) == null, "worried while well");
+        Condition cold = well.withBody(-90).withFood(10);
+        for (int i = 0; i < 20; i++) {
+            Thought musing = Narrator.dwellingOn(cold, random);
+            helper.assertTrue(musing == Thought.FREEZING || musing == Thought.HUNGRY, "musing " + musing);
+        }
+        helper.succeed();
+    }
+
+    private static void expect(GameTestHelper helper, Condition before, Condition now, Thought thought) {
+        Thought said = Narrator.onChange(before, now);
+        helper.assertTrue(said == thought, "said " + said + " instead of " + thought + " after " + now);
+    }
+
+    @GameTest(template = EMPTY)
     public static void everyTextIsTranslated(GameTestHelper helper) {
         for (String language : new String[]{"ru_ru", "en_us"}) {
             JsonObject texts;
@@ -289,6 +326,11 @@ public class ZimovkaGameTests {
             for (Medicine medicine : Medicine.values()) {
                 helper.assertTrue(texts.has("item.zimovka." + medicine.id()) && texts.has("tooltip.zimovka." + medicine.id()),
                         language + " lacks the texts of " + medicine);
+            }
+            for (Thought thought : Thought.values()) {
+                for (int line = 0; line < thought.lines(); line++) {
+                    helper.assertTrue(texts.has(thought.key(line)), language + " lacks " + thought.key(line));
+                }
             }
         }
         helper.succeed();

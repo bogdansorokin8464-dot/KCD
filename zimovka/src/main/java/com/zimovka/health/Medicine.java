@@ -1,5 +1,6 @@
 package com.zimovka.health;
 
+import java.util.List;
 import java.util.Locale;
 
 /** A remedy: how long it works and how much severity it removes each second. */
@@ -25,6 +26,19 @@ public enum Medicine {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** The remedies that work against a disease, the usual one first. */
+    public static List<Medicine> remedies(Disease disease) {
+        return switch (disease) {
+            case COLD -> List.of(HERBAL_TEA);
+            case FLU -> List.of(HERBAL_TEA, FEVER_PILLS);
+            case PNEUMONIA -> List.of(ANTIBIOTICS);
+            case FROSTBITE -> List.of(FROSTBITE_SALVE);
+            case HEATSTROKE -> List.of(FEVER_PILLS);
+            case POISONING -> List.of(ACTIVATED_CHARCOAL);
+            case INFECTION -> List.of(ANTISEPTIC, ANTIBIOTICS);
+        };
     }
 
     /** Severity removed from {@code disease} per second while the remedy works. */
