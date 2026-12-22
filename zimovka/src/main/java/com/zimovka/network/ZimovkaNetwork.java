@@ -1,6 +1,7 @@
 package com.zimovka.network;
 
 import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.Wardrobe;
 import com.zimovka.compat.ColdSweatBridge;
 import com.zimovka.disassembly.Disassembly;
 import com.zimovka.health.PlayerHealth;
@@ -13,7 +14,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ZimovkaNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ZimovkaMod.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -36,11 +37,44 @@ public final class ZimovkaNetwork {
                 .decoder(DisassemblyPlanPacket::decode)
                 .consumerMainThread(DisassemblyPlanPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(OpenClothingPacket.class, 3, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(OpenClothingPacket::encode)
+                .decoder(OpenClothingPacket::decode)
+                .consumerMainThread(OpenClothingPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(ClothingSyncPacket.class, 4, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ClothingSyncPacket::encode)
+                .decoder(ClothingSyncPacket::decode)
+                .consumerMainThread(ClothingSyncPacket::handle)
+                .add();
     }
 
     /** Asks the server, from the client, to switch the inventory to the disassembly tab. */
     public static void openDisassembly() {
         CHANNEL.sendToServer(new OpenDisassemblyPacket());
+    }
+
+    /** Asks the server, from the client, to switch the inventory to the clothing tab. */
+    public static void openClothing() {
+        CHANNEL.sendToServer(new OpenClothingPacket());
+    }
+
+    /** Tells the wearer and everyone who sees them what is worn under the armor. */
+    public static void syncClothing(ServerPlayer player, Wardrobe wardrobe) {
+        if (player instanceof FakePlayer || player.connection == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                new ClothingSyncPacket(player.getId(), wardrobe.save()));
+    }
+
+    /** Tells one player who has just come near what another wears. */
+    public static void showClothing(ServerPlayer watcher, ServerPlayer wearer, Wardrobe wardrobe) {
+        if (watcher instanceof FakePlayer || watcher.connection == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> watcher),
+                new ClothingSyncPacket(wearer.getId(), wardrobe.save()));
     }
 
     public static void sendPlan(ServerPlayer player, int containerId, Disassembly.Plan plan) {

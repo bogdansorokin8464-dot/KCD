@@ -1,8 +1,6 @@
 package com.zimovka.client.screen;
 
 import com.zimovka.ZimovkaMod;
-import com.zimovka.config.ZimovkaClientConfig;
-import com.zimovka.network.ZimovkaNetwork;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraftforge.api.distmarker.Dist;
@@ -22,7 +20,7 @@ public final class InventoryTabs {
 
     /** Only the vanilla inventory: other mods' inventories have their own layout. */
     private static boolean shown(Screen screen) {
-        return screen.getClass() == InventoryScreen.class && ZimovkaClientConfig.DISASSEMBLY_TAB.get();
+        return screen.getClass() == InventoryScreen.class;
     }
 
     /** Drawn after the dark inventory, whose ragged edge reaches above it. */
@@ -49,9 +47,9 @@ public final class InventoryTabs {
         }
         pressedOnTab = true;
         event.setCanceled(true);
-        if (tab == Tabs.Tab.DISASSEMBLY && event.getButton() == 0) {
+        if (tab != Tabs.Tab.INVENTORY && event.getButton() == 0) {
             Tabs.click();
-            ZimovkaNetwork.openDisassembly();
+            Tabs.request(tab);
         }
     }
 

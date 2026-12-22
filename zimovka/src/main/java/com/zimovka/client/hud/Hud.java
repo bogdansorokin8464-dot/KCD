@@ -34,6 +34,7 @@ public final class Hud {
     public static final ResourceLocation PANEL = texture("panel");
     public static final ResourceLocation INVENTORY = texture("inventory");
     public static final ResourceLocation DISASSEMBLY = texture("disassembly");
+    public static final ResourceLocation CLOTHING = texture("clothing");
     public static final ResourceLocation VIGNETTE = texture("vignette");
     public static final ResourceLocation FROST = texture("frost");
 

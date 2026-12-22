@@ -1,5 +1,6 @@
 package com.zimovka;
 
+import com.zimovka.clothing.Wardrobe;
 import com.zimovka.command.ZimovkaCommand;
 import com.zimovka.config.ZimovkaClientConfig;
 import com.zimovka.config.ZimovkaConfig;
@@ -29,7 +30,10 @@ public class ZimovkaMod {
         ModItems.TABS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModMenus.MENUS.register(modBus);
-        modBus.addListener((RegisterCapabilitiesEvent event) -> event.register(PlayerHealth.class));
+        modBus.addListener((RegisterCapabilitiesEvent event) -> {
+            event.register(PlayerHealth.class);
+            event.register(Wardrobe.class);
+        });
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(ZimovkaNetwork::register));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> ZimovkaCommand.register(event.getDispatcher()));
 

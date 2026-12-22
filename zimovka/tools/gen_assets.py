@@ -59,6 +59,15 @@ P = {
     "i": (120, 190, 200, 255),   # ice skin
     "j": (70, 130, 160, 255),    # ice skin shade
     "z": (122, 74, 30, 255),     # tea brown
+    "W": (222, 212, 190, 255),   # wool
+    "E": (180, 168, 144, 255),   # wool shade
+    "V": (44, 66, 112, 255),     # navy
+    "I": (138, 134, 126, 255),   # felt
+    "H": (100, 96, 90, 255),     # felt dark
+    "J": (158, 112, 70, 255),    # fur
+    "N": (110, 76, 46, 255),     # fur dark
+    "T": (98, 104, 76, 255),     # quilting
+    "d": (66, 72, 52, 255),      # quilting seam
 }
 
 
@@ -608,6 +617,37 @@ def disassembly():
     save_smooth(image, *HUD, "disassembly.png")
 
 
+# Underwear, clothing and armor for the head, chest, legs and feet, and the player's own slots below.
+CLOTHING_SLOTS = ([(7 + 18 * c, 7 + 18 * r) for c in range(3) for r in range(4)]
+                  + [(7 + 18 * c, 83 + 18 * r) for r in range(3) for c in range(9)]
+                  + [(7 + 18 * c, 141) for c in range(9)])
+# Marks above the columns, in the colors of their numbers.
+LAYER_COLORS = [(200, 188, 166), (196, 140, 84), (150, 156, 166)]
+
+
+def clothing():
+    """176x166 of the clothing tab, laid out like the inventory."""
+    margin = 6
+    image = smoky(176, 166, margin, (17, 18, 20), 1, 31, core=True)
+    part(image, margin, 0.5, 0.5, 175.5, 165.5, 2, (60, 63, 68), width=1)
+    # Where the character stands.
+    part(image, margin, 65, 7, 112, 79, 2, (8, 9, 11))
+    glow = Shape(image.width, image.height, 1, 2)
+    glow.ellipse((72 + margin) * K, (15 + margin) * K, (105 + margin) * K, (73 + margin) * K)
+    halo = glow.alpha().filter(ImageFilter.GaussianBlur(7 * K))
+    over(image, halo, (52, 56, 64), 0.85)
+    part(image, margin, 65, 7, 112, 79, 2, (48, 51, 56), width=1)
+    # Where the numbers are.
+    part(image, margin, 115, 7, 170, 79, 2, (11, 12, 14))
+    part(image, margin, 115, 7, 170, 79, 2, (48, 51, 56), width=1)
+    for x, y in CLOTHING_SLOTS:
+        slot(image, margin, x, y)
+    for column, color in enumerate(LAYER_COLORS):
+        part(image, margin, 7 + 18 * column + 3, 3, 7 + 18 * column + 15, 5, 1, color)
+    part(image, margin, 8, 80.4, 168, 80.9, 0, (72, 74, 80))
+    save_smooth(image, *HUD, "clothing.png")
+
+
 def panel():
     """The 112x166 side panel of the inventory, with 6 pixels of ragged edge."""
     margin = 6
@@ -749,9 +789,213 @@ ITEMS = {
 }
 
 
+# Underwear and clothing, worn under the armor.
+CLOTHES = {
+    "balaclava": [
+        "................", "................", ".....tttttt.....", "....tsttttst....",
+        "...tttttttttt...", "...thhhhhhhht...", "...txxxxxxxxt...", "...txkxxxxkxt...",
+        "...thhhhhhhht...", "...tttttttttt...", "....tttttttt....", "....tsthhtst....",
+        "...tttttttttt...", "..tttttttttttt..", "................", "................"],
+    "striped_shirt": [
+        "................", "................", "....www..www....", "..VVVwwwwwwVVV..",
+        ".wwwwVVVVVVwwww.", ".VVVwwwwwwwwVVV.", ".www.VVVVVV.www.", ".VVV.wwwwww.VVV.",
+        ".www.VVVVVV.www.", ".VVV.wwwwww.VVV.", ".eee.VVVVVV.eee.", ".....wwwwww.....",
+        ".....VVVVVV.....", ".....eeeeee.....", "................", "................"],
+    "long_johns": [
+        "................", "................", "....EEEEEEEE....", "....WWWWWWWW....",
+        "....WWWWWWWW....", "....WWWEWWWW....", "....WWWEEWWW....", "....WWW..WWW....",
+        "....WWW..WWW....", "....WWW..WWW....", "....WWW..WWW....", "....WWW..WWW....",
+        "....EEE..EEE....", "....WEW..WEW....", "................", "................"],
+    "wool_socks": [
+        "................", "................", "...rrr....rrr...", "...WWW....WWW...",
+        "...rrr....rrr...", "...WWW....WWW...", "...WEW....WEW...", "...WWW....WWW...",
+        "...WEW....WEW...", "...WWW....WWW...", "...WWWE...WWWE..", "...EWWWW..EWWWW.",
+        "....EEEE...EEEE.", "................", "................", "................"],
+    "ushanka": [
+        "................", "................", ".....NNNNNN.....", "....NNJNNJNN....",
+        "...NNNNNNNNNN...", "..JJJJJJJJJJJJ..", "..JNJJJrrJJJNJ..", "..JJJJJrrJJJJJ..",
+        "..JJNNNNNNNNJJ..", "..JNJ......JNJ..", "..JJJ......JJJ..", "..NJN......NJN..",
+        "...N........N...", "................", "................", "................"],
+    "sweater": [
+        "................", "................", ".....qqqqqq.....", "....qrrqqrrq....",
+        "..rrrrrrrrrrrr..", ".rrrwrrwwrrwrrr.", ".rrr.wrwrwr.rrr.", ".rwr.rrrrrr.rwr.",
+        ".rrr.wrwrwr.rrr.", ".rrr.rwwrww.rrr.", ".rrr.rrrrrr.rrr.", ".qqq.rrrrrr.qqq.",
+        ".....rrrrrr.....", ".....qqqqqq.....", "................", "................"],
+    "padded_trousers": [
+        "................", "................", "....dddddddd....", "....TTTTTTTT....",
+        "....dddddddd....", "....TTTdTTTT....", "....ddddTddd....", "....TTT..TTT....",
+        "....ddd..ddd....", "....TTT..TTT....", "....ddd..ddd....", "....TTT..TTT....",
+        "....ddd..ddd....", "....ddd..ddd....", "................", "................"],
+    "felt_boots": [
+        "................", "................", "...HHH....HHH...", "...III....III...",
+        "...HHH....HHH...", "...III....III...", "...III....III...", "...IIH....IIH...",
+        "...III....III...", "...III....III...", "..IIII...IIII...", ".IIIII..IIIII...",
+        ".IIIII..IIIII...", ".kkkkk..kkkkk...", "................", "................"],
+}
+
+
+def silhouette(source, color=(104, 108, 116, 255)):
+    """The edge of a shape, as the icon of an empty slot."""
+    w, h = source.size
+
+    def filled(x, y):
+        return 0 <= x < w and 0 <= y < h and source.getpixel((x, y))[3] > 0
+
+    out = img(w, h)
+    for y in range(h):
+        for x in range(w):
+            if filled(x, y) and not all(filled(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out.putpixel((x, y), color)
+    return out
+
+
 def items():
     for name, rows in ITEMS.items():
         save(outline(art(rows)), "textures", "item", name + ".png")
+    for name, rows in CLOTHES.items():
+        assert len(rows) == 16 and all(len(row) == 16 for row in rows), name
+        save(outline(art(rows)), "textures", "item", name + ".png")
+        save(silhouette(art(rows)), "textures", "item", "empty_slot_" + name + ".png")
+
+
+# --------------------------------------------------------------------------- worn clothes
+#
+# The garments on the body use the layout of armor textures: 64x32, one head, body, arm and leg;
+# the left arm and leg mirror the right ones.
+
+HEAD = {"top": (8, 0, 8, 8), "bottom": (16, 0, 8, 8), "sides": (0, 8, 32, 8), "right": (0, 8, 8, 8),
+        "front": (8, 8, 8, 8), "left": (16, 8, 8, 8), "back": (24, 8, 8, 8)}
+BODY = {"top": (20, 16, 8, 4), "bottom": (28, 16, 8, 4), "sides": (16, 20, 24, 12), "front": (20, 20, 8, 12)}
+ARM = {"top": (44, 16, 4, 4), "sides": (40, 20, 16, 12)}
+LEG = {"bottom": (8, 16, 4, 4), "sides": (0, 20, 16, 12)}
+
+
+def cloth(target, area, colors, rng, rows=None):
+    """Fills an area, or the given rows of it, with a speckled weave of two or three colors."""
+    x0, y0, w, h = area
+    for y in range(h):
+        if rows is not None and y not in rows:
+            continue
+        for x in range(w):
+            roll = rng.random()
+            color = colors[0] if roll < 0.78 or len(colors) == 1 else colors[1 + int((roll - 0.78) / 0.23 * (len(colors) - 1))]
+            target.putpixel((x0 + x, y0 + y), color)
+
+
+def band(target, area, row, color, step=1, phase=0):
+    """A line of pixels across a row of an area, every step-th one."""
+    x0, y0, w, _ = area
+    for x in range(phase, w, step):
+        target.putpixel((x0 + x, y0 + row), color)
+
+
+def worn_balaclava(out, rng):
+    knit = [P["t"], shade(P["t"], 0.85), shade(P["t"], 1.15)]
+    for face in ("top", "bottom", "sides"):
+        cloth(out, HEAD[face], knit, rng)
+    for row in (1, 6):
+        band(out, HEAD["sides"], row, shade(P["t"], 0.72), 2)
+    # The slit for the eyes.
+    x0, y0, _, _ = HEAD["front"]
+    rect(out, x0 + 1, y0 + 3, x0 + 7, y0 + 5, (0, 0, 0, 0))
+    band(out, HEAD["front"], 2, P["h"])
+    band(out, HEAD["front"], 5, P["h"])
+
+
+def worn_striped_shirt(out, rng):
+    white = [P["w"], shade(P["w"], 0.93)]
+    navy = [P["V"], shade(P["V"], 0.88)]
+    for y in range(12):
+        cloth(out, BODY["sides"], navy if y % 2 else white, rng, rows={y})
+    for y in range(10):
+        cloth(out, ARM["sides"], navy if y % 2 else white, rng, rows={y})
+    cloth(out, BODY["top"], white, rng)
+    cloth(out, ARM["top"], white, rng)
+    cloth(out, BODY["bottom"], white, rng)
+
+
+def worn_long_johns(out, rng):
+    wool = [P["W"], shade(P["W"], 0.93), shade(P["W"], 1.05)]
+    cloth(out, LEG["sides"], wool, rng, rows=set(range(10)))
+    band(out, LEG["sides"], 8, P["E"])
+    band(out, LEG["sides"], 9, P["E"], 2)
+    cloth(out, BODY["sides"], wool, rng, rows={9, 10, 11})
+    band(out, BODY["sides"], 9, P["E"])
+    cloth(out, BODY["bottom"], wool, rng)
+
+
+def worn_wool_socks(out, rng):
+    wool = [P["W"], P["E"]]
+    cloth(out, LEG["sides"], wool, rng, rows=set(range(7, 12)))
+    band(out, LEG["sides"], 7, P["r"])
+    band(out, LEG["sides"], 8, P["w"])
+    band(out, LEG["sides"], 9, P["r"])
+    cloth(out, LEG["bottom"], wool, rng)
+
+
+def worn_ushanka(out, rng):
+    fur = [P["J"], P["N"], shade(P["J"], 1.15)]
+    crown = [P["N"], shade(P["N"], 0.85), P["J"]]
+    cloth(out, HEAD["top"], crown, rng)
+    cloth(out, HEAD["sides"], fur, rng, rows={0, 1, 2})
+    # Flaps over the ears, and the back.
+    for face in ("right", "left"):
+        cloth(out, HEAD[face], fur, rng, rows=set(range(3, 7)))
+        band(out, HEAD[face], 6, P["N"])
+    cloth(out, HEAD["back"], fur, rng, rows={3, 4, 5})
+    band(out, HEAD["sides"], 2, P["N"])
+    x0, y0, _, _ = HEAD["front"]
+    rect(out, x0 + 3, y0 + 0, x0 + 5, y0 + 2, P["r"])
+    out.putpixel((x0 + 3, y0), P["Z"])
+
+
+def worn_sweater(out, rng):
+    red = [P["r"], shade(P["r"], 0.88), shade(P["r"], 1.1)]
+    white = P["W"]
+    cloth(out, BODY["sides"], red, rng)
+    cloth(out, ARM["sides"], red, rng, rows=set(range(10)))
+    for area in (BODY["sides"], ARM["sides"]):
+        band(out, area, 2, white, 2)
+        band(out, area, 3, white, 4, 1)
+        band(out, area, 3, white, 4, 3)
+        band(out, area, 4, white, 2, 1)
+    band(out, BODY["sides"], 0, P["q"])
+    band(out, BODY["sides"], 10, P["q"])
+    band(out, BODY["sides"], 11, P["q"], 2)
+    band(out, ARM["sides"], 9, P["q"])
+    cloth(out, BODY["top"], [P["q"]], rng)
+    cloth(out, ARM["top"], red, rng)
+    cloth(out, BODY["bottom"], [P["q"]], rng)
+
+
+def worn_padded_trousers(out, rng):
+    quilt = [P["T"], shade(P["T"], 0.9), shade(P["T"], 1.08)]
+    cloth(out, LEG["sides"], quilt, rng, rows=set(range(11)))
+    for row in (2, 5, 8):
+        band(out, LEG["sides"], row, P["d"])
+    band(out, LEG["sides"], 10, P["d"])
+    cloth(out, BODY["sides"], quilt, rng, rows={8, 9, 10, 11})
+    band(out, BODY["sides"], 8, P["d"])
+    band(out, BODY["sides"], 9, P["y"], 6, 2)
+    cloth(out, BODY["bottom"], quilt, rng)
+
+
+def worn_felt_boots(out, rng):
+    felt = [P["I"], shade(P["I"], 0.9), shade(P["I"], 1.1)]
+    cloth(out, LEG["sides"], felt, rng, rows=set(range(5, 12)))
+    band(out, LEG["sides"], 5, P["H"])
+    band(out, LEG["sides"], 11, P["k"])
+    cloth(out, LEG["bottom"], [P["H"], P["k"]], rng)
+
+
+def clothes():
+    for index, (name, paint) in enumerate((
+            ("balaclava", worn_balaclava), ("striped_shirt", worn_striped_shirt), ("long_johns", worn_long_johns),
+            ("wool_socks", worn_wool_socks), ("ushanka", worn_ushanka), ("sweater", worn_sweater),
+            ("padded_trousers", worn_padded_trousers), ("felt_boots", worn_felt_boots))):
+        out = img(64, 32)
+        paint(out, random.Random(80 + index))
+        save(out, "textures", "models", "clothing", name + ".png")
 
 
 # --------------------------------------------------------------------------- logo
@@ -834,11 +1078,13 @@ def main():
     hotbar()
     inventory()
     disassembly()
+    clothing()
     panel()
     journal()
     vignette()
     frost_edges()
     items()
+    clothes()
     logo()
     cough()
     print("assets written to", os.path.normpath(ASSETS))

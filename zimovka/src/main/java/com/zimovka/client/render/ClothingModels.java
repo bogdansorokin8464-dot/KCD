@@ -1,0 +1,85 @@
+package com.zimovka.client.render;
+
+import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.Garment;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * The shapes of the garments: a humanoid model a little larger than the skin and its second layer,
+ * each garment a bit larger than what it covers and all of them smaller than the armor.
+ */
+final class ClothingModels {
+    private static final Map<Garment, ResourceLocation> TEXTURES = new EnumMap<>(Garment.class);
+
+    private ClothingModels() {
+    }
+
+    static ResourceLocation texture(Garment garment) {
+        return TEXTURES.computeIfAbsent(garment,
+                key -> new ResourceLocation(ZimovkaMod.MOD_ID, "textures/models/clothing/" + key.id() + ".png"));
+    }
+
+    /** How far out from the body, in pixels of the model. */
+    private static float thickness(Garment garment) {
+        return switch (garment) {
+            // Under the leggings of armor, which stand 0.4 out from the legs.
+            case LONG_JOHNS -> 0.27F;
+            case WOOL_SOCKS -> 0.3F;
+            case PADDED_TROUSERS -> 0.34F;
+            case FELT_BOOTS -> 0.38F;
+            case STRIPED_SHIRT -> 0.31F;
+            case SWEATER -> 0.42F;
+            // Above the second layer of the skin, under a helmet.
+            case BALACLAVA -> 0.55F;
+            case USHANKA -> 0.7F;
+        };
+    }
+
+    static <T extends LivingEntity> HumanoidModel<T> bake(Garment garment, boolean slim) {
+        CubeDeformation deformation = new CubeDeformation(thickness(garment));
+        MeshDefinition mesh = HumanoidModel.createMesh(deformation, 0);
+        PartDefinition root = mesh.getRoot();
+        if (slim) {
+            root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(40, 16)
+                    .addBox(-2, -2, -2, 3, 12, 4, deformation), PartPose.offset(-5, 2.5F, 0));
+            root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(40, 16).mirror()
+                    .addBox(-1, -2, -2, 3, 12, 4, deformation), PartPose.offset(5, 2.5F, 0));
+        }
+        return new HumanoidModel<>(LayerDefinition.create(mesh, 64, 32).bakeRoot(), RenderType::armorCutoutNoCull);
+    }
+
+    /** Shows the parts of the model that a garment worn there covers. */
+    static void show(HumanoidModel<?> model, EquipmentSlot part) {
+        model.setAllVisible(false);
+        switch (part) {
+            case HEAD -> model.head.visible = true;
+            case CHEST -> {
+                model.body.visible = true;
+                model.rightArm.visible = true;
+                model.leftArm.visible = true;
+            }
+            case LEGS -> {
+                model.body.visible = true;
+                model.rightLeg.visible = true;
+                model.leftLeg.visible = true;
+            }
+            default -> {
+                model.rightLeg.visible = true;
+                model.leftLeg.visible = true;
+            }
+        }
+    }
+}

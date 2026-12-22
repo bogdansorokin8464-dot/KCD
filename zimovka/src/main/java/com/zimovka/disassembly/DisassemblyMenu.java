@@ -1,6 +1,8 @@
 package com.zimovka.disassembly;
 
 import com.zimovka.config.ZimovkaConfig;
+import com.zimovka.menu.InventoryTab;
+import com.zimovka.menu.TabSwitch;
 import com.zimovka.network.ZimovkaNetwork;
 import com.zimovka.registry.ModMenus;
 import net.minecraft.network.chat.Component;
@@ -9,7 +11,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,14 +18,13 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkHooks;
 
 /**
  * The disassembly tab of the inventory: a slot for the item, a slot for the tool and nine for the
  * parts, above the player's inventory. The server does the work, one tick at a time, while the tab
  * stays open; closing it gives everything back.
  */
-public class DisassemblyMenu extends AbstractContainerMenu {
+public class DisassemblyMenu extends AbstractContainerMenu implements InventoryTab {
     public static final int INPUT = 0;
     public static final int TOOL = 1;
     public static final int OUTPUT = 2;
@@ -83,20 +83,11 @@ public class DisassemblyMenu extends AbstractContainerMenu {
 
     /** Switches the player from the inventory to this tab, with whatever the pointer carries. */
     public static void open(ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator() || player.containerMenu != player.inventoryMenu) {
-            return;
-        }
         if (!ZimovkaConfig.DISASSEMBLY.get()) {
             player.displayClientMessage(Component.translatable("message.zimovka.disassembly_off"), true);
             return;
         }
-        ItemStack carried = player.inventoryMenu.getCarried();
-        player.inventoryMenu.setCarried(ItemStack.EMPTY);
-        NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inventory, opener) -> {
-            DisassemblyMenu menu = new DisassemblyMenu(id, inventory);
-            menu.setCarried(carried);
-            return menu;
-        }, Component.translatable("container.zimovka.disassembly")));
+        TabSwitch.open(player, DisassemblyMenu::new, Component.translatable("container.zimovka.disassembly"));
     }
 
     public Disassembly.Plan plan() {

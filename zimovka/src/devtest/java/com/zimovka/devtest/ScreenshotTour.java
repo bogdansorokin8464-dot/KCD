@@ -7,6 +7,11 @@ import com.zimovka.client.hud.Fonts;
 import com.zimovka.client.hud.Hud;
 import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.screen.JournalScreen;
+import com.zimovka.clothing.ClothingCapability;
+import com.zimovka.clothing.ClothingLayer;
+import com.zimovka.clothing.ClothingMenu;
+import com.zimovka.clothing.Garment;
+import com.zimovka.clothing.Wardrobe;
 import com.zimovka.disassembly.DisassemblyMenu;
 import com.zimovka.health.Disease;
 import com.zimovka.health.HealthCapability;
@@ -14,16 +19,22 @@ import com.zimovka.health.Medicine;
 import com.zimovka.health.PlayerHealth;
 import com.zimovka.registry.ModItems;
 import com.zimovka.voice.Thought;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -38,6 +49,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.joml.Quaternionf;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -277,6 +289,7 @@ public final class ScreenshotTour {
         shot("11_after_tea");
 
         disassembly(mc);
+        clothing(mc);
 
         step(20, "gui scale 2", () -> {
             mc.options.guiScale().set(2);
@@ -323,6 +336,131 @@ public final class ScreenshotTour {
         step(10, "close", () -> mc.player.closeContainer());
     }
 
+    /** The clothing tab, then the clothes on the character: seen from outside and from the eyes. */
+    private void clothing(Minecraft mc) {
+        Garment[] dressed = {Garment.STRIPED_SHIRT, Garment.LONG_JOHNS, Garment.WOOL_SOCKS, Garment.SWEATER,
+                Garment.PADDED_TROUSERS, Garment.FELT_BOOTS, Garment.USHANKA};
+        server(10, "dress", player -> {
+            // The ushanka waits in the inventory, to be put on with a shift-click.
+            wear(player, Garment.STRIPED_SHIRT, Garment.LONG_JOHNS, Garment.WOOL_SOCKS, Garment.SWEATER,
+                    Garment.PADDED_TROUSERS, Garment.FELT_BOOTS);
+            player.getInventory().setItem(30, new ItemStack(ModItems.of(Garment.USHANKA)));
+        });
+        step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
+        step(10, "point at the clothing tab", () -> pointAtTab(mc, "tab.zimovka.clothing"));
+        step(30, "click the tab", () -> press(mc));
+        step(30, "shift-click the ushanka", () -> {
+            LOG.info("zimovka tour clothing menu: {}", mc.player.containerMenu.getClass().getSimpleName());
+            if (mc.player.containerMenu instanceof ClothingMenu menu) {
+                // Inventory slot 30 comes after the garments, the armor and the slots before it.
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, ClothingMenu.ARMOR + 4 + 30 - 9, 0,
+                        ClickType.QUICK_MOVE, mc.player);
+            }
+        });
+        step(10, "point away", () -> pointAt(mc, 2, 2));
+        shot("19_clothing");
+        step(10, "hover the share of cold held back", () -> pointAt(mc, left(mc) + 142, top(mc) + 68));
+        shot("19b_clothing_tooltip");
+        step(10, "close", () -> mc.player.closeContainer());
+
+        server(10, "take off the armor", player -> {
+            armor(player, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
+            wear(player, dressed);
+        });
+        step(20, "show the clothes", () -> mc.setScreen(new Showcase()));
+        shot("20_dressed");
+        server(20, "underwear only", player -> wear(player, Garment.BALACLAVA, Garment.STRIPED_SHIRT,
+                Garment.LONG_JOHNS, Garment.WOOL_SOCKS));
+        shot("21_underwear");
+        server(20, "armor over the clothes", player -> {
+            wear(player, dressed);
+            armor(player, new ItemStack(Items.IRON_HELMET), new ItemStack(Items.LEATHER_CHESTPLATE),
+                    new ItemStack(Items.CHAINMAIL_LEGGINGS), new ItemStack(Items.LEATHER_BOOTS));
+        });
+        shot("22_armor_over_clothes");
+        server(10, "take off the armor again", player -> {
+            armor(player, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
+            player.getInventory().setItem(7, ItemStack.EMPTY);
+        });
+        step(30, "see the sleeve", () -> {
+            mc.setScreen(null);
+            mc.player.getInventory().selected = 7;
+        });
+        shot("23_sleeve");
+        step(20, "look from the front", () -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            mc.options.fov().set(50);
+            mc.options.hideGui = true;
+        });
+        shot("24_third_person");
+        step(5, "look through the eyes", () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.fov().set(70);
+            mc.options.hideGui = false;
+        });
+    }
+
+    /** The character large, from the front and from the back, to look at the clothes. */
+    private static final class Showcase extends Screen {
+        Showcase() {
+            super(Component.empty());
+        }
+
+        /** A paused game would not tell the client about the changes of clothes. */
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
+        @Override
+        public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            graphics.fill(0, 0, width, height, 0xFF5F6872);
+            figure(graphics, width / 2 - 62, height / 2 + 95, 180);
+            figure(graphics, width / 2 + 62, height / 2 + 95, 0);
+        }
+
+        /** The player standing still and turned to the given yaw; 180 faces the viewer. */
+        private void figure(GuiGraphics graphics, int x, int y, float yaw) {
+            LocalPlayer player = minecraft.player;
+            float body = player.yBodyRot;
+            float turn = player.getYRot();
+            float pitch = player.getXRot();
+            float head = player.yHeadRot;
+            float headBefore = player.yHeadRotO;
+            player.yBodyRot = yaw;
+            player.setYRot(yaw);
+            player.setXRot(0);
+            player.yHeadRot = yaw;
+            player.yHeadRotO = yaw;
+            InventoryScreen.renderEntityInInventory(graphics, x, y, 100, new Quaternionf().rotateZ((float) Math.PI),
+                    null, player);
+            player.yBodyRot = body;
+            player.setYRot(turn);
+            player.setXRot(pitch);
+            player.yHeadRot = head;
+            player.yHeadRotO = headBefore;
+        }
+    }
+
+    private static void wear(ServerPlayer player, Garment... garments) {
+        Wardrobe wardrobe = ClothingCapability.of(player);
+        for (ClothingLayer layer : ClothingLayer.values()) {
+            for (int row = 0; row < 4; row++) {
+                wardrobe.set(layer, Wardrobe.part(row), ItemStack.EMPTY);
+            }
+        }
+        for (Garment garment : garments) {
+            wardrobe.set(garment.layer(), garment.part(), new ItemStack(ModItems.of(garment)));
+        }
+    }
+
+    private static void armor(ServerPlayer player, ItemStack head, ItemStack chest, ItemStack legs, ItemStack feet) {
+        player.setItemSlot(EquipmentSlot.HEAD, head);
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        player.setItemSlot(EquipmentSlot.LEGS, legs);
+        player.setItemSlot(EquipmentSlot.FEET, feet);
+    }
+
     private static double left(Minecraft mc) {
         return (mc.getWindow().getGuiScaledWidth() - 176) / 2;
     }
@@ -333,11 +471,16 @@ public final class ScreenshotTour {
 
     /** Points into a tab; they stand in a row from the left edge of the inventory. */
     private static void pointAtTab(Minecraft mc, String tab) {
-        double x = left(mc) + 12;
-        if (tab.endsWith(".disassembly")) {
-            x += Math.ceil(Hud.width(Fonts.caps(Fonts.Face.HUD, "tab.zimovka.inventory"))) + 16;
+        double edge = left(mc) + 4;
+        for (String name : new String[]{"inventory", "clothing", "disassembly"}) {
+            int width = (int) Math.ceil(Hud.width(Fonts.caps(Fonts.Face.HUD, "tab.zimovka." + name))) + 14;
+            if (tab.endsWith("." + name)) {
+                pointAt(mc, edge + width / 2.0, top(mc) - 7);
+                return;
+            }
+            edge += width + 2;
         }
-        pointAt(mc, x, top(mc) - 7);
+        throw new IllegalArgumentException(tab);
     }
 
     /** A click as the mouse reports it, so that Forge's screen events see it too. */

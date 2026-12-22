@@ -8,13 +8,10 @@ import com.zimovka.disassembly.ToolKind;
 import com.zimovka.network.DisassemblyPlanPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,7 +28,7 @@ import java.util.Locale;
  * The disassembly tab. The slots sit where the server's menu puts them; the middle column tells what
  * will come back and how long it takes, and the parts show as ghosts until they are made.
  */
-public class DisassemblyScreen extends AbstractContainerScreen<DisassemblyMenu> {
+public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
     private static final int MARGIN = 6;
     /** The middle of the column between the slots and the parts, and its width. */
     private static final int COLUMN = 75;
@@ -43,11 +40,8 @@ public class DisassemblyScreen extends AbstractContainerScreen<DisassemblyMenu> 
     private static final int PARTS_X = 116;
     private static final int PARTS_Y = 18;
 
-    /** A press on a tab or the button, whose release must not reach the slots. */
-    private boolean pressed;
-
     public DisassemblyScreen(DisassemblyMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, title, Tabs.Tab.DISASSEMBLY);
     }
 
     public static void accept(DisassemblyPlanPacket packet) {
@@ -75,7 +69,7 @@ public class DisassemblyScreen extends AbstractContainerScreen<DisassemblyMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         Hud.image(graphics, Hud.DISASSEMBLY, leftPos - MARGIN, topPos - MARGIN, imageWidth + 2 * MARGIN,
                 imageHeight + 2 * MARGIN);
-        Tabs.draw(graphics, leftPos, topPos, Tabs.Tab.DISASSEMBLY, mouseX, mouseY);
+        drawTabs(graphics, mouseX, mouseY);
         Hud.text(graphics, Fonts.caps(Fonts.Face.TITLE, title), leftPos + 8, topPos + 5, Hud.WHITE, false);
 
         Disassembly.Plan plan = menu.plan();
@@ -95,11 +89,6 @@ public class DisassemblyScreen extends AbstractContainerScreen<DisassemblyMenu> 
         if (partsFree()) {
             preview(graphics, plan);
         }
-    }
-
-    /** The title is drawn with the panel; the inventory needs no label. */
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     }
 
     private void numbers(GuiGraphics graphics, Disassembly.Plan plan) {
@@ -256,53 +245,16 @@ public class DisassemblyScreen extends AbstractContainerScreen<DisassemblyMenu> 
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        pressed = false;
-        Tabs.Tab tab = Tabs.at(mouseX, mouseY, leftPos, topPos);
-        if (tab != null) {
-            pressed = true;
-            if (tab == Tabs.Tab.INVENTORY && button == 0) {
-                Tabs.click();
-                showInventory();
-            }
-            return true;
-        }
+    boolean clickControl(double mouseX, double mouseY, int button) {
         boolean working = menu.total() > 0;
-        if (overButton(mouseX, mouseY) && (working || menu.plan().status() == Disassembly.Status.READY)) {
-            pressed = true;
-            if (button == 0) {
-                Tabs.click();
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
-                        working ? DisassemblyMenu.BUTTON_CANCEL : DisassemblyMenu.BUTTON_START);
-            }
-            return true;
+        if (!overButton(mouseX, mouseY) || !working && menu.plan().status() != Disassembly.Status.READY) {
+            return false;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (pressed) {
-            pressed = false;
-            return true;
+        if (button == 0) {
+            Tabs.click();
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
+                    working ? DisassemblyMenu.BUTTON_CANCEL : DisassemblyMenu.BUTTON_START);
         }
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-
-    @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top, button) && Tabs.at(mouseX, mouseY, left, top) == null;
-    }
-
-    /**
-     * Back to the inventory without closing to the world first, which would move the pointer to the
-     * middle of the screen. The server gets the usual close and returns what lies in the slots.
-     */
-    private void showInventory() {
-        LocalPlayer player = minecraft.player;
-        player.connection.send(new ServerboundContainerClosePacket(menu.containerId));
-        player.containerMenu = player.inventoryMenu;
-        player.inventoryMenu.setCarried(ItemStack.EMPTY);
-        minecraft.setScreen(new InventoryScreen(player));
+        return true;
     }
 }

@@ -2,6 +2,8 @@ package com.zimovka.client.screen;
 
 import com.zimovka.client.hud.Fonts;
 import com.zimovka.client.hud.Hud;
+import com.zimovka.config.ZimovkaClientConfig;
+import com.zimovka.network.ZimovkaNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -9,18 +11,24 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.Locale;
 
-/** The tabs above the inventory, which lead to the disassembly and back. */
+/** The tabs above the inventory, which lead to the clothes, the disassembly and back. */
 final class Tabs {
     private static final int HEIGHT = 15;
     private static final int PADDING = 7;
 
     enum Tab {
-        INVENTORY, DISASSEMBLY
+        INVENTORY, CLOTHING, DISASSEMBLY
     }
 
     private Tabs() {
+    }
+
+    /** The tabs to choose from; the disassembly can be turned off. */
+    private static List<Tab> shown() {
+        return ZimovkaClientConfig.DISASSEMBLY_TAB.get() ? List.of(Tab.values()) : List.of(Tab.INVENTORY, Tab.CLOTHING);
     }
 
     private static MutableComponent label(Tab tab) {
@@ -38,7 +46,7 @@ final class Tabs {
             return null;
         }
         int edge = left + 4;
-        for (Tab tab : Tab.values()) {
+        for (Tab tab : shown()) {
             int width = width(tab);
             if (x >= edge && x < edge + width) {
                 return tab;
@@ -51,7 +59,7 @@ final class Tabs {
     static void draw(GuiGraphics graphics, int left, int top, Tab open, double mouseX, double mouseY) {
         Tab hovered = at(mouseX, mouseY, left, top);
         int x = left + 4;
-        for (Tab tab : Tab.values()) {
+        for (Tab tab : shown()) {
             int width = width(tab);
             boolean selected = tab == open;
             // The open tab stands taller and runs into the panel below.
@@ -61,6 +69,15 @@ final class Tabs {
             Hud.centered(graphics, label(tab), x + width / 2F, y + 4,
                     selected || tab == hovered ? Hud.WHITE : Hud.GRAY, false);
             x += width + 2;
+        }
+    }
+
+    /** Asks the server for the screen of a tab; the inventory itself needs no asking. */
+    static void request(Tab tab) {
+        if (tab == Tab.CLOTHING) {
+            ZimovkaNetwork.openClothing();
+        } else if (tab == Tab.DISASSEMBLY) {
+            ZimovkaNetwork.openDisassembly();
         }
     }
 

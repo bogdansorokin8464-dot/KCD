@@ -1,9 +1,15 @@
 package com.zimovka.compat;
 
+import com.momosoftworks.coldsweat.api.event.common.insulation.InsulationTickEvent;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
 import com.momosoftworks.coldsweat.common.capability.temperature.AbstractTempCap;
 import com.momosoftworks.coldsweat.config.ConfigSettings;
+import com.momosoftworks.coldsweat.data.codec.configuration.InsulatorData;
+import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.ClothingCapability;
+import com.zimovka.clothing.ClothingLayer;
+import com.zimovka.clothing.Wardrobe;
 import com.zimovka.config.ZimovkaClientConfig;
 import com.zimovka.health.Surroundings;
 import net.minecraft.resources.ResourceLocation;
@@ -13,11 +19,15 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.UUID;
 
 /** The only class that talks to Cold Sweat. */
+@Mod.EventBusSubscriber(modid = ZimovkaMod.MOD_ID)
 public final class ColdSweatBridge {
     private static final ResourceLocation BASE_TEMPERATURE = new ResourceLocation("cold_sweat", "base_temperature");
     private static final ResourceLocation COLD_DAMPENING = new ResourceLocation("cold_sweat", "cold_dampening");
@@ -30,6 +40,54 @@ public final class ColdSweatBridge {
     private static final UUID SWELTER_ID = UUID.fromString("7a0f3c2e-5b1d-4c6e-9a51-7e2f4d8b0c13");
 
     private ColdSweatBridge() {
+    }
+
+    /**
+     * Cold Sweat adds up the insulation of armor every second and then asks whether there is more:
+     * the underwear and clothing under it.
+     */
+    @SubscribeEvent
+    public static void insulate(InsulationTickEvent event) {
+        Player player = event.getPlayer();
+        Wardrobe wardrobe = ClothingCapability.of(player);
+        if (wardrobe == null) {
+            return;
+        }
+        double own = coldInsulation(player, wardrobe, ClothingLayer.UNDERWEAR)
+                + coldInsulation(player, wardrobe, ClothingLayer.CLOTHING);
+        if (own > 0) {
+            // Counted with the other things worn besides armor.
+            event.setProperty("cold_curios", event.getProperty("cold_curios") + own);
+        }
+        wardrobe.recordInsulation(event.getProperty("cold"), own);
+    }
+
+    /** How much cold insulation a piece of clothing gives, by Cold Sweat's insulator data. */
+    public static double coldInsulation(Player player, ItemStack stack) {
+        double cold = 0;
+        if (!stack.isEmpty()) {
+            for (InsulatorData insulator : ConfigSettings.INSULATING_ARMORS.get().get(stack.getItem())) {
+                if (insulator.test(player, stack)) {
+                    cold += insulator.getCold();
+                }
+            }
+        }
+        return cold;
+    }
+
+    /** The cold insulation of one layer of a wardrobe. */
+    public static double coldInsulation(Player player, Wardrobe wardrobe, ClothingLayer layer) {
+        double cold = 0;
+        for (int row = 0; row < 4; row++) {
+            cold += coldInsulation(player, wardrobe.get(layer, Wardrobe.part(row)));
+        }
+        return cold;
+    }
+
+    /** The share of the cold that so much insulation holds back, as Cold Sweat applies it. */
+    public static double coldBlocked(double insulation) {
+        double strength = ConfigSettings.INSULATION_STRENGTH.get();
+        return insulation <= 0 ? 0 : 1 - Math.pow(0.1, insulation * strength / 40);
     }
 
     /** Body temperature: below zero is cold, above is hot, 100 either way hurts. */

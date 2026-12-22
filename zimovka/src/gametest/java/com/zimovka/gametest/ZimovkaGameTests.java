@@ -2,9 +2,16 @@ package com.zimovka.gametest;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.momosoftworks.coldsweat.api.event.common.insulation.InsulationTickEvent;
 import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
 import com.mojang.authlib.GameProfile;
 import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.ClothingCapability;
+import com.zimovka.clothing.ClothingEvents;
+import com.zimovka.clothing.ClothingLayer;
+import com.zimovka.clothing.ClothingMenu;
+import com.zimovka.clothing.Garment;
+import com.zimovka.clothing.Wardrobe;
 import com.zimovka.compat.ColdSweatBridge;
 import com.zimovka.disassembly.Disassembly;
 import com.zimovka.disassembly.DisassemblyMenu;
@@ -35,17 +42,26 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -53,6 +69,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -354,6 +373,7 @@ public class ZimovkaGameTests {
         expectParts(helper, new ItemStack(Items.TORCH), best, "coal", 0.25F, "stick", 0.25F);
         expectParts(helper, new ItemStack(Items.IRON_BLOCK), best, "iron_ingot", 9);
         expectParts(helper, new ItemStack(Items.IRON_INGOT), best, "iron_nugget", 9);
+        expectParts(helper, new ItemStack(ModItems.of(Garment.SWEATER)), new ItemStack(Items.SHEARS), "white_wool", 8);
         expectParts(helper, new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_PICKAXE),
                 "netherite_upgrade_smithing_template", 1, "diamond_sword", 1, "netherite_ingot", 1);
         helper.succeed();
@@ -484,6 +504,200 @@ public class ZimovkaGameTests {
         helper.succeed();
     }
 
+    private static Wardrobe wardrobe(GameTestHelper helper, ServerPlayer player) {
+        Wardrobe wardrobe = ClothingCapability.of(player);
+        helper.assertTrue(wardrobe != null, "player has no wardrobe");
+        return wardrobe;
+    }
+
+    /** Puts every garment on. */
+    private static Wardrobe dress(GameTestHelper helper, ServerPlayer player) {
+        Wardrobe wardrobe = wardrobe(helper, player);
+        for (Garment garment : Garment.values()) {
+            wardrobe.set(garment.layer(), garment.part(), new ItemStack(ModItems.of(garment)));
+        }
+        return wardrobe;
+    }
+
+    private static int worn(Wardrobe wardrobe) {
+        int worn = 0;
+        for (Garment garment : Garment.values()) {
+            if (wardrobe.get(garment.layer(), garment.part()).is(ModItems.of(garment))) {
+                worn++;
+            }
+        }
+        return worn;
+    }
+
+    @GameTest(template = EMPTY)
+    public static void clothesGoUnderTheArmorNotIntoIt(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        Wardrobe wardrobe = wardrobe(helper, player);
+        for (Garment garment : Garment.values()) {
+            ItemStack stack = new ItemStack(ModItems.of(garment));
+            for (Garment slot : Garment.values()) {
+                helper.assertTrue(wardrobe.items().isItemValid(slot.ordinal(), stack) == (slot == garment),
+                        garment + " in the slot of " + slot);
+            }
+            helper.assertTrue(!stack.canEquip(garment.part(), player), garment + " goes into the armor slot");
+            helper.assertTrue(Wardrobe.index(garment.layer(), garment.part()) == garment.ordinal(), "order of " + garment);
+            Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager()
+                    .byKey(new ResourceLocation(ZimovkaMod.MOD_ID, garment.id()));
+            helper.assertTrue(recipe.isPresent()
+                    && recipe.get().getResultItem(helper.getLevel().registryAccess()).is(ModItems.of(garment)),
+                    "no recipe for " + garment);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void coldSweatCountsTheClothes(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        int[] cold = {2, 3, 2, 2, 4, 6, 5, 4};
+        for (Garment garment : Garment.values()) {
+            double found = ColdSweatBridge.coldInsulation(player, new ItemStack(ModItems.of(garment)));
+            helper.assertTrue(found == cold[garment.ordinal()], garment + " insulates " + found);
+        }
+        InsulationTickEvent bare = new InsulationTickEvent(player, new HashMap<>());
+        MinecraftForge.EVENT_BUS.post(bare);
+        helper.assertTrue(bare.getProperty("cold") == 0, "warm without clothes: " + bare.getProperty("cold"));
+
+        // On top of what Cold Sweat found on the armor.
+        Wardrobe wardrobe = dress(helper, player);
+        Map<String, Double> armor = new HashMap<>();
+        armor.put("cold_armor", 7.0);
+        InsulationTickEvent dressed = new InsulationTickEvent(player, armor);
+        MinecraftForge.EVENT_BUS.post(dressed);
+        helper.assertTrue(dressed.getProperty("cold") == 35 && dressed.getProperty("heat") == 0,
+                "insulation " + dressed.getProperty("cold") + " and " + dressed.getProperty("heat"));
+        helper.assertTrue(wardrobe.insulation() == 35 && wardrobe.otherInsulation() == 7,
+                "counted " + wardrobe.insulation() + " with " + wardrobe.otherInsulation() + " of armor");
+        helper.assertTrue(ColdSweatBridge.coldInsulation(player, wardrobe, ClothingLayer.UNDERWEAR) == 9
+                && ColdSweatBridge.coldInsulation(player, wardrobe, ClothingLayer.CLOTHING) == 19, "layers");
+
+        ClothingMenu menu = new ClothingMenu(1, player.getInventory());
+        menu.broadcastChanges();
+        helper.assertTrue(menu.warmth(ClothingMenu.UNDERWEAR_WARMTH) == 90
+                && menu.warmth(ClothingMenu.CLOTHING_WARMTH) == 190
+                && menu.warmth(ClothingMenu.ARMOR_WARMTH) == 70, "the tab tells other numbers");
+        int blocked = menu.warmth(ClothingMenu.BLOCKED);
+        helper.assertTrue(blocked == Math.round(ColdSweatBridge.coldBlocked(35) * 100) && blocked > 50 && blocked < 100,
+                "holds back " + blocked + "%");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void theClothingTabPutsThingsIntoPlace(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        Wardrobe wardrobe = wardrobe(helper, player);
+        Inventory inventory = player.getInventory();
+        inventory.setItem(9, new ItemStack(ModItems.of(Garment.USHANKA)));
+        inventory.setItem(10, new ItemStack(Items.LEATHER_CHESTPLATE));
+        inventory.setItem(11, new ItemStack(Items.STICK, 5));
+        ClothingMenu menu = new ClothingMenu(1, inventory);
+        int first = ClothingMenu.ARMOR + 4;
+        menu.quickMoveStack(player, first);
+        menu.quickMoveStack(player, first + 1);
+        menu.quickMoveStack(player, first + 2);
+        helper.assertTrue(wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.HEAD).is(ModItems.of(Garment.USHANKA)),
+                "the ushanka did not go onto the head");
+        helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE),
+                "the chestplate did not go onto the chest");
+        helper.assertTrue(inventory.getItem(9).isEmpty() && inventory.getItem(10).isEmpty()
+                && inventory.items.stream().anyMatch(stack -> stack.is(Items.STICK) && stack.getCount() == 5),
+                "moved " + inventory.items);
+        menu.quickMoveStack(player, Garment.USHANKA.ordinal());
+        menu.quickMoveStack(player, ClothingMenu.ARMOR + Wardrobe.row(EquipmentSlot.CHEST));
+        helper.assertTrue(worn(wardrobe) == 0 && player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                && inventory.countItem(ModItems.of(Garment.USHANKA)) == 1
+                && inventory.countItem(Items.LEATHER_CHESTPLATE) == 1, "taken off " + inventory.items);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void clothesArePutOnWithTheRightButton(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        Wardrobe wardrobe = wardrobe(helper, player);
+        ItemStack sweater = new ItemStack(ModItems.of(Garment.SWEATER));
+        player.setItemInHand(InteractionHand.MAIN_HAND, sweater);
+        ItemStack left = sweater.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getObject();
+        helper.assertTrue(left.isEmpty() && wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST)
+                .is(ModItems.of(Garment.SWEATER)), "not put on");
+
+        ItemStack mine = new ItemStack(ModItems.of(Garment.SWEATER));
+        mine.getOrCreateTag().putString("mark", "mine");
+        player.setItemInHand(InteractionHand.MAIN_HAND, mine);
+        ItemStack back = mine.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getObject();
+        helper.assertTrue(back.is(ModItems.of(Garment.SWEATER)) && !back.hasTag()
+                && wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST).hasTag(), "not swapped");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void clothesAreKeptAndDroppedLikeTheInventory(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        Wardrobe wardrobe = dress(helper, player);
+
+        // Saved with the player.
+        CompoundTag saved = player.saveWithoutId(new CompoundTag());
+        ServerPlayer loaded = survivor(helper);
+        loaded.load(saved);
+        Wardrobe restored = wardrobe(helper, loaded);
+        helper.assertTrue(worn(restored) == Garment.values().length, "lost in saving");
+
+        GameRules.BooleanValue keep = helper.getLevel().getGameRules().getRule(GameRules.RULE_KEEPINVENTORY);
+        boolean before = keep.get();
+        try {
+            keep.set(true, helper.getLevel().getServer());
+            List<ItemEntity> drops = new ArrayList<>();
+            ClothingEvents.drop(new LivingDropsEvent(player, player.damageSources().generic(), drops, 0, false));
+            helper.assertTrue(drops.isEmpty() && worn(wardrobe) == Garment.values().length, "dropped though kept");
+            keep.set(false, helper.getLevel().getServer());
+            ClothingEvents.drop(new LivingDropsEvent(loaded, loaded.damageSources().generic(), drops, 0, false));
+            helper.assertTrue(drops.size() == Garment.values().length && worn(restored) == 0,
+                    "dropped " + drops.size() + ", still worn " + worn(restored));
+        } finally {
+            keep.set(before, helper.getLevel().getServer());
+        }
+
+        // Respawning makes a new body, after the old one has left the world.
+        player.remove(Entity.RemovalReason.DISCARDED);
+        ServerPlayer body = survivor(helper);
+        ClothingEvents.clone(new PlayerEvent.Clone(body, player, true));
+        helper.assertTrue(worn(wardrobe(helper, body)) == Garment.values().length, "lost on the way to the new body");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void nothingIsLostGoingThroughAPortal(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        PlayerHealth health = health(helper, player);
+        dress(helper, player);
+        // What Forge does to a player who changes dimension: out of the world and back in.
+        player.remove(Entity.RemovalReason.CHANGED_DIMENSION);
+        player.revive();
+        helper.assertTrue(HealthCapability.of(player) == health, "health is out of reach after a portal");
+        helper.assertTrue(worn(wardrobe(helper, player)) == Garment.values().length, "clothes are out of reach");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tabsKeepWhatThePointerCarries(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        player.inventoryMenu.setCarried(new ItemStack(Items.STICK, 3));
+        for (Runnable open : new Runnable[]{() -> ClothingMenu.open(player), () -> DisassemblyMenu.open(player),
+                () -> ClothingMenu.open(player)}) {
+            open.run();
+            AbstractContainerMenu menu = player.containerMenu;
+            helper.assertTrue(menu != player.inventoryMenu && menu.getCarried().is(Items.STICK)
+                    && menu.getCarried().getCount() == 3, "carried " + menu.getCarried() + " in " + menu);
+        }
+        helper.assertTrue(player.containerMenu instanceof ClothingMenu, "open " + player.containerMenu);
+        player.doCloseContainer();
+        helper.assertTrue(player.getInventory().countItem(Items.STICK) == 3, "the carried sticks are lost");
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY)
     public static void everyTextIsTranslated(GameTestHelper helper) {
         for (String language : new String[]{"ru_ru", "en_us"}) {
@@ -509,6 +723,16 @@ public class ZimovkaGameTests {
                     helper.assertTrue(texts.has(thought.key(line)), language + " lacks " + thought.key(line));
                 }
             }
+            for (Garment garment : Garment.values()) {
+                helper.assertTrue(texts.has("item.zimovka." + garment.id()), language + " lacks the name of " + garment);
+            }
+            for (ClothingLayer layer : ClothingLayer.values()) {
+                helper.assertTrue(texts.has(layer.translationKey()), language + " lacks " + layer.translationKey());
+            }
+            for (String key : new String[]{"layer.armor", "total", "blocked", "hint.underwear", "hint.clothing",
+                    "hint.armor", "hint.total", "hint.blocked"}) {
+                helper.assertTrue(texts.has("clothing.zimovka." + key), language + " lacks clothing.zimovka." + key);
+            }
             for (ToolKind kind : ToolKind.values()) {
                 helper.assertTrue(texts.has(kind.translationKey()), language + " lacks " + kind.translationKey());
             }
@@ -521,7 +745,8 @@ public class ZimovkaGameTests {
                 helper.assertTrue(texts.has("disassembly.zimovka." + key), language + " lacks " + key);
             }
             for (String key : new String[]{"container.zimovka.disassembly", "tab.zimovka.inventory",
-                    "tab.zimovka.disassembly", "message.zimovka.disassembly_off"}) {
+                    "tab.zimovka.disassembly", "message.zimovka.disassembly_off", "container.zimovka.clothing",
+                    "tab.zimovka.clothing", "tooltip.zimovka.worn_as"}) {
                 helper.assertTrue(texts.has(key), language + " lacks " + key);
             }
         }

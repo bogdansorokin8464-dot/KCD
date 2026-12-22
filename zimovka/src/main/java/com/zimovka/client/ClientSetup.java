@@ -7,6 +7,7 @@ import com.zimovka.client.hud.HotbarOverlay;
 import com.zimovka.client.hud.ScreenEffectsOverlay;
 import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.hud.VitalsOverlay;
+import com.zimovka.client.screen.ClothingScreen;
 import com.zimovka.client.screen.DisassemblyScreen;
 import com.zimovka.registry.ModMenus;
 import net.minecraft.client.KeyMapping;
@@ -31,7 +32,10 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void screens(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(ModMenus.DISASSEMBLY.get(), DisassemblyScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(ModMenus.DISASSEMBLY.get(), DisassemblyScreen::new);
+            MenuScreens.register(ModMenus.CLOTHING.get(), ClothingScreen::new);
+        });
     }
 
     @SubscribeEvent

@@ -63,7 +63,7 @@ public final class InventoryStatus {
     }
 
     private static boolean hasPanel(Screen screen) {
-        return isInventory(screen) || screen instanceof DisassemblyScreen;
+        return isInventory(screen) || screen instanceof TabScreen<?>;
     }
 
     @SubscribeEvent
