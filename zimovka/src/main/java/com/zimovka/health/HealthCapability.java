@@ -27,7 +27,7 @@ public final class HealthCapability {
 
     static final class Provider implements ICapabilitySerializable<CompoundTag> {
         private final PlayerHealth health = new PlayerHealth();
-        private final LazyOptional<PlayerHealth> optional = LazyOptional.of(() -> health);
+        private LazyOptional<PlayerHealth> optional = LazyOptional.of(() -> health);
 
         @Override
         public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
@@ -44,8 +44,13 @@ public final class HealthCapability {
             health.load(tag);
         }
 
+        /**
+         * Runs whenever the player leaves the world. A portal puts the same player back, so a new handle
+         * is made for then; the old one stays invalid for whoever kept it.
+         */
         void invalidate() {
             optional.invalidate();
+            optional = LazyOptional.of(() -> health);
         }
     }
 }
