@@ -12,6 +12,7 @@ import com.zimovka.health.PlayerHealth;
 import com.zimovka.registry.ModItems;
 import com.zimovka.voice.Thought;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.Registries;
@@ -34,10 +35,10 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Field;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.Consumer;
@@ -146,8 +147,25 @@ public final class ScreenshotTour {
 
     private void inventory(Minecraft mc, String name) {
         step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
+        // A new screen centres the pointer, which would hover whatever lies there.
+        step(10, "point away", () -> pointAt(mc, 2, 2));
         shot(name);
         step(10, "close", () -> mc.setScreen(null));
+    }
+
+    /** Puts the pointer at a point of the GUI. GLFW ignores a window without focus, as under Xvfb. */
+    private static void pointAt(Minecraft mc, double x, double y) {
+        Window window = mc.getWindow();
+        try {
+            Field xpos = MouseHandler.class.getDeclaredField("xpos");
+            Field ypos = MouseHandler.class.getDeclaredField("ypos");
+            xpos.setAccessible(true);
+            ypos.setAccessible(true);
+            xpos.setDouble(mc.mouseHandler, x * window.getScreenWidth() / window.getGuiScaledWidth());
+            ypos.setDouble(mc.mouseHandler, y * window.getScreenHeight() / window.getGuiScaledHeight());
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 
     private void plan(Minecraft mc) {
@@ -206,12 +224,8 @@ public final class ScreenshotTour {
         inventory(mc, "04_inventory_freezing");
         step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
         // Over the first ailment of the panel beside the inventory.
-        step(10, "hover", () -> {
-            Window window = mc.getWindow();
-            double x = (window.getGuiScaledWidth() - 176) / 2.0 - 80;
-            double y = (window.getGuiScaledHeight() - 166) / 2.0 + 127;
-            GLFW.glfwSetCursorPos(window.getWindow(), x * window.getGuiScale(), y * window.getGuiScale());
-        });
+        step(10, "hover", () -> pointAt(mc, (mc.getWindow().getGuiScaledWidth() - 176) / 2.0 - 80,
+                (mc.getWindow().getGuiScaledHeight() - 166) / 2.0 + 127));
         shot("04b_inventory_tooltip");
         step(10, "close", () -> mc.setScreen(null));
 

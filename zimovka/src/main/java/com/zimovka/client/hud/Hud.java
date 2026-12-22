@@ -185,6 +185,27 @@ public final class Hud {
         text(graphics, text, x - width(text), y, color, shadow);
     }
 
+    /** The size of one screen pixel in GUI units. */
+    public static float pixel() {
+        return (float) (1 / Minecraft.getInstance().getWindow().getGuiScale());
+    }
+
+    /** The nearest screen pixel, where the glyphs of the fonts stay sharp. */
+    public static float snap(float value) {
+        float pixel = pixel();
+        return Math.round(value / pixel) * pixel;
+    }
+
+    /**
+     * Text over the world, with a shadow one screen pixel away: the vanilla shadow, a whole GUI pixel
+     * away, looks like a second copy of the thin letters.
+     */
+    public static void shadowed(GuiGraphics graphics, Component text, float x, float y, int color) {
+        float pixel = pixel();
+        text(graphics, text, x + pixel, y + pixel, alpha(0xD0000000, (color >>> 24) / 255F), false);
+        text(graphics, text, x, y, color, false);
+    }
+
     /** The colour with its alpha scaled by {@code alpha}. */
     public static int alpha(int color, float alpha) {
         int value = Math.round((color >>> 24) * Mth.clamp(alpha, 0, 1));

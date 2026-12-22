@@ -7,6 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -141,7 +142,13 @@ public final class VitalsOverlay implements IGuiOverlay {
     }
 
     private static void value(GuiGraphics graphics, int x, int y, String value, int color) {
-        Hud.centered(graphics, Fonts.hud(value), x, y + SIZE / 2F, color, true);
+        Hud.smudge(graphics, x, y + SIZE / 2F + 4, 26, 14, 0.7F);
+        number(graphics, value, x, y + SIZE / 2F, color);
+    }
+
+    private static void number(GuiGraphics graphics, String value, float center, float y, int color) {
+        Component text = Fonts.hud(value);
+        Hud.shadowed(graphics, text, Hud.snap(center - Hud.width(text) / 2), y, color);
     }
 
     private static void chevron(GuiGraphics graphics, int x, int y, float direction) {
@@ -163,7 +170,8 @@ public final class VitalsOverlay implements IGuiOverlay {
         graphics.fill(x, y, x + 180, y + 2, 0x80101113);
         graphics.fill(x, y, x + (int) (player.experienceProgress * 180), y + 2, Hud.WHITE);
         if (player.experienceLevel > 0) {
-            Hud.centered(graphics, Fonts.hud(String.valueOf(player.experienceLevel)), width / 2F, height - 34, Hud.WHITE, true);
+            Hud.smudge(graphics, width / 2F, height - 30, 30, 16, 0.6F);
+            number(graphics, String.valueOf(player.experienceLevel), width / 2F, height - 34, Hud.WHITE);
         }
     }
 }

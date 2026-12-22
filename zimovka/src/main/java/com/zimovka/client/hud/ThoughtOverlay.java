@@ -83,47 +83,55 @@ public final class ThoughtOverlay implements IGuiOverlay {
         float middle = top + 4 + (lines.size() - 1) * LINE / 2F;
         Tone tone = thought.tone();
 
-        float backdrop = 0.6F * fade * Mth.clamp(time / 8, 0, 1);
-        Hud.smudge(graphics, center, middle, widest + 80, lines.size() * LINE + 22, backdrop);
+        float backdrop = 0.9F * fade * Mth.clamp(time / 8, 0, 1);
+        Hud.smudge(graphics, center, middle, widest + 100, lines.size() * LINE + 28, backdrop);
         particles(graphics, tone, time, center, top, widest, lines.size(), fade);
 
-        graphics.pose().pushPose();
+        // A heartbeat for pain: two quick thumps that push the letters apart and light them up.
+        float beat = 0;
         if (tone == Tone.PAIN) {
-            // A heartbeat: two quick thumps.
             float phase = (time % 24) / 24;
-            float beat = bump(phase, 0.08F) + 0.6F * bump(phase, 0.3F);
-            float scale = 1 + 0.07F * beat;
-            graphics.pose().translate(center, middle, 0);
-            graphics.pose().scale(scale, scale, 1);
-            graphics.pose().translate(-center, -middle, 0);
+            beat = bump(phase, 0.08F) + 0.6F * bump(phase, 0.3F);
         }
+        float spread = 1 + 0.045F * beat;
+        List<Letter> placed = new ArrayList<>();
         int index = 0;
         for (int row = 0; row < lines.size(); row++) {
             String line = lines.get(row);
             float x = center - Hud.width(letters(line)) / 2;
-            float y = top + row * LINE;
+            float y = top + row * LINE - beat;
             for (int i = 0; i < line.length(); i++, index++) {
                 Component letter = letters(line.substring(i, i + 1));
                 float appear = Mth.clamp((time - index / LETTERS_PER_TICK) / 4, 0, 1);
-                if (appear > 0) {
-                    letter(graphics, letter, tone, x, y, time, index, appear * fade);
+                if (appear > 0 && line.charAt(i) != ' ') {
+                    placed.add(place(letter, tone, center + (x - center) * spread, y, time, index, appear * fade));
                 }
                 x += Hud.width(letter);
             }
             index++;
         }
-        graphics.pose().popPose();
+        // All the shadows first, so that no shadow ever covers a neighbouring letter.
+        float pixel = Hud.pixel();
+        for (Letter letter : placed) {
+            Hud.text(graphics, letter.text, letter.x + pixel, letter.y + pixel, Hud.alpha(0xE0000000, letter.alpha), false);
+        }
+        int color = brighten(color(tone), 0.4F * beat);
+        for (Letter letter : placed) {
+            Hud.text(graphics, letter.text, letter.x, letter.y, Hud.alpha(color, letter.alpha), false);
+        }
+    }
+
+    private record Letter(Component text, float x, float y, float alpha) {
     }
 
     private static Component letters(String string) {
-        return Fonts.text(Fonts.Face.VOICE, string).withStyle(style -> style.withItalic(true));
+        return Fonts.text(Fonts.Face.VOICE, string);
     }
 
-    private static void letter(GuiGraphics graphics, Component letter, Tone tone, float x, float y, float time,
-                               int index, float alpha) {
+    /** Where a letter is now, moved by the mood and put on a screen pixel. */
+    private static Letter place(Component text, Tone tone, float x, float y, float time, int index, float alpha) {
         float dx = 0;
         float dy = (1 - alpha) * 2;
-        int color = color(tone);
         switch (tone) {
             case COLD -> {
                 // Shivering, a new tremor every other tick.
@@ -142,7 +150,16 @@ public final class ThoughtOverlay implements IGuiOverlay {
             case CALM -> {
             }
         }
-        Hud.text(graphics, letter, x + dx, y + dy, Hud.alpha(color, alpha), true);
+        return new Letter(text, Hud.snap(x + dx), Hud.snap(y + dy), alpha);
+    }
+
+    private static int brighten(int color, float amount) {
+        int result = color & 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int channel = color >> shift & 0xFF;
+            result |= Math.round(channel + (255 - channel) * Mth.clamp(amount, 0, 1)) << shift;
+        }
+        return result;
     }
 
     private static int color(Tone tone) {

@@ -31,6 +31,7 @@ import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -289,23 +290,40 @@ public final class InventoryStatus {
             Hud.text(graphics, Fonts.hud(more.getString()), x + 25, row + 3, Hud.GRAY, false);
             free--;
         }
-        float[] risks = {health.chill(), health.frost(), health.heat()};
-        String[] names = {"cold", "frost", "heat"};
-        Icon[] icons = {Icon.SNOWFLAKE, Icon.FROSTBITE, Icon.SUN};
-        for (int i = 0; i < risks.length && free > 0; i++) {
-            if (risks[i] <= 5) {
-                continue;
+        for (Risk risk : risks(health)) {
+            if (free <= 0) {
+                break;
             }
-            int color = risks[i] > 70 ? Hud.RED : Hud.YELLOW;
-            Hud.icon(graphics, icons[i], x + 9, row + 1, 11, color);
-            Component risk = Component.translatable("hud.zimovka.risk." + names[i]);
-            Hud.text(graphics, fitted(risk.getString(), 56), x + 25, row + 3, color, false);
-            Hud.right(graphics, Fonts.hud(Math.round(risks[i]) + "%"), x + 104, row + 3, color, false);
+            int color = risk.value > 70 ? Hud.RED : Hud.YELLOW;
+            Hud.icon(graphics, risk.icon, x + 9, row + 1, 11, color);
+            Component name = Component.translatable("hud.zimovka.risk." + risk.name);
+            Hud.text(graphics, fitted(name.getString(), 58), x + 25, row + 3, color, false);
+            Hud.right(graphics, Fonts.hud(Math.round(risk.value) + "%"), x + 104, row + 3, color, false);
             HOVERS.add(new Hover(x + 6, row, WIDTH - 12, ROW,
-                    List.of(Fonts.hud(Component.translatable("status.zimovka.risk." + names[i]).getString()))));
+                    List.of(Fonts.hud(Component.translatable("status.zimovka.risk." + risk.name).getString()))));
             row += ROW;
             free--;
         }
+    }
+
+    private record Risk(float value, String name, Icon icon) {
+    }
+
+    /** What may soon befall the player, the closest first. */
+    private static List<Risk> risks(PlayerHealth health) {
+        boolean sick = health.has(Disease.COLD) || health.has(Disease.FLU) || health.has(Disease.PNEUMONIA);
+        List<Risk> risks = new ArrayList<>();
+        risks.add(new Risk(health.chill(), sick ? "complication" : "cold", Icon.SNOWFLAKE));
+        // Frostbite and heatstroke the player already has are listed among the ailments.
+        if (!health.has(Disease.FROSTBITE)) {
+            risks.add(new Risk(health.frost(), "frost", Icon.FROSTBITE));
+        }
+        if (!health.has(Disease.HEATSTROKE)) {
+            risks.add(new Risk(health.heat(), "heat", Icon.SUN));
+        }
+        risks.removeIf(risk -> risk.value <= 5);
+        risks.sort(Comparator.comparingDouble((Risk risk) -> risk.value).reversed());
+        return risks;
     }
 
     private static void disease(GuiGraphics graphics, int x, int y, Disease disease, PlayerHealth.Case active,
