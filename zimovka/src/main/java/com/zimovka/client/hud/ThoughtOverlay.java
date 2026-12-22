@@ -2,7 +2,9 @@ package com.zimovka.client.hud;
 
 import com.zimovka.voice.Thought;
 import com.zimovka.voice.Tone;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -16,14 +18,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The thought of the character above the hotbar. Its letters appear one by one and move with the mood:
- * they shiver in the cold, swim in the heat, throb with pain, sway with sickness and droop with hunger.
+ * The thought of the character above the hotbar, in italics on a strip of the chat's background. Its
+ * letters appear one by one and move with the mood: they shiver in the cold, swim in the heat, throb
+ * with pain, sway with sickness and droop with hunger.
  */
 public final class ThoughtOverlay implements IGuiOverlay {
     public static final ThoughtOverlay INSTANCE = new ThoughtOverlay();
 
     private static final int MAX_WIDTH = 250;
-    private static final int LINE = 13;
+    private static final int LINE = 11;
     private static final float LETTERS_PER_TICK = 1.3F;
     private static final int FADE = 16;
     private static final RandomSource RANDOM = RandomSource.create();
@@ -67,24 +70,29 @@ public final class ThoughtOverlay implements IGuiOverlay {
 
     @Override
     public void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
-        if (thought == null || Minecraft.getInstance().options.hideGui) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (thought == null || minecraft.options.hideGui) {
             return;
         }
         gui.setupOverlayRenderState(true, false);
+        Font font = minecraft.font;
         float time = age + partialTick;
         float fade = Mth.clamp((lifetime - time) / FADE, 0, 1);
         List<String> lines = wrap(text);
-        float widest = 0;
-        for (String line : lines) {
-            widest = Math.max(widest, Hud.width(letters(line)));
-        }
         float center = width / 2F;
-        float top = height - 86 - (lines.size() - 1) * LINE;
-        float middle = top + 4 + (lines.size() - 1) * LINE / 2F;
+        // Clear of the message over the hotbar, and higher when the health bars stack up.
+        int bars = Math.max(0, Math.max(gui.leftHeight, gui.rightHeight) - 49);
+        float top = height - 74 - bars - lines.size() * LINE;
         Tone tone = thought.tone();
 
-        float backdrop = 0.9F * fade * Mth.clamp(time / 8, 0, 1);
-        Hud.smudge(graphics, center, middle, widest + 100, lines.size() * LINE + 28, backdrop);
+        float widest = 0;
+        int backdrop = Math.round((minecraft.options.getBackgroundColor(0.5F) >>> 24) * fade * Mth.clamp(time / 8, 0, 1));
+        for (int row = 0; row < lines.size(); row++) {
+            int span = font.width(letters(lines.get(row)));
+            widest = Math.max(widest, span);
+            int left = Mth.floor(center - span / 2F) - 3;
+            graphics.fill(left, Mth.floor(top) + row * LINE - 2, left + span + 7, Mth.floor(top) + row * LINE + 9, backdrop << 24);
+        }
         particles(graphics, tone, time, center, top, widest, lines.size(), fade);
 
         // A heartbeat for pain: two quick thumps that push the letters apart and light them up.
@@ -99,7 +107,7 @@ public final class ThoughtOverlay implements IGuiOverlay {
         int word = 0;
         for (int row = 0; row < lines.size(); row++) {
             String line = lines.get(row);
-            float x = center - Hud.width(letters(line)) / 2;
+            float x = center - font.width(letters(line)) / 2F;
             float y = top + row * LINE - beat;
             for (int i = 0; i < line.length(); i++, index++) {
                 if (line.charAt(i) == ' ') {
@@ -110,27 +118,39 @@ public final class ThoughtOverlay implements IGuiOverlay {
                 if (appear > 0 && line.charAt(i) != ' ') {
                     placed.add(place(letter, tone, center + (x - center) * spread, y, time, index, word, appear * fade));
                 }
-                x += Hud.width(letter);
+                x += font.width(letter);
             }
             index++;
             word++;
         }
         // All the shadows first, so that no shadow ever covers a neighbouring letter.
-        float pixel = Hud.pixel();
-        for (Letter letter : placed) {
-            Hud.text(graphics, letter.text, letter.x + pixel, letter.y + pixel, Hud.alpha(0xE0000000, letter.alpha), false);
-        }
         int color = brighten(color(tone), 0.4F * beat);
+        int shadow = (color & 0xFCFCFC) >> 2;
         for (Letter letter : placed) {
-            Hud.text(graphics, letter.text, letter.x, letter.y, Hud.alpha(color, letter.alpha), false);
+            draw(graphics, font, letter.text, letter.x + 1, letter.y + 1, shadow, letter.alpha);
         }
+        for (Letter letter : placed) {
+            draw(graphics, font, letter.text, letter.x, letter.y, color, letter.alpha);
+        }
+    }
+
+    private static void draw(GuiGraphics graphics, Font font, Component text, float x, float y, int color, float alpha) {
+        int value = Math.round(255 * Mth.clamp(alpha, 0, 1));
+        // The font renderer draws almost transparent colors opaque.
+        if (value < 8) {
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.drawString(font, text, 0, 0, value << 24 | color & 0xFFFFFF, false);
+        graphics.pose().popPose();
     }
 
     private record Letter(Component text, float x, float y, float alpha) {
     }
 
     private static Component letters(String string) {
-        return Fonts.text(Fonts.Face.VOICE, string);
+        return Component.literal(string).withStyle(ChatFormatting.ITALIC);
     }
 
     /**
@@ -159,7 +179,13 @@ public final class ThoughtOverlay implements IGuiOverlay {
             case CALM -> {
             }
         }
-        return new Letter(text, Hud.snap(x + dx), Hud.snap(y + dy), alpha);
+        return new Letter(text, snap(x + dx), snap(y + dy), alpha);
+    }
+
+    /** The nearest screen pixel, where the letters stay sharp. */
+    private static float snap(float value) {
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        return (float) (Math.round(value * scale) / scale);
     }
 
     private static int brighten(int color, float amount) {
@@ -171,19 +197,20 @@ public final class ThoughtOverlay implements IGuiOverlay {
         return result;
     }
 
+    /** The colors of chat formatting, a little softer. */
     private static int color(Tone tone) {
         return switch (tone) {
-            case CALM -> Hud.WHITE;
-            case COLD -> 0xFFC4E4F8;
-            case HEAT -> 0xFFF7B767;
-            case PAIN -> 0xFFF06A64;
-            case SICK -> 0xFFC5D57E;
-            case WEAK -> 0xFFC6BFAE;
-            case RELIEF -> 0xFFF6E2AA;
+            case CALM -> 0xFFFFFF;
+            case COLD -> 0xA0E8FF;
+            case HEAT -> 0xFFAA00;
+            case PAIN -> 0xFF5555;
+            case SICK -> 0xB5E35B;
+            case WEAK -> 0xAAAAAA;
+            case RELIEF -> 0xFFF07A;
         };
     }
 
-    /** Snow around cold thoughts, warm motes rising around relief. */
+    /** Snow around cold thoughts, warm motes rising around relief: squares of a GUI pixel or two. */
     private static void particles(GuiGraphics graphics, Tone tone, float time, float center, float top, float width,
                                   int rows, float fade) {
         if (tone != Tone.COLD && tone != Tone.RELIEF) {
@@ -196,18 +223,24 @@ public final class ThoughtOverlay implements IGuiOverlay {
             float speed = 0.22F + 0.12F * ((i * 5) % 3);
             float progress = ((time * speed + i * 11) % height) / height;
             float x = left + along * (width + 28) + Mth.sin(time * 0.06F + i) * 2.5F;
-            float alpha = fade * Mth.sin(progress * Mth.PI) * Mth.clamp(time / 10, 0, 1);
-            if (tone == Tone.COLD) {
-                float y = top - 9 + progress * height;
-                if (i % 4 == 0) {
-                    Hud.icon(graphics, Icon.SNOWFLAKE, x - 3, y - 3, 6, Hud.alpha(0xFFDCEFFF, alpha));
-                } else {
-                    Hud.disc(graphics, x, y, 1.6F, Hud.alpha(0xFFEAF6FF, alpha));
-                }
-            } else {
-                float y = top + height - 9 - progress * height;
-                Hud.disc(graphics, x, y, i % 3 == 0 ? 2.2F : 1.4F, Hud.alpha(0xFFF9CF72, alpha));
+            int alpha = Math.round(255 * fade * Mth.sin(progress * Mth.PI) * Mth.clamp(time / 10, 0, 1));
+            if (alpha < 8) {
+                continue;
             }
+            float y = tone == Tone.COLD ? top - 9 + progress * height : top + height - 9 - progress * height;
+            graphics.pose().pushPose();
+            graphics.pose().translate(snap(x), snap(y), 0);
+            if (tone == Tone.RELIEF) {
+                int size = i % 3 == 0 ? 2 : 1;
+                graphics.fill(0, 0, size, size, alpha << 24 | 0xF9CF72);
+            } else if (i % 4 == 0) {
+                // A flake: a small cross.
+                graphics.fill(1, 0, 2, 3, alpha << 24 | 0xDCEFFF);
+                graphics.fill(0, 1, 3, 2, alpha << 24 | 0xDCEFFF);
+            } else {
+                graphics.fill(0, 0, 1, 1, alpha << 24 | 0xEAF6FF);
+            }
+            graphics.pose().popPose();
         }
     }
 
@@ -228,7 +261,7 @@ public final class ThoughtOverlay implements IGuiOverlay {
         StringBuilder line = new StringBuilder();
         for (String word : text.split(" ")) {
             String longer = line.isEmpty() ? word : line + " " + word;
-            if (!line.isEmpty() && Hud.width(letters(longer)) > MAX_WIDTH) {
+            if (!line.isEmpty() && Minecraft.getInstance().font.width(letters(longer)) > MAX_WIDTH) {
                 lines.add(line.toString());
                 line = new StringBuilder(word);
             } else {

@@ -1,272 +1,191 @@
 package com.zimovka.client.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.zimovka.ZimovkaMod;
+import com.zimovka.health.BodyState;
+import com.zimovka.health.Surroundings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-/** Textures, colours and drawing helpers shared by the HUD, the inventory and the journal. */
+/** The HUD and screens are put together from the pieces of the vanilla interface; these draw them. */
 public final class Hud {
-    public static final ResourceLocation HOTBAR = texture("hotbar");
-    public static final ResourceLocation SELECTION = texture("hotbar_selection");
-    public static final ResourceLocation OFFHAND = texture("offhand");
-    public static final ResourceLocation ICONS = texture("icons");
-    public static final ResourceLocation RING = texture("ring");
-    public static final ResourceLocation DISC = texture("disc");
-    public static final ResourceLocation TILE = texture("tile");
-    public static final ResourceLocation SMUDGE = texture("smudge");
-    public static final ResourceLocation PANEL = texture("panel");
-    public static final ResourceLocation INVENTORY = texture("inventory");
-    public static final ResourceLocation DISASSEMBLY = texture("disassembly");
-    public static final ResourceLocation CLOTHING = texture("clothing");
-    public static final ResourceLocation VIGNETTE = texture("vignette");
-    public static final ResourceLocation FROST = texture("frost");
+    public static final ResourceLocation ICONS = new ResourceLocation(ZimovkaMod.MOD_ID, "textures/gui/icons.png");
+    public static final ResourceLocation VIGNETTE = new ResourceLocation(ZimovkaMod.MOD_ID, "textures/gui/hud/vignette.png");
+    public static final ResourceLocation FROST = new ResourceLocation(ZimovkaMod.MOD_ID, "textures/gui/hud/frost.png");
+    private static final ResourceLocation PANEL = new ResourceLocation("textures/gui/demo_background.png");
+    private static final ResourceLocation WIDGETS = new ResourceLocation("textures/gui/widgets.png");
+    private static final ResourceLocation VANILLA_ICONS = new ResourceLocation("textures/gui/icons.png");
+    private static final ResourceLocation INVENTORY = AbstractContainerScreen.INVENTORY_LOCATION;
 
-    /** Off-white, the colour of text and icons. */
-    public static final int WHITE = 0xFFF0EDE6;
-    public static final int GRAY = 0xFF9C9A93;
-    public static final int RED = 0xFFE0524F;
-    public static final int YELLOW = 0xFFE6C15A;
-    public static final int GOOD = 0xFF86CFB4;
-    public static final int COLD = 0xFF9FD0F2;
-    public static final int HOT = 0xFFF0A556;
-    public static final int GOLD = 0xFFE9C46A;
-    public static final int TOOLTIP_BACKGROUND = 0xF0101113;
-    public static final int TOOLTIP_BORDER_TOP = 0xFF6A6B70;
-    public static final int TOOLTIP_BORDER_BOTTOM = 0xFF34353A;
+    /** Colors of text on the light panels, dark enough to read without shadows. */
+    public static final int TEXT = 0x404040;
+    public static final int FAINT = 0x6A6A6A;
+    public static final int COLD = 0x1D4FB0;
+    public static final int HOT = 0xA34A00;
+    public static final int BAD = 0xAA0000;
+    public static final int WARN = 0x8A6100;
+    public static final int GOOD = 0x1E6E1E;
+    /** Colors on the dark boxes of effects and in the bars. */
+    public static final int WHITE = 0xFFFFFF;
+    public static final int GRAY = 0xAAAAAA;
+    public static final int YELLOW = 0xFFFF55;
+    public static final int RED = 0xFF5555;
+    public static final int GREEN = 0x55FF55;
+    public static final int WATER = 0x4A8CFF;
 
     private Hud() {
     }
 
-    private static ResourceLocation texture(String name) {
-        return new ResourceLocation("zimovka", "textures/gui/hud/" + name + ".png");
+    /** The light gray window of vanilla screens. */
+    public static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.blitNineSliced(PANEL, x, y, width, height, 4, 248, 166, 0, 0);
     }
 
-    /** Draws a whole texture stretched to the given size. */
-    public static void image(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
-        RenderSystem.enableBlend();
-        graphics.blit(texture, x, y, 0, 0, width, height, width, height);
+    /** The frame of an inventory slot around an item drawn at x, y. */
+    public static void slot(GuiGraphics graphics, int x, int y) {
+        graphics.blit(INVENTORY, x - 1, y - 1, 7, 83, 18, 18);
     }
 
-    /** A whole texture, tinted; any position and size. */
-    public static void image(GuiGraphics graphics, ResourceLocation texture, float x, float y, float width, float height,
-                             int color) {
-        if (color >>> 24 == 0) {
-            return;
-        }
-        tint(graphics, color);
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(width / 64, height / 64, 1);
-        RenderSystem.enableBlend();
-        graphics.blit(texture, 0, 0, 0, 0, 64, 64, 64, 64);
-        graphics.pose().popPose();
-        graphics.setColor(1, 1, 1, 1);
+    /** A square like a slot, of any size. */
+    public static void well(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.blitNineSliced(INVENTORY, x, y, width, height, 1, 18, 18, 7, 83);
     }
 
-    /** An icon of the given size, its top left corner at x, y. */
-    public static void icon(GuiGraphics graphics, Icon icon, float x, float y, float size, int color) {
-        if (color >>> 24 == 0) {
-            return;
-        }
-        tint(graphics, color);
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(size / 16, size / 16, 1);
-        RenderSystem.enableBlend();
-        graphics.blit(ICONS, 0, 0, 16, 16, icon.u(), icon.v(), Icon.CELL, Icon.CELL, Icon.COLUMNS * Icon.CELL, 4 * Icon.CELL);
-        graphics.pose().popPose();
-        graphics.setColor(1, 1, 1, 1);
+    /** The black box in which the inventory shows the player. */
+    public static void doll(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.blitNineSliced(INVENTORY, x, y, width, height, 1, 51, 72, 25, 7);
     }
 
-    private static void tint(GuiGraphics graphics, int color) {
-        graphics.setColor(FastColor.ARGB32.red(color) / 255F, FastColor.ARGB32.green(color) / 255F,
-                FastColor.ARGB32.blue(color) / 255F, FastColor.ARGB32.alpha(color) / 255F);
+    /** The dark box of a status effect in the inventory. */
+    public static void effectBox(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.blitNineSliced(INVENTORY, x, y, width, height, 4, 120, 32, 0, 166);
     }
 
-    /**
-     * The part of a ring or disc texture from twelve o'clock clockwise, {@code fraction} of the way round,
-     * centred on x, y.
-     */
-    public static void arc(GuiGraphics graphics, ResourceLocation texture, float x, float y, float diameter,
-                           float fraction, int color) {
-        if (fraction <= 0 || color >>> 24 == 0) {
-            return;
-        }
-        fraction = Math.min(1, fraction);
-        graphics.flush();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        Matrix4f matrix = graphics.pose().last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR_TEX);
-        vertex(buffer, matrix, x, y, 0.5F, 0.5F, color);
-        float radius = diameter * 0.502F;
-        int steps = Math.max(2, Math.round(64 * fraction));
-        for (int i = 0; i <= steps; i++) {
-            float angle = Mth.TWO_PI * fraction * i / steps;
-            float dx = Mth.sin(angle) * radius;
-            float dy = -Mth.cos(angle) * radius;
-            vertex(buffer, matrix, x + dx, y + dy, 0.5F + dx / diameter, 0.5F + dy / diameter, color);
-        }
-        BufferUploader.drawWithShader(buffer.end());
-        RenderSystem.enableCull();
+    /** The 24x24 frame of a status effect on the screen; the ambient one has a blue edge. */
+    public static void effectFrame(GuiGraphics graphics, int x, int y, boolean ambient) {
+        graphics.blit(INVENTORY, x, y, ambient ? 165 : 141, 166, 24, 24);
     }
 
-    private static void vertex(BufferBuilder buffer, Matrix4f matrix, float x, float y, float u, float v, int color) {
-        buffer.vertex(matrix, x, y, 0)
-                .color(FastColor.ARGB32.red(color), FastColor.ARGB32.green(color), FastColor.ARGB32.blue(color),
-                        FastColor.ARGB32.alpha(color))
-                .uv(u, v)
-                .endVertex();
+    /** The white frame around the chosen slot of the hotbar. */
+    public static void selection(GuiGraphics graphics, int x, int y) {
+        graphics.blit(WIDGETS, x, y, 0, 22, 24, 24);
     }
 
-    /** A disc of the given diameter centred on x, y. */
-    public static void disc(GuiGraphics graphics, float x, float y, float diameter, int color) {
-        image(graphics, DISC, x - diameter / 2, y - diameter / 2, diameter, diameter, color);
+    /** A groove across a panel. */
+    public static void separator(GuiGraphics graphics, int x, int y, int width) {
+        graphics.fill(x, y, x + width, y + 1, 0xFF555555);
+        graphics.fill(x, y + 1, x + width, y + 2, 0xFFFFFFFF);
     }
 
-    /** Darkness behind white drawings, so they stay readable against snow. */
-    public static void smudge(GuiGraphics graphics, float x, float y, float width, float height, float alpha) {
-        image(graphics, SMUDGE, x - width / 2, y - height / 2, width, height, alpha(0xFFFFFFFF, alpha));
-    }
-
-    /**
-     * A round meter in the manner of survival games: a dark disc, a faint track and a bright arc with an
-     * icon in the middle.
-     */
-    public static void meter(GuiGraphics graphics, float x, float y, float size, float fraction, int ring, Icon icon,
-                             float iconSize, int iconColor) {
-        smudge(graphics, x, y, size * 1.7F, size * 1.7F, 0.6F);
-        disc(graphics, x, y, size, 0xA8101113);
-        arc(graphics, RING, x, y, size, 1, 0x38F0EDE6);
-        arc(graphics, RING, x, y, size, Mth.clamp(fraction, 0, 1), ring);
-        Hud.icon(graphics, icon, x - iconSize / 2, y - iconSize / 2, iconSize, iconColor);
-    }
-
-    /** A thin bar with a faint track. */
-    public static void bar(GuiGraphics graphics, int x, int y, int width, int height, float fraction, int color) {
-        graphics.fill(x, y, x + width, y + height, 0x50F0EDE6);
+    /** The bar under worn items: black, two pixels high, the filled part in the color. */
+    public static void bar(GuiGraphics graphics, int x, int y, int width, float fraction, int color) {
+        graphics.fill(x, y, x + width, y + 2, 0xFF000000);
         int filled = Math.round(width * Mth.clamp(fraction, 0, 1));
         if (filled > 0) {
-            graphics.fill(x, y, x + filled, y + height, color);
+            graphics.fill(x, y, x + filled, y + 1, 0xFF000000 | color);
         }
     }
 
-    public static float width(Component text) {
-        return Minecraft.getInstance().font.getSplitter().stringWidth(text);
-    }
-
-    /** Text at any position, in the font its style names. */
-    public static void text(GuiGraphics graphics, Component text, float x, float y, int color, boolean shadow) {
-        // The font renderer draws almost transparent colours opaque.
-        if (color >>> 24 < 8) {
-            return;
+    /** The experience bar, of any width: its two ends put together. */
+    public static void experienceBar(GuiGraphics graphics, int x, int y, int width, float fraction) {
+        barEnds(graphics, x, y, width, 64);
+        int filled = Math.round(width * Mth.clamp(fraction, 0, 1));
+        if (filled > 0) {
+            graphics.enableScissor(x, y, x + filled, y + 5);
+            barEnds(graphics, x, y, width, 69);
+            graphics.disableScissor();
         }
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.drawString(Minecraft.getInstance().font, text, 0, 0, color, shadow);
-        graphics.pose().popPose();
     }
 
-    public static void centered(GuiGraphics graphics, Component text, float x, float y, int color, boolean shadow) {
-        text(graphics, text, x - width(text) / 2, y, color, shadow);
+    private static void barEnds(GuiGraphics graphics, int x, int y, int width, int v) {
+        int left = width / 2;
+        graphics.blit(VANILLA_ICONS, x, y, 0, v, left, 5);
+        graphics.blit(VANILLA_ICONS, x + left, y, 182 - (width - left), v, width - left, 5);
     }
 
-    public static void right(GuiGraphics graphics, Component text, float x, float y, int color, boolean shadow) {
-        text(graphics, text, x - width(text), y, color, shadow);
+    public static void icon(GuiGraphics graphics, Icon icon, int x, int y) {
+        RenderSystem.enableBlend();
+        graphics.blit(ICONS, x, y, icon.u(), icon.v(), icon.width(), icon.height(), Icon.SHEET_WIDTH, Icon.SHEET_HEIGHT);
     }
 
-    /** A tooltip without the vanilla shadow, which doubles the thin letters. */
-    public static void tooltip(GuiGraphics graphics, List<Component> text, int mouseX, int mouseY, int screenWidth,
-                               int screenHeight) {
+    /** A small arrow: red and up while getting worse, green and down while healing; nothing when steady. */
+    public static void trend(GuiGraphics graphics, int x, int y, float trend) {
+        if (trend > 0.001F) {
+            icon(graphics, Icon.UP, x, y);
+        } else if (trend < -0.001F) {
+            icon(graphics, Icon.DOWN, x, y);
+        }
+    }
+
+    /** Text of a screen: no shadow, as on vanilla panels. */
+    public static void text(GuiGraphics graphics, Component text, int x, int y, int color) {
+        graphics.drawString(Minecraft.getInstance().font, text, x, y, color, false);
+    }
+
+    public static void text(GuiGraphics graphics, String text, int x, int y, int color) {
+        graphics.drawString(Minecraft.getInstance().font, text, x, y, color, false);
+    }
+
+    /** Text ending at x. */
+    public static void right(GuiGraphics graphics, String text, int x, int y, int color) {
+        text(graphics, text, x - width(text), y, color);
+    }
+
+    public static int width(String text) {
+        return Minecraft.getInstance().font.width(text);
+    }
+
+    /** The text, or its beginning and an ellipsis, within the width. */
+    public static String fitted(String text, int width) {
+        Font font = Minecraft.getInstance().font;
+        if (font.width(text) <= width) {
+            return text;
+        }
+        return font.plainSubstrByWidth(text, width - font.width("…")).stripTrailing() + "…";
+    }
+
+    /** A vanilla tooltip, with long lines wrapped. */
+    public static void tooltip(GuiGraphics graphics, List<Component> text, int mouseX, int mouseY) {
         Font font = Minecraft.getInstance().font;
         List<FormattedCharSequence> lines = new ArrayList<>();
         for (Component line : text) {
             lines.addAll(font.split(line, 180));
         }
-        int width = 0;
-        for (FormattedCharSequence line : lines) {
-            width = Math.max(width, font.width(line));
-        }
-        int height = lines.size() * 11;
-        int x = mouseX + 12 + width + 4 > screenWidth ? Math.max(4, mouseX - 12 - width) : mouseX + 12;
-        int y = Math.max(4, Math.min(mouseY - 12, screenHeight - height - 4));
-        TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400, TOOLTIP_BACKGROUND,
-                TOOLTIP_BACKGROUND, TOOLTIP_BORDER_TOP, TOOLTIP_BORDER_BOTTOM);
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 400);
-        for (int i = 0; i < lines.size(); i++) {
-            graphics.drawString(font, lines.get(i), x, y + i * 11, WHITE, false);
-        }
-        graphics.pose().popPose();
+        graphics.renderTooltip(font, lines, mouseX, mouseY);
     }
 
-    /** The size of one screen pixel in GUI units. */
-    public static float pixel() {
-        return (float) (1 / Minecraft.getInstance().getWindow().getGuiScale());
-    }
-
-    /** The nearest screen pixel, where the glyphs of the fonts stay sharp. */
-    public static float snap(float value) {
-        float pixel = pixel();
-        return Math.round(value / pixel) * pixel;
-    }
-
-    /**
-     * Text over the world, with a shadow one screen pixel away: the vanilla shadow, a whole GUI pixel
-     * away, looks like a second copy of the thin letters.
-     */
-    public static void shadowed(GuiGraphics graphics, Component text, float x, float y, int color) {
-        float pixel = pixel();
-        text(graphics, text, x + pixel, y + pixel, alpha(0xD0000000, (color >>> 24) / 255F), false);
-        text(graphics, text, x, y, color, false);
-    }
-
-    /** The colour with its alpha scaled by {@code alpha}. */
-    public static int alpha(int color, float alpha) {
-        int value = Math.round((color >>> 24) * Mth.clamp(alpha, 0, 1));
-        return value << 24 | color & 0xFFFFFF;
-    }
-
-    /** The colours of the three stages of a disease. */
+    /** The colors of the three stages of a disease. */
     public static int stageColor(int stage) {
-        return stage == 1 ? 0xFFE0A84E : stage == 2 ? 0xFFDE6A3A : 0xFFD8403E;
+        return stage == 1 ? YELLOW : stage == 2 ? 0xFFAA00 : RED;
     }
 
-    /** A small chevron: red and up while getting worse, teal and down while healing; nothing when steady. */
-    public static void trend(GuiGraphics graphics, float x, float y, float size, float trend) {
-        if (trend > 0.001F) {
-            icon(graphics, Icon.CHEVRON_UP, x, y, size, RED);
-        } else if (trend < -0.001F) {
-            icon(graphics, Icon.CHEVRON_DOWN, x, y, size, GOOD);
-        }
+    /** The color of the body temperature in words, on a light panel. */
+    public static int bodyColor(BodyState state) {
+        return switch (state) {
+            case FREEZING, COLD, CHILLY -> COLD;
+            case NORMAL -> TEXT;
+            case WARM -> WARN;
+            case HOT -> HOT;
+            case OVERHEATED -> BAD;
+        };
     }
 
-    /** A rounded square for an affliction, coloured by its stage, with its white icon and stage. */
-    public static void tile(GuiGraphics graphics, Icon icon, int stage, float x, float y, float size) {
-        image(graphics, TILE, x, y, size, size, stageColor(stage));
-        float inner = size * 0.68F;
-        Hud.icon(graphics, icon, x + (size - inner) / 2, y + (size - inner) / 2, inner, WHITE);
+    public static int surroundingsColor(Surroundings surroundings) {
+        return switch (surroundings) {
+            case FREEZING, CHILLY -> COLD;
+            case COMFORT -> TEXT;
+            case HOT, SCORCHING -> HOT;
+        };
     }
 
     /** Stage as a Roman numeral. */
@@ -275,6 +194,6 @@ public final class Hud {
     }
 
     public static String clock(int seconds) {
-        return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+        return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 }

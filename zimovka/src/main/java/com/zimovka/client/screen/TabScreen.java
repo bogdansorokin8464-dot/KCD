@@ -1,5 +1,6 @@
 package com.zimovka.client.screen;
 
+import com.zimovka.client.hud.Hud;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -8,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /** A tab of the inventory that has a screen of its own, with the tabs above it. */
@@ -21,13 +23,25 @@ abstract class TabScreen<T extends AbstractContainerMenu> extends AbstractContai
         this.tab = tab;
     }
 
-    void drawTabs(GuiGraphics graphics, int mouseX, int mouseY) {
-        Tabs.draw(graphics, leftPos, topPos, tab, mouseX, mouseY);
+    /** The window of the tab, with its slots and the tabs above it. */
+    void drawWindow(GuiGraphics graphics) {
+        Hud.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        for (Slot slot : menu.slots) {
+            Hud.slot(graphics, leftPos + slot.x, topPos + slot.y);
+        }
+        Tabs.draw(graphics, leftPos, topPos, tab);
     }
 
-    /** The titles are drawn with the panels; the inventory needs no label. */
+    /** The titles are drawn with the window; the inventory needs no label. */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    }
+
+    /** The name of the tab under the pointer. */
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderTooltip(graphics, mouseX, mouseY);
+        Tabs.tooltip(graphics, leftPos, topPos, mouseX, mouseY);
     }
 
     /** A click on a control of the screen itself; true when there is one at that point. */

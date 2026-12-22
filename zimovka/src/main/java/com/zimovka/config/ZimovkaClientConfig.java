@@ -13,12 +13,9 @@ public final class ZimovkaClientConfig {
     }
 
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue HOTBAR;
-    public static final ForgeConfigSpec.BooleanValue VITALS;
     public static final ForgeConfigSpec.BooleanValue AFFLICTIONS;
     public static final ForgeConfigSpec.BooleanValue SCREEN_EFFECTS;
     public static final ForgeConfigSpec.BooleanValue HIDE_TEMPERATURE_HUD;
-    public static final ForgeConfigSpec.BooleanValue DARK_INVENTORY;
     public static final ForgeConfigSpec.BooleanValue STATUS_PANEL;
     public static final ForgeConfigSpec.EnumValue<Degrees> DEGREES;
     public static final ForgeConfigSpec.BooleanValue DISASSEMBLY_TAB;
@@ -28,11 +25,7 @@ public final class ZimovkaClientConfig {
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         builder.push("hud");
-        HOTBAR = builder.comment("Dark hotbar instead of the vanilla one.")
-                .define("hotbar", true);
-        VITALS = builder.comment("Round meters for health, food, armor and air instead of the vanilla bars.")
-                .define("vitals", true);
-        AFFLICTIONS = builder.comment("Marks for diseases, dangers and wetness in the bottom right corner.")
+        AFFLICTIONS = builder.comment("Diseases, dangers and wetness like status effects in the top right corner.")
                 .define("afflictions", true);
         SCREEN_EFFECTS = builder.comment("Frost, fever and sickness effects over the screen.")
                 .define("screenEffects", true);
@@ -41,8 +34,6 @@ public final class ZimovkaClientConfig {
                 .define("hideTemperatureHud", true);
         builder.pop();
         builder.push("inventory");
-        DARK_INVENTORY = builder.comment("Dark inventory and tooltips.")
-                .define("dark", true);
         STATUS_PANEL = builder.comment("Panel with the temperature and ailments beside the inventory.")
                 .define("statusPanel", true);
         DEGREES = builder.comment("Degrees shown in the panel.")

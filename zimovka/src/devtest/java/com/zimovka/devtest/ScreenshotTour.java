@@ -3,8 +3,6 @@ package com.zimovka.devtest;
 import com.mojang.blaze3d.platform.Window;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.zimovka.client.ClientHealth;
-import com.zimovka.client.hud.Fonts;
-import com.zimovka.client.hud.Hud;
 import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.screen.JournalScreen;
 import com.zimovka.clothing.ClothingCapability;
@@ -34,9 +32,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -241,8 +242,7 @@ public final class ScreenshotTour {
         inventory(mc, "04_inventory_freezing");
         step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
         // Over the first ailment of the panel beside the inventory.
-        step(10, "hover", () -> pointAt(mc, (mc.getWindow().getGuiScaledWidth() - 176) / 2.0 - 80,
-                (mc.getWindow().getGuiScaledHeight() - 166) / 2.0 + 127));
+        step(10, "hover", () -> pointAt(mc, left(mc) - 63, top(mc) + 100));
         shot("04b_inventory_tooltip");
         step(10, "close", () -> mc.setScreen(null));
 
@@ -256,6 +256,9 @@ public final class ScreenshotTour {
             health.setSeverity(Disease.INFECTION, 20);
             health.setImmunity(70);
             player.setHealth(5);
+            // Vanilla effects in both rows, above which the mod's own marks have to make room.
+            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 12));
+            player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 20 * 12));
         });
         think(Thought.ILL_INFECTION, 0);
         shot("05_fever_and_wound");
@@ -265,10 +268,10 @@ public final class ScreenshotTour {
 
         step(10, "open journal", () -> mc.setScreen(new JournalScreen()));
         shot("08_journal_status");
-        step(5, "open guide", () -> click((mc.screen.width - JournalScreen.WIDTH) / 2 + 186 + 30,
-                (mc.screen.height - JournalScreen.HEIGHT) / 2 + 10 + 7));
-        step(10, "guide flu", () -> click((mc.screen.width - JournalScreen.WIDTH) / 2 + 12 + 11,
-                (mc.screen.height - JournalScreen.HEIGHT) / 2 + 36 + 25 * Disease.FLU.ordinal() + 11));
+        step(5, "open guide", () -> click((mc.screen.width - JournalScreen.WIDTH) / 2 + 176 + 36,
+                (mc.screen.height - JournalScreen.HEIGHT) / 2 + 4 + 9));
+        step(10, "guide flu", () -> click((mc.screen.width - JournalScreen.WIDTH) / 2 + 9 + 11,
+                (mc.screen.height - JournalScreen.HEIGHT) / 2 + 25 + 25 * Disease.FLU.ordinal() + 11));
         shot("09_journal_guide");
         step(10, "close", () -> mc.setScreen(null));
 
@@ -372,6 +375,30 @@ public final class ScreenshotTour {
         server(20, "underwear only", player -> wear(player, Garment.BALACLAVA, Garment.STRIPED_SHIRT,
                 Garment.LONG_JOHNS, Garment.WOOL_SOCKS));
         shot("21_underwear");
+        server(20, "armor as clothes", player -> {
+            wear(player, Garment.STRIPED_SHIRT, Garment.LONG_JOHNS, Garment.WOOL_SOCKS);
+            Wardrobe wardrobe = ClothingCapability.of(player);
+            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, 0x3B5B92));
+            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x8B2A1E));
+            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.LEGS, coldSweat("goat_fur_leggings"));
+            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.FEET, coldSweat("goat_fur_boots"));
+        });
+        shot("21b_armor_as_clothes");
+        server(20, "furs under iron", player -> {
+            ClothingCapability.of(player).set(ClothingLayer.CLOTHING, EquipmentSlot.CHEST,
+                    coldSweat("goat_fur_chestplate"));
+            armor(player, ItemStack.EMPTY, new ItemStack(Items.IRON_CHESTPLATE), ItemStack.EMPTY,
+                    new ItemStack(Items.IRON_BOOTS));
+        });
+        shot("21c_furs_under_iron");
+        step(10, "close", () -> mc.setScreen(null));
+        step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
+        step(10, "point at the clothing tab", () -> pointAtTab(mc, "tab.zimovka.clothing"));
+        step(30, "click the tab", () -> press(mc));
+        step(10, "point away", () -> pointAt(mc, 2, 2));
+        shot("21d_clothing_any");
+        step(10, "close", () -> mc.player.closeContainer());
+        step(20, "show the clothes again", () -> mc.setScreen(new Showcase()));
         server(20, "armor over the clothes", player -> {
             wear(player, dressed);
             armor(player, new ItemStack(Items.IRON_HELMET), new ItemStack(Items.LEATHER_CHESTPLATE),
@@ -387,6 +414,10 @@ public final class ScreenshotTour {
             mc.player.getInventory().selected = 7;
         });
         shot("23_sleeve");
+        server(20, "a leather sleeve", player -> ClothingCapability.of(player)
+                .set(ClothingLayer.CLOTHING, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x8B2A1E)));
+        shot("23b_leather_sleeve");
+        server(10, "the sweater again", player -> wear(player, dressed));
         step(20, "look from the front", () -> {
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             mc.options.fov().set(50);
@@ -461,6 +492,16 @@ public final class ScreenshotTour {
         player.setItemSlot(EquipmentSlot.FEET, feet);
     }
 
+    private static ItemStack dyed(Item item, int color) {
+        ItemStack stack = new ItemStack(item);
+        ((DyeableLeatherItem) item).setColor(stack, color);
+        return stack;
+    }
+
+    private static ItemStack coldSweat(String name) {
+        return new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("cold_sweat", name)));
+    }
+
     private static double left(Minecraft mc) {
         return (mc.getWindow().getGuiScaledWidth() - 176) / 2;
     }
@@ -469,16 +510,14 @@ public final class ScreenshotTour {
         return (mc.getWindow().getGuiScaledHeight() - 166) / 2;
     }
 
-    /** Points into a tab; they stand in a row from the left edge of the inventory. */
+    /** Points into a tab; they stand in a row from the left edge of the inventory, above it. */
     private static void pointAtTab(Minecraft mc, String tab) {
-        double edge = left(mc) + 4;
-        for (String name : new String[]{"inventory", "clothing", "disassembly"}) {
-            int width = (int) Math.ceil(Hud.width(Fonts.caps(Fonts.Face.HUD, "tab.zimovka." + name))) + 14;
-            if (tab.endsWith("." + name)) {
-                pointAt(mc, edge + width / 2.0, top(mc) - 7);
+        String[] names = {"inventory", "clothing", "disassembly"};
+        for (int i = 0; i < names.length; i++) {
+            if (tab.endsWith("." + names[i])) {
+                pointAt(mc, left(mc) + 27 * i + 13, top(mc) - 14);
                 return;
             }
-            edge += width + 2;
         }
         throw new IllegalArgumentException(tab);
     }

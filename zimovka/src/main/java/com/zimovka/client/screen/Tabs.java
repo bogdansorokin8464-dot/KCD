@@ -1,26 +1,48 @@
 package com.zimovka.client.screen;
 
-import com.zimovka.client.hud.Fonts;
-import com.zimovka.client.hud.Hud;
+import com.zimovka.clothing.Garment;
 import com.zimovka.config.ZimovkaClientConfig;
 import com.zimovka.network.ZimovkaNetwork;
+import com.zimovka.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Locale;
 
-/** The tabs above the inventory, which lead to the clothes, the disassembly and back. */
+/**
+ * The tabs above the inventory, drawn like those of the creative inventory, which lead to the clothes,
+ * the disassembly and back.
+ */
 final class Tabs {
-    private static final int HEIGHT = 15;
-    private static final int PADDING = 7;
+    private static final ResourceLocation TEXTURE =
+            new ResourceLocation("textures/gui/container/creative_inventory/tabs.png");
+    private static final int WIDTH = 26;
+    private static final int STEP = 27;
+    /** How far above the window the tabs begin. */
+    private static final int RISE = 28;
 
     enum Tab {
-        INVENTORY, CLOTHING, DISASSEMBLY
+        INVENTORY, CLOTHING, DISASSEMBLY;
+
+        private ItemStack icon() {
+            return new ItemStack(switch (this) {
+                case INVENTORY -> Items.CHEST;
+                case CLOTHING -> ModItems.of(Garment.SWEATER);
+                case DISASSEMBLY -> Items.IRON_PICKAXE;
+            });
+        }
+
+        Component title() {
+            return Component.translatable("tab.zimovka." + name().toLowerCase(Locale.ROOT));
+        }
     }
 
     private Tabs() {
@@ -31,44 +53,34 @@ final class Tabs {
         return ZimovkaClientConfig.DISASSEMBLY_TAB.get() ? List.of(Tab.values()) : List.of(Tab.INVENTORY, Tab.CLOTHING);
     }
 
-    private static MutableComponent label(Tab tab) {
-        return Fonts.caps(Fonts.Face.HUD, "tab.zimovka." + tab.name().toLowerCase(Locale.ROOT));
-    }
-
-    private static int width(Tab tab) {
-        return (int) Math.ceil(Hud.width(label(tab))) + 2 * PADDING;
-    }
-
     /** The tab under a point, above the inventory whose top left corner is at left, top. */
     @Nullable
     static Tab at(double x, double y, int left, int top) {
-        if (y < top - HEIGHT || y >= top) {
+        if (y < top - RISE || y >= top || x < left) {
             return null;
         }
-        int edge = left + 4;
-        for (Tab tab : shown()) {
-            int width = width(tab);
-            if (x >= edge && x < edge + width) {
-                return tab;
-            }
-            edge += width + 2;
-        }
-        return null;
+        int index = (int) (x - left) / STEP;
+        return index < shown().size() && (x - left) % STEP < WIDTH ? shown().get(index) : null;
     }
 
-    static void draw(GuiGraphics graphics, int left, int top, Tab open, double mouseX, double mouseY) {
-        Tab hovered = at(mouseX, mouseY, left, top);
-        int x = left + 4;
-        for (Tab tab : shown()) {
-            int width = width(tab);
+    /** Draws over the window's top edge: the open tab grows out of the window. */
+    static void draw(GuiGraphics graphics, int left, int top, Tab open) {
+        List<Tab> tabs = shown();
+        for (int i = 0; i < tabs.size(); i++) {
+            Tab tab = tabs.get(i);
             boolean selected = tab == open;
-            // The open tab stands taller and runs into the panel below.
-            int y = top - HEIGHT + (selected ? 0 : 2);
-            graphics.fill(x, y, x + width, selected ? top + 1 : top, selected ? 0xFF111214 : 0xD0101113);
-            graphics.fill(x, y, x + width, y + 1, selected ? Hud.RED : 0x50F0EDE6);
-            Hud.centered(graphics, label(tab), x + width / 2F, y + 4,
-                    selected || tab == hovered ? Hud.WHITE : Hud.GRAY, false);
-            x += width + 2;
+            int x = left + STEP * i;
+            graphics.blit(TEXTURE, x, top - RISE, i == 0 ? 0 : WIDTH, selected ? 32 : 0, WIDTH, selected ? 32 : RISE);
+            ItemStack icon = tab.icon();
+            graphics.renderItem(icon, x + 5, top - RISE + 9);
+        }
+    }
+
+    /** The name of the tab under the pointer. */
+    static void tooltip(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
+        Tab tab = at(mouseX, mouseY, left, top);
+        if (tab != null) {
+            graphics.renderTooltip(Minecraft.getInstance().font, tab.title(), mouseX, mouseY);
         }
     }
 

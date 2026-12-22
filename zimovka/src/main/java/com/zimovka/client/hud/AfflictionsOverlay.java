@@ -1,5 +1,6 @@
 package com.zimovka.client.hud;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.zimovka.client.ClientHealth;
 import com.zimovka.config.ZimovkaClientConfig;
 import com.zimovka.health.Disease;
@@ -9,7 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
@@ -18,22 +20,25 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Bottom right corner: a red tile for every disease, yellow meters for the dangers building up, and
- * marks for wetness and a fire nearby.
+ * Diseases, the dangers building up, wetness and a fire nearby, shown like status effects in the top
+ * right corner, below the vanilla ones.
  */
 public final class AfflictionsOverlay implements IGuiOverlay {
     public static final AfflictionsOverlay INSTANCE = new AfflictionsOverlay();
 
-    private static final int SIZE = 18;
-    private static final int STEP = 22;
+    private static final int SIZE = 24;
+    private static final int STEP = 25;
     /** An exposure shows up once it has built this far. */
     private static final float RISK_SHOWN = 25;
 
     private AfflictionsOverlay() {
     }
 
-    private interface Mark {
-        void draw(GuiGraphics graphics, int x, int y);
+    /** One frame: an icon, the bar under it (none below zero) and the signs on top. */
+    private record Mark(Icon icon, float fraction, int color, float trend, boolean treated, boolean throbbing) {
+        static Mark meter(Icon icon, float fraction, int color) {
+            return new Mark(icon, fraction, color, 0, false, false);
+        }
     }
 
     @Override
@@ -45,77 +50,80 @@ public final class AfflictionsOverlay implements IGuiOverlay {
             return;
         }
         gui.setupOverlayRenderState(true, false);
-        PlayerHealth health = ClientHealth.health();
-        List<Mark> marks = marks(health);
-
-        boolean offhandRight = !player.getOffhandItem().isEmpty() && player.getMainArm() == HumanoidArm.LEFT;
-        int limit = width / 2 + 91 + (offhandRight ? 32 : 6);
-        int x = width - 5 - SIZE / 2;
-        int y = height - 15;
-        for (Mark mark : marks) {
-            if (x - SIZE / 2 < limit && x != width - 5 - SIZE / 2) {
-                x = width - 5 - SIZE / 2;
-                y -= 32;
+        int x = width - STEP;
+        int y = top(minecraft, player);
+        for (Mark mark : marks(ClientHealth.health())) {
+            if (x < 0) {
+                x = width - STEP;
+                y += STEP + 1;
             }
-            mark.draw(graphics, x, y);
+            draw(graphics, mark, x, y);
             x -= STEP;
         }
+    }
+
+    /** The first row under the vanilla status effects: good ones take one row, bad ones the next. */
+    private static int top(Minecraft minecraft, LocalPlayer player) {
+        boolean good = false;
+        boolean bad = false;
+        for (MobEffectInstance effect : player.getActiveEffects()) {
+            if (effect.showIcon() && IClientMobEffectExtensions.of(effect).isVisibleInGui(effect)) {
+                if (effect.getEffect().isBeneficial()) {
+                    good = true;
+                } else {
+                    bad = true;
+                }
+            }
+        }
+        int top = minecraft.isDemo() ? 16 : 1;
+        return bad ? top + 52 : good ? top + 26 : top;
     }
 
     private static List<Mark> marks(PlayerHealth health) {
         List<Mark> marks = new ArrayList<>();
         for (Map.Entry<Disease, PlayerHealth.Case> entry : health.cases().entrySet()) {
-            Disease disease = entry.getKey();
             PlayerHealth.Case active = entry.getValue();
-            boolean treated = health.isTreated(disease);
-            marks.add((graphics, x, y) -> disease(graphics, disease, active, treated, x, y));
+            marks.add(new Mark(Icon.of(entry.getKey()), active.severity() / Disease.MAX_SEVERITY,
+                    Hud.stageColor(active.stage()), active.trend(), health.isTreated(entry.getKey()),
+                    active.stage() == 3));
         }
         if (health.chill() > RISK_SHOWN) {
-            marks.add(meter(Icon.SNOWFLAKE, health.chill() / 100, Hud.YELLOW));
+            marks.add(risk(Icon.SNOWFLAKE, health.chill()));
         }
-        if (health.frost() > RISK_SHOWN) {
-            marks.add(meter(Icon.FROSTBITE, health.frost() / 100, Hud.YELLOW));
+        if (health.frost() > RISK_SHOWN && !health.has(Disease.FROSTBITE)) {
+            marks.add(risk(Icon.FROSTBITE, health.frost()));
         }
-        if (health.heat() > RISK_SHOWN) {
-            marks.add(meter(Icon.SUN, health.heat() / 100, Hud.YELLOW));
+        if (health.heat() > RISK_SHOWN && !health.has(Disease.HEATSTROKE)) {
+            marks.add(risk(Icon.SUN, health.heat()));
         }
         if (health.wetness() > 0.1F) {
-            marks.add(meter(Icon.DROPLET, health.wetness(), Hud.COLD));
+            marks.add(Mark.meter(Icon.DROPLET, health.wetness(), Hud.WATER));
         }
         if (ClientHealth.nearHeat() && (health.wetness() > 0.1F || health.chill() > 0 || ClientHealth.exposureTemp() < -10)) {
-            marks.add((graphics, x, y) -> {
-                Hud.smudge(graphics, x, y, SIZE * 1.6F, SIZE * 1.6F, 0.7F);
-                Hud.icon(graphics, Icon.FLAME, x - 6, y - 6, 12, Hud.HOT);
-            });
+            marks.add(Mark.meter(Icon.FLAME, -1, 0));
         }
         return marks;
     }
 
-    private static Mark meter(Icon icon, float fraction, int color) {
-        return (graphics, x, y) -> Hud.meter(graphics, x, y, SIZE, fraction, color, icon, 10, color);
+    private static Mark risk(Icon icon, float value) {
+        return Mark.meter(icon, value / 100, value > 70 ? Hud.RED : Hud.YELLOW);
     }
 
-    private static void disease(GuiGraphics graphics, Disease disease, PlayerHealth.Case active, boolean treated,
-                                int x, int y) {
-        int stage = active.stage();
-        float left = x - SIZE / 2F;
-        float top = y - SIZE / 2F;
-        Hud.smudge(graphics, x, y, SIZE * 1.8F, SIZE * 1.8F, 0.55F);
-        Hud.tile(graphics, Icon.of(disease), stage, left, top, SIZE);
-        // The last stage throbs.
-        if (stage == 3) {
-            float beat = Math.max(0, Mth.sin(Util.getMillis() / 180F));
-            Hud.image(graphics, Hud.TILE, left, top, SIZE, SIZE, Hud.alpha(0xFFFFFFFF, 0.25F * beat));
+    private static void draw(GuiGraphics graphics, Mark mark, int x, int y) {
+        RenderSystem.enableBlend();
+        Hud.effectFrame(graphics, x, y, mark.treated);
+        // The last stage blinks like an effect about to run out.
+        if (mark.throbbing) {
+            graphics.setColor(1, 1, 1, 0.65F + 0.35F * Mth.cos(Util.getMillis() / 1000F * 5));
         }
-        // Three pips for the stage.
-        for (int pip = 0; pip < 3; pip++) {
-            int pipX = x - 8 + pip * 6;
-            graphics.fill(pipX, y + SIZE / 2 + 2, pipX + 4, y + SIZE / 2 + 4, pip < stage ? Hud.stageColor(stage) : 0x70F0EDE6);
+        Hud.icon(graphics, mark.icon, x + (SIZE - 16) / 2, y + (mark.fraction < 0 ? 4 : 3));
+        graphics.setColor(1, 1, 1, 1);
+        if (mark.fraction >= 0) {
+            Hud.bar(graphics, x + 4, y + 19, 16, mark.fraction, mark.color);
         }
-        Hud.trend(graphics, x - 4, top - 8, 8, active.trend());
-        if (treated) {
-            Hud.disc(graphics, x + SIZE / 2F - 1, top + 1, 8, 0xE0101113);
-            Hud.icon(graphics, Icon.PILL, x + SIZE / 2F - 4, top - 2, 6, Hud.GOOD);
+        Hud.trend(graphics, x + 1, y + 1, mark.trend);
+        if (mark.treated) {
+            Hud.icon(graphics, Icon.PILL, x + 15, y - 1);
         }
     }
 }

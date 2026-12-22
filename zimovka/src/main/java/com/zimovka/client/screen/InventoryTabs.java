@@ -6,7 +6,6 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -23,13 +22,20 @@ public final class InventoryTabs {
         return screen.getClass() == InventoryScreen.class;
     }
 
-    /** Drawn after the dark inventory, whose ragged edge reaches above it. */
-    @SubscribeEvent(priority = EventPriority.LOW)
+    @SubscribeEvent
     public static void background(ContainerScreenEvent.Render.Background event) {
         if (shown(event.getContainerScreen())) {
             InventoryScreen screen = (InventoryScreen) event.getContainerScreen();
-            Tabs.draw(event.getGuiGraphics(), screen.getGuiLeft(), screen.getGuiTop(), Tabs.Tab.INVENTORY,
-                    event.getMouseX(), event.getMouseY());
+            Tabs.draw(event.getGuiGraphics(), screen.getGuiLeft(), screen.getGuiTop(), Tabs.Tab.INVENTORY);
+        }
+    }
+
+    @SubscribeEvent
+    public static void tooltip(ScreenEvent.Render.Post event) {
+        if (shown(event.getScreen())) {
+            InventoryScreen screen = (InventoryScreen) event.getScreen();
+            Tabs.tooltip(event.getGuiGraphics(), screen.getGuiLeft(), screen.getGuiTop(), event.getMouseX(),
+                    event.getMouseY());
         }
     }
 

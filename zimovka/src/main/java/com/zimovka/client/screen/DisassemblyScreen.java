@@ -1,17 +1,17 @@
 package com.zimovka.client.screen;
 
-import com.zimovka.client.hud.Fonts;
 import com.zimovka.client.hud.Hud;
+import com.zimovka.client.hud.Icon;
 import com.zimovka.disassembly.Disassembly;
 import com.zimovka.disassembly.DisassemblyMenu;
 import com.zimovka.disassembly.ToolKind;
 import com.zimovka.network.DisassemblyPlanPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,16 +29,17 @@ import java.util.Locale;
  * will come back and how long it takes, and the parts show as ghosts until they are made.
  */
 public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
-    private static final int MARGIN = 6;
     /** The middle of the column between the slots and the parts, and its width. */
-    private static final int COLUMN = 75;
-    private static final int COLUMN_WIDTH = 74;
-    private static final int BUTTON_X = 40;
+    private static final int COLUMN = 74;
+    private static final int COLUMN_WIDTH = 78;
+    private static final int BUTTON_X = 39;
     private static final int BUTTON_Y = 58;
     private static final int BUTTON_WIDTH = 70;
-    private static final int BUTTON_HEIGHT = 14;
+    private static final int BUTTON_HEIGHT = 16;
     private static final int PARTS_X = 116;
     private static final int PARTS_Y = 18;
+
+    private Button action;
 
     public DisassemblyScreen(DisassemblyMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, Tabs.Tab.DISASSEMBLY);
@@ -53,24 +54,56 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
     }
 
     @Override
+    protected void init() {
+        super.init();
+        action = addRenderableWidget(Button.builder(Component.empty(), button -> press())
+                .bounds(leftPos + BUTTON_X, topPos + BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT)
+                .build());
+        updateButton();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        updateButton();
+    }
+
+    /** Starts the work, or cancels it. */
+    private void updateButton() {
+        boolean working = menu.total() > 0;
+        action.visible = working || menu.plan().status() == Disassembly.Status.READY;
+        action.setMessage(Component.translatable(working ? "disassembly.zimovka.cancel" : "disassembly.zimovka.start"));
+    }
+
+    private void press() {
+        boolean working = menu.total() > 0;
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
+                working ? DisassemblyMenu.BUTTON_CANCEL : DisassemblyMenu.BUTTON_START);
+    }
+
+    @Override
+    boolean clickControl(double mouseX, double mouseY, int button) {
+        return action.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        updateButton();
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
         if (menu.getCarried().isEmpty() && (hoveredSlot == null || !hoveredSlot.hasItem())) {
             List<Component> lines = hint(mouseX, mouseY);
             if (lines != null) {
-                Hud.tooltip(graphics, lines, mouseX, mouseY, width, height);
+                Hud.tooltip(graphics, lines, mouseX, mouseY);
             }
         }
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        Hud.image(graphics, Hud.DISASSEMBLY, leftPos - MARGIN, topPos - MARGIN, imageWidth + 2 * MARGIN,
-                imageHeight + 2 * MARGIN);
-        drawTabs(graphics, mouseX, mouseY);
-        Hud.text(graphics, Fonts.caps(Fonts.Face.TITLE, title), leftPos + 8, topPos + 5, Hud.WHITE, false);
+        drawWindow(graphics);
+        Hud.text(graphics, title, leftPos + 8, topPos + 6, Hud.TEXT);
 
         Disassembly.Plan plan = menu.plan();
         boolean ready = plan.status() == Disassembly.Status.READY;
@@ -80,12 +113,15 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
         }
         if (!ready) {
             String key = "disassembly.zimovka." + plan.status().name().toLowerCase(Locale.ROOT);
-            wrapped(graphics, Component.translatable(key), topPos + 30,
-                    plan.status() == Disassembly.Status.EMPTY ? Hud.GRAY : Hud.YELLOW);
+            column(graphics, Component.translatable(key), topPos + 30,
+                    plan.status() == Disassembly.Status.EMPTY ? Hud.FAINT : Hud.WARN);
             return;
         }
         numbers(graphics, plan);
-        button(graphics, partialTick, mouseX, mouseY);
+        if (menu.total() > 0) {
+            float done = Mth.clamp((menu.progress() + partialTick) / menu.total(), 0, 1);
+            Hud.experienceBar(graphics, leftPos + BUTTON_X, topPos + 76, BUTTON_WIDTH, done);
+        }
         if (partsFree()) {
             preview(graphics, plan);
         }
@@ -94,50 +130,32 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
     private void numbers(GuiGraphics graphics, Disassembly.Plan plan) {
         ItemStack tool = menu.getSlot(DisassemblyMenu.TOOL).getItem();
         String name = Component.translatable(plan.tool().translationKey()).getString();
-        boolean suits = plan.tool().suits(tool);
-        Component advice = suits
-                ? Component.translatable("disassembly.zimovka.fits",
-                        name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1))
-                : Component.translatable("disassembly.zimovka.best", name);
-        wrapped(graphics, advice, topPos + 19, suits ? Hud.GOOD : Hud.YELLOW);
-        wrapped(graphics, Component.translatable("disassembly.zimovka.share", Math.round(plan.share() * 100)),
-                topPos + 29, Hud.WHITE);
+        if (plan.tool().suits(tool)) {
+            // A check mark and the tool.
+            Component fits = Component.translatable("disassembly.zimovka.fits",
+                    name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1));
+            int x = leftPos + COLUMN - (font.width(fits) + 11) / 2;
+            Hud.icon(graphics, Icon.CHECK, x, topPos + 18);
+            Hud.text(graphics, fits, x + 11, topPos + 19, Hud.GOOD);
+        } else {
+            column(graphics, Component.translatable("disassembly.zimovka.best", name), topPos + 19, Hud.WARN);
+        }
+        column(graphics, Component.translatable("disassembly.zimovka.share", Math.round(plan.share() * 100)),
+                topPos + 29, Hud.TEXT);
         int ticks = menu.total() > 0 ? menu.total() - menu.progress() : plan.ticks();
-        wrapped(graphics, Component.translatable("disassembly.zimovka.seconds", Mth.ceil(ticks / 20F)),
-                topPos + 39, Hud.GRAY);
+        column(graphics, Component.translatable("disassembly.zimovka.seconds", Mth.ceil(ticks / 20F)),
+                topPos + 39, Hud.FAINT);
         if (menu.getSlot(DisassemblyMenu.INPUT).getItem().isEnchanted()) {
-            wrapped(graphics, Component.translatable("disassembly.zimovka.enchanted"), topPos + 48, Hud.RED);
+            column(graphics, Component.translatable("disassembly.zimovka.enchanted"), topPos + 48, Hud.BAD);
         }
     }
 
     /** Centred lines of the middle column. */
-    private void wrapped(GuiGraphics graphics, Component text, int y, int color) {
-        MutableComponent styled = Fonts.hud(text.getString());
-        for (FormattedCharSequence line : font.split(styled, COLUMN_WIDTH)) {
+    private void column(GuiGraphics graphics, Component text, int y, int color) {
+        for (FormattedCharSequence line : font.split(text, COLUMN_WIDTH)) {
             graphics.drawString(font, line, leftPos + COLUMN - font.width(line) / 2, y, color, false);
             y += 10;
         }
-    }
-
-    /** Start and cancel; fills up as the work goes on. */
-    private void button(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        int x = leftPos + BUTTON_X;
-        int y = topPos + BUTTON_Y;
-        boolean working = menu.total() > 0;
-        boolean hovered = overButton(mouseX, mouseY);
-        graphics.fill(x, y, x + BUTTON_WIDTH, y + BUTTON_HEIGHT, hovered ? 0xFF33353B : 0xFF222327);
-        if (working) {
-            float done = Mth.clamp((menu.progress() + partialTick) / menu.total(), 0, 1);
-            graphics.fill(x, y, x + Math.round(BUTTON_WIDTH * done), y + BUTTON_HEIGHT, 0xFF3F6E60);
-        }
-        graphics.renderOutline(x, y, BUTTON_WIDTH, BUTTON_HEIGHT, hovered ? 0xFFC8C4BA : 0xFF74767C);
-        String key = working ? "disassembly.zimovka.cancel" : "disassembly.zimovka.start";
-        Hud.centered(graphics, Fonts.caps(Fonts.Face.HUD, key), x + BUTTON_WIDTH / 2F, y + 4, Hud.WHITE, false);
-    }
-
-    private boolean overButton(double mouseX, double mouseY) {
-        return mouseX >= leftPos + BUTTON_X && mouseX < leftPos + BUTTON_X + BUTTON_WIDTH
-                && mouseY >= topPos + BUTTON_Y && mouseY < topPos + BUTTON_Y + BUTTON_HEIGHT;
     }
 
     private boolean partsFree() {
@@ -149,7 +167,7 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
         return true;
     }
 
-    /** The parts to come, with how many: "2", or "1–2" when the last one is a matter of luck. */
+    /** The parts to come, with how many: "2", or "1-2" when the last one is a matter of luck. */
     private void preview(GuiGraphics graphics, Disassembly.Plan plan) {
         List<Disassembly.Yield> yields = plan.yields();
         for (int i = 0; i < shown(yields); i++) {
@@ -157,13 +175,21 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
             int x = partX(i);
             int y = partY(i);
             ghost(graphics, yield.item(), x, y);
-            corner(graphics, yield.chance() > 0 ? yield.sure() + "–" + (yield.sure() + 1)
-                    : Integer.toString(yield.sure()), x, y);
+            corner(graphics, count(yield), x, y);
         }
         if (yields.size() > shown(yields)) {
             corner(graphics, "+" + (yields.size() - shown(yields)), partX(DisassemblyMenu.OUTPUTS - 1),
                     partY(DisassemblyMenu.OUTPUTS - 1));
         }
+    }
+
+    /** A range when it fits the slot, else the sure amount and a plus. */
+    private String count(Disassembly.Yield yield) {
+        if (yield.chance() <= 0) {
+            return Integer.toString(yield.sure());
+        }
+        String range = yield.sure() + "-" + (yield.sure() + 1);
+        return font.width(range) <= 18 ? range : yield.sure() + "+";
     }
 
     /** With more kinds of parts than places, the last place counts the rest. */
@@ -179,17 +205,17 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
         return topPos + PARTS_Y + 18 * (index / 3);
     }
 
-    /** An item that is not there, darkened. */
+    /** An item that is not there, faded into its slot. */
     private static void ghost(GuiGraphics graphics, ItemStack stack, int x, int y) {
         graphics.renderFakeItem(stack, x, y);
-        graphics.fill(RenderType.guiGhostRecipeOverlay(), x, y, x + 16, y + 16, 0x90141518);
+        graphics.fill(RenderType.guiGhostRecipeOverlay(), x, y, x + 16, y + 16, 0x808B8B8B);
     }
 
-    private static void corner(GuiGraphics graphics, String text, int x, int y) {
-        MutableComponent label = Fonts.hud(text);
+    /** A count in the corner of a slot, as on stacks. */
+    private void corner(GuiGraphics graphics, String text, int x, int y) {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
-        Hud.shadowed(graphics, label, x + 17 - Hud.width(label), y + 9, Hud.WHITE);
+        graphics.drawString(font, text, x + 17 - font.width(text), y + 9, Hud.WHITE, true);
         graphics.pose().popPose();
     }
 
@@ -207,10 +233,10 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
     private List<Component> hint(int mouseX, int mouseY) {
         Disassembly.Plan plan = menu.plan();
         if (isHovering(16, 24, 16, 16, mouseX, mouseY)) {
-            return List.of(text("disassembly.zimovka.hint.input"));
+            return List.of(Component.translatable("disassembly.zimovka.hint.input"));
         }
         if (isHovering(16, 50, 16, 16, mouseX, mouseY)) {
-            return List.of(text("disassembly.zimovka.hint.tool"));
+            return List.of(Component.translatable("disassembly.zimovka.hint.tool"));
         }
         if (plan.status() != Disassembly.Status.READY) {
             return null;
@@ -219,42 +245,24 @@ public class DisassemblyScreen extends TabScreen<DisassemblyMenu> {
             if (partsFree() && isHovering(partX(i) - leftPos, partY(i) - topPos, 16, 16, mouseX, mouseY)) {
                 Disassembly.Yield yield = plan.yields().get(i);
                 List<Component> lines = new ArrayList<>();
-                lines.add(Fonts.hud(yield.item().getHoverName().getString()));
+                lines.add(yield.item().getHoverName());
                 if (yield.sure() > 0) {
-                    lines.add(text("disassembly.zimovka.sure", yield.sure()));
+                    lines.add(Component.translatable("disassembly.zimovka.sure", yield.sure()));
                 }
                 if (yield.chance() > 0) {
-                    lines.add(text("disassembly.zimovka.chance", Math.round(yield.chance() * 100)));
+                    lines.add(Component.translatable("disassembly.zimovka.chance", Math.round(yield.chance() * 100)));
                 }
                 return lines;
             }
         }
         if (isHovering(COLUMN - COLUMN_WIDTH / 2, 18, COLUMN_WIDTH, 36, mouseX, mouseY)) {
             List<Component> lines = new ArrayList<>();
-            lines.add(text("disassembly.zimovka.hint.share"));
+            lines.add(Component.translatable("disassembly.zimovka.hint.share"));
             if (Disassembly.condition(menu.getSlot(DisassemblyMenu.INPUT).getItem()) < 1) {
-                lines.add(text("disassembly.zimovka.worn"));
+                lines.add(Component.translatable("disassembly.zimovka.worn"));
             }
             return lines;
         }
         return null;
-    }
-
-    private static Component text(String key, Object... args) {
-        return Fonts.hud(Component.translatable(key, args).getString());
-    }
-
-    @Override
-    boolean clickControl(double mouseX, double mouseY, int button) {
-        boolean working = menu.total() > 0;
-        if (!overButton(mouseX, mouseY) || !working && menu.plan().status() != Disassembly.Status.READY) {
-            return false;
-        }
-        if (button == 0) {
-            Tabs.click();
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
-                    working ? DisassemblyMenu.BUTTON_CANCEL : DisassemblyMenu.BUTTON_START);
-        }
-        return true;
     }
 }

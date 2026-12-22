@@ -3,10 +3,8 @@ package com.zimovka.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.client.hud.AfflictionsOverlay;
-import com.zimovka.client.hud.HotbarOverlay;
 import com.zimovka.client.hud.ScreenEffectsOverlay;
 import com.zimovka.client.hud.ThoughtOverlay;
-import com.zimovka.client.hud.VitalsOverlay;
 import com.zimovka.client.screen.ClothingScreen;
 import com.zimovka.client.screen.DisassemblyScreen;
 import com.zimovka.registry.ModMenus;
@@ -46,8 +44,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void overlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.FROSTBITE.id(), "screen_effects", ScreenEffectsOverlay.INSTANCE);
-        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "hotbar", HotbarOverlay.INSTANCE);
-        event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "vitals", VitalsOverlay.INSTANCE);
         event.registerAbove(VanillaGuiOverlay.POTION_ICONS.id(), "afflictions", AfflictionsOverlay.INSTANCE);
         event.registerBelow(VanillaGuiOverlay.RECORD_OVERLAY.id(), "thoughts", ThoughtOverlay.INSTANCE);
     }

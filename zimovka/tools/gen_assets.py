@@ -11,7 +11,7 @@ import random
 
 import numpy as np
 import soundfile
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
 ASSETS = os.path.join(ROOT, "assets", "zimovka")
@@ -163,10 +163,262 @@ def save(image, *parts):
     image.save(path, optimize=True)
 
 
-# --------------------------------------------------------------------------- smooth drawing
+# --------------------------------------------------------------------------- icons
 #
-# The HUD is drawn in the manner of survival games: white silhouettes, rings and smoky black
-# panels. Shapes are drawn several times larger and scaled down, so their edges stay smooth.
+# Pixel art in the style of items and status effects. The sheet holds the large icons of conditions
+# (16x16, eight a row), the small ones of the screens (9x9) and the trend arrows (7x5); the positions
+# are those of com.zimovka.client.hud.Icon.
+
+LARGE_ICONS = {
+    "sneeze": [
+        "................",
+        "....OOOOO.......",
+        "...OzzzzzOO.....",
+        "..OzzzzzzzzO....",
+        "..OzzxxxxxxxO...",
+        "..OzxxxxkxxxO...",
+        "..OzxxxxxxxxRO..",
+        "..OzxxxxxxxRRO.u",
+        "...OXxxxxxXOO.u.",
+        "....OXxxkkO..u.u",
+        "....OXxxkO....u.",
+        "...OOXxxOO...u..",
+        "..OVVVVVVVOO....",
+        ".OVVVVVVVVVVO...",
+        ".OOOOOOOOOOOO...",
+        "................"],
+    "virus": [
+        "................",
+        ".......OO.......",
+        "...OO..OGO.OO...",
+        "..OGGO.OgOOGGO..",
+        "...OOgOOgOgOO...",
+        ".....OgGGggO....",
+        ".OOOOgGwwggnOOO.",
+        "OGGgOgGwgggnOggO",
+        ".OOOOggggggnOOO.",
+        ".....OggkgnnO...",
+        "...OOnOgnnOnOO..",
+        "..OGGO.OnO.OGgO.",
+        "...OO..OgO..OO..",
+        ".......OO.......",
+        "................",
+        "................"],
+    "sick_lungs": [
+        "................",
+        ".......OO.......",
+        "......OeeO......",
+        "......OesO......",
+        "...OOOOesOOOO...",
+        "..OPPpOesOPppO..",
+        ".OPPpppOOPpppqO.",
+        ".OPpkppOOppppqO.",
+        "OPppppqOOpkkpqO.",
+        "OPppkpqOOppkpqO.",
+        "OPppppqOOppppqO.",
+        "OpkpppqOOpkppqO.",
+        "OqpppqqOOqqppqO.",
+        ".OqqqOO..OOqqO..",
+        "..OOO......OO...",
+        "................"],
+    "frostbite": [
+        "................",
+        "......OO........",
+        "...OOOiFOOO.....",
+        "..OFiOiiOiFO....",
+        "..OiiOiiOiiOOO..",
+        "..OiiOiiOiiOiFO.",
+        "..OiiOiiOiiOiiO.",
+        "OOOiiiiiiiiOiiO.",
+        "OFiOiiiiiiiiiiO.",
+        "OiiOiiiwiiiijjO.",
+        ".OiiiiwwwiiijjO.",
+        "..OiiiiwiiijjO..",
+        "...OiiiiiijjjO..",
+        "....OjjjjjjjO...",
+        "....OOOOOOOOO...",
+        "................"],
+    "heatstroke": [
+        "................",
+        ".a...a....a...a.",
+        "..a..OOOOOO..a..",
+        "....OrrrrrrO....",
+        "...OrRRrrrrrO...",
+        "a.OrRrrrrrrrrO.a",
+        "..OrOrOrrOrOrO..",
+        "..OrrOrrrrOrrO..",
+        "..OrOrOrrOrOrO..",
+        "a.OrrrrrrrrrrOu.",
+        "..OqrrkkkkrrqOuU",
+        "...OqrkrrkrqO.u.",
+        "..a.OqqrrqqO....",
+        ".a...OOOOOO..a..",
+        "....a..a...a....",
+        "................"],
+    "skull": [
+        "................",
+        ".....OOOOOO.....",
+        "...OOwwwwwwOO...",
+        "..OwwwwwwwwwwO..",
+        "..OwwwwwwwwweO..",
+        ".OwwwwwwwwwwweO.",
+        ".OwOOOwwwwOOOeO.",
+        ".OwOkOOwwOOkOeO.",
+        ".OwwOOwwwwOOeeO.",
+        ".OewwwwOOwwweeO.",
+        "..OeewwOOwweeO..",
+        "...OOwwwwwwOO...",
+        "....OwOwOwOeO...",
+        "....OeOeOeOsO...",
+        ".....OOOOOOO....",
+        "................"],
+    "wound": [
+        "................",
+        "..........OOO...",
+        ".........OxxxO..",
+        "........OxxrxxO.",
+        ".......OxxrqxxO.",
+        "......OxxrqxxO..",
+        ".....OxxrqxxO...",
+        "....OxxrqxxO....",
+        "...OxxrqxxO..O..",
+        "..OxxrqxxO..OrO.",
+        ".OxxrrxxO...OrO.",
+        ".OxxxxxO...OrRrO",
+        "..OOOOO....OrrrO",
+        "............OOO.",
+        "................",
+        "................"],
+    "flame": [
+        "................",
+        ".......O........",
+        "......OoO.......",
+        "......OooO......",
+        ".....OooooO.....",
+        "....OooQooO..O..",
+        "..O.OoQQQooOOoO.",
+        ".OoOOoQQQQoooO..",
+        ".OooooQQZQQooO..",
+        "OooooQQZZZQQooO.",
+        "OooQQQZZZZZQooO.",
+        "OooQQZZwwZZQoqO.",
+        ".OoQQZwwwwZQqO..",
+        "..OqQQZwwZQqO...",
+        "...OOOOOOOOO....",
+        "................"],
+    "snowflake": [
+        "................",
+        ".......OO.......",
+        "....O.OFFO.O....",
+        "...OFOOffOOFO...",
+        "..O.OfOffOfO.O..",
+        ".OFOOfOffOfOOFO.",
+        "..OffOffffOffO..",
+        "...OOOfwwfOOO...",
+        "...OOOfwwfOOO...",
+        "..OffOffffOffO..",
+        ".OFOOfOffOfOOFO.",
+        "..O.OfOffOfO.O..",
+        "...OFOOffOOFO...",
+        "....O.OFFO.O....",
+        ".......OO.......",
+        "................"],
+    "droplet": [
+        "................",
+        ".......O........",
+        "......OUO.......",
+        "......OUO.......",
+        ".....OUuuO......",
+        "....OUuuuuO.....",
+        "....OUuuuuuO....",
+        "...OUwuuuuuuO...",
+        "...OUwuuuuuuO...",
+        "..OUwuuuuuuuBO..",
+        "..OUuuuuuuuuBO..",
+        "..OuuuuuuuuBBO..",
+        "...OuuuuuuBBO...",
+        "....OOuuBBOO....",
+        "......OOOO......",
+        "................"],
+    "sun": [
+        "................",
+        ".......aa.......",
+        "..a....aa....a..",
+        "...a........a...",
+        ".....OOOOOO.....",
+        "....OQQQQQQO....",
+        "...OQZZQQQQQO...",
+        "aa.OQZQQQQQQO.aa",
+        "aa.OQQQQQQQaO.aa",
+        "...OQQQQQQaaO...",
+        "....OQQQQaaO....",
+        ".....OOOOOO.....",
+        "...a........a...",
+        "..a....aa....a..",
+        ".......aa.......",
+        "................"],
+}
+
+SMALL_ICONS = {
+    "thermometer": [
+        "...OOO...", "...OwO...", "...OwO...", "...OrO...", "...OrO...", "..OrrrO..",
+        ".OrRrrqO.", "..OrrqO..", "...OOO..."],
+    "droplet": [
+        "....O....", "...OUO...", "...OuO...", "..OUuuO..", ".OUwuuuO.", ".OUuuuuO.",
+        ".OuuuuBO.", "..OuuBO..", "...OOO..."],
+    "shield": [
+        ".OOOOOOO.", "OwwwgwwwO", "OwwgGgwsO", "OwgGGGgsO", "OwwgGgwsO", ".OwwgwsO.",
+        "..OwwsO..", "...OsO...", "....O...."],
+    "snowflake": [
+        "....O....", ".O.OFO.O.", "OFOOfOOFO", ".OfFfFfO.", "OOOfFfOOO", ".OfFfFfO.",
+        "OFOOfOOFO", ".O.OFO.O.", "....O...."],
+    "sun": [
+        "....a....", ".a.OOO.a.", "..OQQQO..", ".OQZZQQO.", "aOQZQQQOa", ".OQQQQaO.",
+        "..OQQaO..", ".a.OOO.a.", "....a...."],
+    "flame": [
+        "....O....", "...OoO...", "...OooO..", "..OoQoO..", ".OoQQooO.", ".OoQZQQoO",
+        ".OoQZZQoO", "..OoQQoO.", "...OOOO.."],
+    "pill": [
+        ".....OOO.", "....OwwwO", "...OwwweO", "..OwwweO.", ".OROweO..", "OrRrOO...",
+        "OrrrqO...", "OrrqO....", ".OOO....."],
+    "check": [
+        ".......OO", "......OGO", ".....OGgO", "OO...OgO.", "OGO.OGgO.", "OgGOGgO..",
+        ".OgGgO...", "..OgO....", "...O....."],
+    "bandage": [
+        ".........", ".OOOOOOO.", "OwwwrwwwO", "OwwrrrwwO", "OwwwrwwwO", "OeeeeeeeO",
+        ".OOOOOOO.", ".........", "........."],
+    "frostbite": [
+        "..O.O....", ".OiOiOO..", ".OiOiOiO.", ".OiOiOiO.", "OOiiiiiO.", "OiOiFiiO.",
+        ".OiiijjO.", "..OijjO..", "...OOOO.."],
+    "cross": [
+        ".OO...OO.", "OrrO.OrrO", "OrrrOrrrO", ".OrrrrrO.", "..OrrrO..",
+        ".OrrrrrO.", "OrrrOrrrO", "OrrO.OrrO", ".OO...OO."],
+}
+
+ARROW_ICONS = {
+    "up": ["...O...", "..OrO..", ".OrRrO.", "OrrrrqO", "OOOOOOO"],
+    "down": ["OOOOOOO", "OGGGGgO", ".OGggO.", "..OgO..", "...O..."],
+}
+
+LARGE_ORDER = ["sneeze", "virus", "sick_lungs", "frostbite", "heatstroke", "skull", "wound", "flame", "snowflake",
+               "droplet", "sun"]
+SMALL_ORDER = ["thermometer", "droplet", "shield", "snowflake", "sun", "flame", "pill", "check", "cross", "bandage",
+               "frostbite"]
+ARROW_ORDER = ["up", "down"]
+
+
+def icons():
+    sheet = img(128, 64)
+    for names, rows, width, height, columns, top in (
+            (LARGE_ORDER, LARGE_ICONS, 16, 16, 8, 0),
+            (SMALL_ORDER, SMALL_ICONS, 9, 9, 14, 32),
+            (ARROW_ORDER, ARROW_ICONS, 7, 5, 18, 48)):
+        for index, name in enumerate(names):
+            picture = rows[name]
+            assert len(picture) == height and all(len(row) == width for row in picture), name
+            sheet.paste(art(picture), ((index % columns) * width, top + (index // columns) * height))
+    save(sheet, "textures", "gui", "icons.png")
+
 
 HUD = ("textures", "gui", "hud")
 
@@ -176,519 +428,6 @@ def save_smooth(image, *parts):
     save(image, *parts)
     with open(os.path.join(ASSETS, *parts) + ".mcmeta", "w", encoding="utf-8") as meta:
         meta.write('{"texture": {"blur": true, "clamp": true}}\n')
-
-
-class Shape:
-    """A mask drawn in design units, rendered at {@code scale} pixels per unit, supersampled."""
-
-    def __init__(self, width, height, scale=1, supersample=8):
-        self.size = (round(width * scale), round(height * scale))
-        self.factor = scale * supersample
-        self.mask = Image.new("L", (self.size[0] * supersample, self.size[1] * supersample), 0)
-        self.draw = ImageDraw.Draw(self.mask)
-
-    def pts(self, points):
-        return [(x * self.factor, y * self.factor) for x, y in points]
-
-    def box(self, x0, y0, x1, y1):
-        return [x0 * self.factor, y0 * self.factor, x1 * self.factor - 1, y1 * self.factor - 1]
-
-    def circle(self, x, y, r, value=255):
-        self.draw.ellipse(self.box(x - r, y - r, x + r, y + r), fill=value)
-
-    def ellipse(self, x0, y0, x1, y1, value=255):
-        self.draw.ellipse(self.box(x0, y0, x1, y1), fill=value)
-
-    def rect(self, x0, y0, x1, y1, value=255):
-        self.draw.rectangle(self.box(x0, y0, x1, y1), fill=value)
-
-    def rounded(self, x0, y0, x1, y1, radius, value=255):
-        self.draw.rounded_rectangle(self.box(x0, y0, x1, y1), radius=radius * self.factor, fill=value)
-
-    def outline(self, x0, y0, x1, y1, radius, width, value=255):
-        self.draw.rounded_rectangle(self.box(x0, y0, x1, y1), radius=radius * self.factor,
-                                    outline=value, width=max(1, round(width * self.factor)))
-
-    def polygon(self, points, value=255):
-        self.draw.polygon(self.pts(points), fill=value)
-
-    def line(self, points, width, value=255):
-        """A polyline with round joints and ends."""
-        self.draw.line(self.pts(points), fill=value, width=max(1, round(width * self.factor)), joint="curve")
-        for x, y in (points[0], points[-1]):
-            self.circle(x, y, width / 2, value)
-
-    def alpha(self):
-        return self.mask.resize(self.size, Image.LANCZOS)
-
-
-def curve(p0, p1, p2, p3, steps=24):
-    """Points of a cubic Bezier curve."""
-    return [tuple((1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * p1[i] + 3 * (1 - t) * t ** 2 * p2[i]
-                  + t ** 3 * p3[i] for i in range(2)) for t in (k / steps for k in range(steps + 1))]
-
-
-def path(start, *segments):
-    """A closed outline: each segment is a point (straight line) or two control points and an end."""
-    points = [start]
-    for segment in segments:
-        if isinstance(segment[0], tuple):
-            points += curve(points[-1], *segment)[1:]
-        else:
-            points.append(segment)
-    return points
-
-
-def flat(alpha, color):
-    """A single colour with the given alpha mask."""
-    out = Image.new("RGBA", alpha.size, color + (0,))
-    out.putalpha(alpha)
-    return out
-
-
-def over(base, alpha, color, opacity=1.0):
-    """Paints a colour onto an RGBA image through a mask."""
-    if opacity < 1:
-        alpha = alpha.point(lambda a: int(a * opacity))
-    base.alpha_composite(flat(alpha, color))
-    return base
-
-
-def noise(width, height, cell, seed):
-    """Smooth value noise from 0 to 1, with features about {@code cell} pixels wide."""
-    rng = np.random.default_rng(seed)
-    columns, rows = width // cell + 3, height // cell + 3
-    small = Image.fromarray((rng.random((rows, columns)) * 255).astype(np.uint8), "L")
-    large = small.resize((columns * cell, rows * cell), Image.BICUBIC)
-    return np.asarray(large, dtype=np.float64)[cell:cell + height, cell:cell + width] / 255.0
-
-
-def as_alpha(array):
-    return Image.fromarray((np.clip(array, 0, 1) * 255).astype(np.uint8), "L")
-
-
-# --------------------------------------------------------------------------- icons
-
-def heart(s):
-    s.polygon(path((24, 14), ((27, 7), (37, 4), (43, 11)), ((48, 18), (45, 27), (39, 31)), (24, 44),
-                   (9, 31), ((3, 27), (0, 18), (5, 11)), ((11, 4), (21, 7), (24, 14))))
-
-
-def thermometer(s):
-    s.rounded(16, 3, 30, 34, 7)
-    s.circle(23, 36, 10)
-    s.rounded(20, 7, 26, 34, 3, 0)
-    s.circle(23, 36, 6.5, 0)
-    s.rect(21.5, 18, 24.5, 34)
-    s.circle(23, 36, 4.5)
-    for y in (10, 17, 24):
-        s.line([(34, y), (39, y)], 3)
-
-
-def droplet(s):
-    s.polygon(path((24, 3), ((29, 12), (38, 22), (38, 31)), ((38, 39), (32, 45), (24, 45)),
-                   ((16, 45), (10, 39), (10, 31)), ((10, 22), (19, 12), (24, 3))))
-    s.line(curve((16, 31), (16, 35), (18, 38), (22, 39)), 3, 0)
-
-
-def stomach(s):
-    """Fork and knife: the sign of hunger."""
-    for x in (11, 17, 23):
-        s.line([(x, 4), (x, 16)], 3)
-    s.polygon(path((9.5, 15), (24.5, 15), ((24.5, 22), (21, 24), (19.5, 24)), (19.5, 43),
-                   ((19.5, 45.5), (14.5, 45.5), (14.5, 43)), (14.5, 24), ((13, 24), (9.5, 22), (9.5, 15))))
-    s.polygon(path((37, 3), ((31, 6), (28, 15), (29, 27)), (33, 28), (33, 43),
-                   ((33, 45.5), (39, 45.5), (39, 43)), (39, 4)))
-
-def shield(s):
-    s.polygon(path((24, 3), (43, 10), ((43, 28), (36, 39), (24, 45)), ((12, 39), (5, 28), (5, 10))))
-    s.rect(21, 13, 27, 33, 0)
-    s.rect(14, 20, 34, 26, 0)
-
-
-def armor(s):
-    s.polygon([(8, 9), (17, 5), (19, 10), (29, 10), (31, 5), (40, 9), (46, 22), (37, 26), (36, 22),
-               (36, 43), (12, 43), (12, 22), (11, 26), (2, 22)])
-    s.ellipse(19, 2, 29, 12, 0)
-    s.rect(23, 17, 25, 38, 0)
-
-
-def lungs(s, spots=()):
-    lobe = path((20, 13), ((11, 13), (4, 28), (4, 39)), ((4, 46), (10, 46), (15, 44)),
-                ((20, 42), (22, 38), (22, 32)), (22, 17), ((22, 14), (21, 13), (20, 13)))
-    s.polygon(lobe)
-    s.polygon([(48 - x, y) for x, y in lobe])
-    for side in (-1, 1):
-        s.line([(24 + side * 2, 25), (24 + side * 9, 32)], 2.2, 0)
-        s.line([(24 + side * 6, 29), (24 + side * 6, 37)], 1.8, 0)
-    s.rounded(22, 2, 26, 21, 2)
-    for side in (-1, 1):
-        s.line([(24, 19), (24 + side * 5, 24)], 3)
-    for x, y, r in spots:
-        s.circle(x, y, r, 0)
-
-
-def horseshoe(s):
-    s.ellipse(6, 4, 42, 46)
-    s.ellipse(15, 12, 33, 38, 0)
-    s.rect(16, 33, 32, 48, 0)
-    s.rect(6, 41, 16, 48, 0)
-    s.rect(32, 41, 42, 48, 0)
-    for x, y in ((10.5, 20), (11, 31), (37.5, 20), (37, 31), (18, 8.5), (30, 8.5)):
-        s.circle(x, y, 1.8, 0)
-
-
-def snowflake(s):
-    for k in range(6):
-        a = math.radians(60 * k - 90)
-        s.line([(24, 24), (24 + 21 * math.cos(a), 24 + 21 * math.sin(a))], 3.4)
-        for r, length in ((11, 7), (17, 4.5)):
-            x, y = 24 + r * math.cos(a), 24 + r * math.sin(a)
-            for turn in (-0.8, 0.8):
-                s.line([(x, y), (x + length * math.cos(a + turn), y + length * math.sin(a + turn))], 2.8)
-
-
-def sun(s):
-    s.circle(24, 24, 10)
-    for k in range(8):
-        a = math.radians(45 * k)
-        s.line([(24 + 15 * math.cos(a), 24 + 15 * math.sin(a)), (24 + 20 * math.cos(a), 24 + 20 * math.sin(a))], 4)
-
-
-def flame(s):
-    s.polygon(path((25, 2), ((31, 13), (42, 19), (41, 31)), ((40, 40), (33, 46), (24, 46)),
-                   ((15, 46), (7, 40), (7, 31)), ((7, 22), (14, 19), (16, 11)),
-                   ((18, 18), (20, 21), (23, 20)), ((22, 13), (23, 7), (25, 2))))
-    s.polygon(path((25, 24), ((29, 29), (33, 32), (32, 37)), ((31, 42), (27, 43), (24, 43)),
-                   ((20, 43), (16, 41), (16, 37)), ((16, 32), (23, 30), (25, 24))), 0)
-
-
-def pill(s):
-    capsule = Shape(48, 48)
-    capsule.rounded(16, 3, 32, 45, 8)
-    capsule.rounded(19.5, 26, 28.5, 41.5, 4.5, 0)
-    capsule.rect(16, 22.5, 32, 25, 0)
-    turned = capsule.mask.rotate(-45, resample=Image.BICUBIC)
-    s.mask.paste(turned)
-
-
-def check(s):
-    s.line([(8, 26), (19, 37), (40, 12)], 7)
-
-
-def chevron_up(s):
-    s.line([(10, 31), (24, 17), (38, 31)], 9)
-
-
-def chevron_down(s):
-    s.line([(10, 17), (24, 31), (38, 17)], 9)
-
-
-def sneeze(s):
-    s.circle(19, 19, 14)
-    s.polygon([(29, 15), (36, 24), (30, 26)])
-    s.rounded(11, 27, 24, 45, 4)
-    s.line([(22, 17), (28, 17)], 2.4, 0)
-    s.circle(29, 30, 3, 0)
-    for x, y, r in ((40, 24, 2.8), (45, 31, 2.3), (39, 35, 2.4), (44, 17, 1.8), (36, 42, 1.6)):
-        s.circle(x, y, r)
-
-
-def virus(s):
-    s.circle(24, 24, 11.5)
-    for k in range(8):
-        a = math.radians(45 * k + 10)
-        end = (24 + 18.5 * math.cos(a), 24 + 18.5 * math.sin(a))
-        s.line([(24 + 9 * math.cos(a), 24 + 9 * math.sin(a)), end], 3)
-        s.circle(end[0], end[1], 3.3)
-    for x, y, r in ((20, 21, 3), (28, 27, 2.2), (28, 18, 1.5)):
-        s.circle(x, y, r, 0)
-
-
-def sick_lungs(s):
-    lungs(s, spots=((11, 35, 2.8), (16, 40, 1.7), (9, 41, 1.3), (36, 31, 2.4), (38, 39, 1.5)))
-
-
-def hand(s):
-    s.rounded(13, 22, 36, 45, 9)
-    for x0, y0, x1 in ((13, 9, 18.6), (19.2, 3, 24.6), (25.2, 4, 30.6), (31.2, 10, 36)):
-        s.rounded(x0, y0, x1, 29, 2.7)
-    s.line([(16, 36), (7, 25)], 6.5)
-    for k in range(3):
-        a = math.radians(60 * k + 90)
-        s.line([(24.5 - 7 * math.cos(a), 34 - 7 * math.sin(a)), (24.5 + 7 * math.cos(a), 34 + 7 * math.sin(a))], 2, 0)
-
-
-def heatstroke(s):
-    for x in (13, 24, 35):
-        s.line([(x + 2.6 * math.sin(t / 2.2), 2 + t) for t in range(0, 14)], 3.2)
-    s.circle(24, 27, 9)
-    s.polygon(path((9, 46), ((11, 37), (17, 35), (24, 35)), ((31, 35), (37, 37), (39, 46))))
-
-
-def skull(s):
-    s.ellipse(8, 4, 40, 35)
-    s.rounded(15, 27, 33, 44, 4)
-    s.circle(17.5, 22, 5, 0)
-    s.circle(30.5, 22, 5, 0)
-    s.polygon([(24, 26), (21.5, 32), (26.5, 32)], 0)
-    for x in (20, 24, 28):
-        s.line([(x, 38), (x, 45)], 1.8, 0)
-
-
-def wound(s):
-    """A gash that bleeds."""
-    s.polygon(path((6, 30), ((18, 26), (30, 14), (43, 5)), ((35, 22), (22, 34), (6, 30))))
-    for k in range(3):
-        x, y = 15 + 9 * k, 33 - 8 * k
-        s.line([(x - 3.5, y - 4.5), (x + 3.5, y + 4.5)], 2.6)
-    for x, y, r in ((33, 34, 4.2), (40, 27, 2.6)):
-        s.circle(x, y, r)
-        s.polygon([(x - r * 0.9, y - r * 0.4), (x, y - r * 2.4), (x + r * 0.9, y - r * 0.4)])
-
-def helmet(s):
-    s.polygon(path((8, 40), (8, 22), ((8, 10), (15, 5), (24, 5)), ((33, 5), (40, 10), (40, 22)),
-                   (40, 40), (31, 43), (31, 27), (27, 25), (27, 33), (21, 33), (21, 25), (17, 27), (17, 43)))
-    s.line([(8, 19), (40, 19)], 2.4, 0)
-
-def leggings(s):
-    s.polygon([(11, 5), (37, 5), (37, 19), (34, 44), (27, 44), (24, 21), (21, 44), (14, 44), (11, 19)])
-    s.line([(11, 11), (37, 11)], 2, 0)
-
-
-def boots(s):
-    for dx, dy, gap in ((11, 0, 0), (0, 8, 2.5)):
-        boot = path((9 + dx, 5 + dy), (21 + dx, 5 + dy), (21 + dx, 22 + dy), ((24 + dx, 25 + dy), (35 + dx, 25 + dy), (35 + dx, 31 + dy)),
-                    (35 + dx, 36 + dy), (9 + dx, 36 + dy))
-        if gap:
-            s.line(boot + [boot[0]], gap * 2, 0)
-        s.polygon(boot)
-
-def offhand_shield(s):
-    outer = path((24, 4), (42, 10), ((42, 28), (35, 38), (24, 44)), ((13, 38), (6, 28), (6, 10)))
-    s.polygon(outer)
-    s.polygon([(24 + (x - 24) * 0.68, 22 + (y - 22) * 0.68) for x, y in outer], 0)
-    s.circle(24, 22, 5)
-
-
-# Order must match com.zimovka.client.hud.Icon.
-ICONS = [heart, thermometer, droplet, stomach, shield, armor, lungs, horseshoe,
-         snowflake, sun, flame, pill, check, chevron_up, chevron_down, sneeze,
-         virus, sick_lungs, hand, heatstroke, skull, wound, helmet, leggings,
-         boots, offhand_shield]
-
-
-def icons():
-    columns = 8
-    rows = (len(ICONS) + columns - 1) // columns
-    sheet = Image.new("L", (columns * 48, rows * 48), 0)
-    for index, drawing in enumerate(ICONS):
-        shape = Shape(48, 48)
-        drawing(shape)
-        sheet.paste(shape.alpha(), ((index % columns) * 48, (index // columns) * 48))
-    save_smooth(flat(sheet, (255, 255, 255)), *HUD, "icons.png")
-
-
-# --------------------------------------------------------------------------- meters and plates
-
-def ring_and_disc():
-    ring = Shape(64, 64)
-    ring.circle(32, 32, 31.5)
-    ring.circle(32, 32, 25.5, 0)
-    save_smooth(flat(ring.alpha(), (255, 255, 255)), *HUD, "ring.png")
-    disc = Shape(64, 64)
-    disc.circle(32, 32, 31.5)
-    save_smooth(flat(disc.alpha(), (255, 255, 255)), *HUD, "disc.png")
-
-
-def tile():
-    """A rounded square for afflictions, grainy like worn paint; tinted in the game."""
-    shape = Shape(64, 64)
-    shape.rounded(1, 1, 63, 63, 9)
-    grain = 0.82 + 0.18 * noise(64, 64, 6, 5) - 0.06 * noise(64, 64, 2, 6)
-    y, x = np.mgrid[0:64, 0:64]
-    rim = np.clip(np.minimum(np.minimum(x, 63 - x), np.minimum(y, 63 - y)) / 9.0, 0, 1)
-    value = (np.clip(grain * (0.8 + 0.2 * rim), 0, 1) * 255).astype(np.uint8)
-    out = Image.merge("RGBA", [Image.fromarray(value, "L")] * 3 + [shape.alpha()])
-    save_smooth(out, *HUD, "tile.png")
-
-
-def smudge():
-    """A soft blot of darkness that keeps white icons readable against snow."""
-    size = 128
-    y, x = np.mgrid[0:size, 0:size].astype(np.float64)
-    r = np.hypot(x - 63.5, y - 63.5) / 64
-    alpha = np.clip(1 - r ** 1.5, 0, 1) ** 1.4 * (0.9 + 0.2 * noise(size, size, 20, 9))
-    alpha *= np.clip((1 - r) * 5, 0, 1)
-    save_smooth(flat(as_alpha(alpha), (0, 0, 0)), *HUD, "smudge.png")
-
-# Texture pixels per GUI pixel of the panels and slots.
-K = 3
-
-
-def smoky(width, height, margin, color, opacity, seed, core=False):
-    """A dark, grainy panel with smoky edges, drawn margin GUI pixels around its box.
-
-    With core the box itself stays fully opaque (to cover a vanilla background).
-    """
-    w, h = (width + 2 * margin) * K, (height + 2 * margin) * K
-    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
-    x0, y0, x1, y1 = margin * K, margin * K, (margin + width) * K, (margin + height) * K
-    dx = np.maximum(np.maximum(x0 - x, x - (x1 - 1)), 0)
-    dy = np.maximum(np.maximum(y0 - y, y - (y1 - 1)), 0)
-    outside = np.hypot(dx, dy)
-    inside = np.minimum(np.minimum(x - x0, x1 - 1 - x), np.minimum(y - y0, y1 - 1 - y))
-    rough = noise(w, h, 12, seed) * 0.6 + noise(w, h, 4, seed + 1) * 0.4
-    if core:
-        alpha = np.where(outside == 0, 1.0, np.clip(1 - outside / (margin * K) - (rough - 0.5), 0, 1) * 0.6)
-    else:
-        edge = np.where(outside > 0, -outside, inside)
-        alpha = np.clip((edge + (rough - 0.45) * 5 * K) / (5 * K), 0, 1) ** 0.8 * opacity
-    grain = (noise(w, h, 2, seed + 2) - 0.5) * 7 + (noise(w, h, 24, seed + 3) - 0.5) * 8
-    data = np.zeros((h, w, 4), dtype=np.uint8)
-    for channel in range(3):
-        data[..., channel] = np.clip(color[channel] + grain, 0, 255).astype(np.uint8)
-    data[..., 3] = (np.clip(alpha, 0, 1) * 255).astype(np.uint8)
-    return Image.fromarray(data, "RGBA")
-
-def part(image, margin, x0, y0, x1, y1, radius, color, opacity=1.0, width=None):
-    """A rounded rectangle, or its outline, in GUI coordinates of a panel drawn with a margin."""
-    shape = Shape(image.width, image.height, 1, 3)
-    box = [(v + margin) * K for v in (x0, y0, x1, y1)]
-    if width is None:
-        shape.rounded(*box, radius * K)
-    else:
-        shape.outline(*box, radius * K, width)
-    over(image, shape.alpha(), color, opacity)
-
-
-def slot(image, margin, x, y):
-    part(image, margin, x + 0.2, y + 0.2, x + 17.8, y + 17.8, 1.5, (34, 36, 40))
-    part(image, margin, x + 0.2, y + 0.2, x + 17.8, y + 17.8, 1.5, (72, 76, 82), width=1)
-
-
-INVENTORY_SLOTS = ([(97, 17), (115, 17), (97, 35), (115, 35), (153, 27), (76, 61)]
-                   + [(7, 7 + 18 * i) for i in range(4)]
-                   + [(7 + 18 * c, 83 + 18 * r) for r in range(3) for c in range(9)]
-                   + [(7 + 18 * c, 141) for c in range(9)])
-
-
-def inventory():
-    """176x166 of the vanilla inventory, with smoke 6 pixels around it."""
-    margin = 6
-    image = smoky(176, 166, margin, (17, 18, 20), 1, 31, core=True)
-    part(image, margin, 0.5, 0.5, 175.5, 165.5, 2, (60, 63, 68), width=1)
-    # Where the character stands.
-    part(image, margin, 26, 8, 75, 78, 2, (8, 9, 11))
-    glow = Shape(image.width, image.height, 1, 2)
-    glow.ellipse((34 + margin) * K, (16 + margin) * K, (67 + margin) * K, (74 + margin) * K)
-    halo = glow.alpha().filter(ImageFilter.GaussianBlur(7 * K))
-    over(image, halo, (52, 56, 64), 0.85)
-    part(image, margin, 26, 8, 75, 78, 2, (48, 51, 56), width=1)
-    for x, y in INVENTORY_SLOTS:
-        slot(image, margin, x, y)
-    # The arrow of crafting.
-    arrow = Shape(image.width, image.height, 1, 3)
-    arrow.line([((135 + margin) * K, (36 + margin) * K), ((148 + margin) * K, (36 + margin) * K)], 1.6 * K)
-    arrow.line([((143.5 + margin) * K, (31.5 + margin) * K), ((148.5 + margin) * K, (36 + margin) * K),
-                ((143.5 + margin) * K, (40.5 + margin) * K)], 1.6 * K)
-    over(image, arrow.alpha(), (150, 148, 142))
-    part(image, margin, 8, 80.4, 168, 80.9, 0, (72, 74, 80))
-    save_smooth(image, *HUD, "inventory.png")
-
-
-# The item and tool slots, the parts, and the player's own slots below.
-DISASSEMBLY_SLOTS = ([(15, 23), (15, 49)] + [(115 + 18 * c, 17 + 18 * r) for r in range(3) for c in range(3)]
-                     + [(7 + 18 * c, 83 + 18 * r) for r in range(3) for c in range(9)]
-                     + [(7 + 18 * c, 141) for c in range(9)])
-
-
-def disassembly():
-    """176x166 of the disassembly tab, laid out like the inventory."""
-    margin = 6
-    image = smoky(176, 166, margin, (17, 18, 20), 1, 31, core=True)
-    part(image, margin, 0.5, 0.5, 175.5, 165.5, 2, (60, 63, 68), width=1)
-    # Where the numbers and the button are.
-    part(image, margin, 37, 16, 112, 76, 2, (11, 12, 14))
-    part(image, margin, 37, 16, 112, 76, 2, (48, 51, 56), width=1)
-    for x, y in DISASSEMBLY_SLOTS:
-        slot(image, margin, x, y)
-    part(image, margin, 8, 80.4, 168, 80.9, 0, (72, 74, 80))
-    save_smooth(image, *HUD, "disassembly.png")
-
-
-# Underwear, clothing and armor for the head, chest, legs and feet, and the player's own slots below.
-CLOTHING_SLOTS = ([(7 + 18 * c, 7 + 18 * r) for c in range(3) for r in range(4)]
-                  + [(7 + 18 * c, 83 + 18 * r) for r in range(3) for c in range(9)]
-                  + [(7 + 18 * c, 141) for c in range(9)])
-# Marks above the columns, in the colors of their numbers.
-LAYER_COLORS = [(200, 188, 166), (196, 140, 84), (150, 156, 166)]
-
-
-def clothing():
-    """176x166 of the clothing tab, laid out like the inventory."""
-    margin = 6
-    image = smoky(176, 166, margin, (17, 18, 20), 1, 31, core=True)
-    part(image, margin, 0.5, 0.5, 175.5, 165.5, 2, (60, 63, 68), width=1)
-    # Where the character stands.
-    part(image, margin, 65, 7, 112, 79, 2, (8, 9, 11))
-    glow = Shape(image.width, image.height, 1, 2)
-    glow.ellipse((72 + margin) * K, (15 + margin) * K, (105 + margin) * K, (73 + margin) * K)
-    halo = glow.alpha().filter(ImageFilter.GaussianBlur(7 * K))
-    over(image, halo, (52, 56, 64), 0.85)
-    part(image, margin, 65, 7, 112, 79, 2, (48, 51, 56), width=1)
-    # Where the numbers are.
-    part(image, margin, 115, 7, 170, 79, 2, (11, 12, 14))
-    part(image, margin, 115, 7, 170, 79, 2, (48, 51, 56), width=1)
-    for x, y in CLOTHING_SLOTS:
-        slot(image, margin, x, y)
-    for column, color in enumerate(LAYER_COLORS):
-        part(image, margin, 7 + 18 * column + 3, 3, 7 + 18 * column + 15, 5, 1, color)
-    part(image, margin, 8, 80.4, 168, 80.9, 0, (72, 74, 80))
-    save_smooth(image, *HUD, "clothing.png")
-
-
-def panel():
-    """The 112x166 side panel of the inventory, with 6 pixels of ragged edge."""
-    margin = 6
-    image = smoky(112, 166, margin, (13, 14, 16), 0.9, 41)
-    part(image, margin, 8, 19, 104, 19.6, 0, (190, 186, 176), 0.35)
-    part(image, margin, 8, 18.5, 24, 20, 0, (216, 71, 74))
-    save_smooth(image, *HUD, "panel.png")
-
-
-def journal():
-    """The 256x220 background of the health diary, with 6 pixels of ragged edge."""
-    margin = 6
-    image = smoky(256, 220, margin, (13, 14, 16), 0.95, 51)
-    part(image, margin, 10, 29, 246, 29.6, 0, (190, 186, 176), 0.3)
-    save_smooth(image, "textures", "gui", "journal.png")
-
-
-def hotbar():
-    margin = 6
-    image = smoky(182, 22, margin, (8, 9, 10), 0.35, 61)
-    for i in range(9):
-        x = 1.5 + 20 * i
-        part(image, margin, x, 1.5, x + 19, 20.5, 2.5, (18, 19, 21), 0.72)
-        part(image, margin, x, 1.5, x + 19, 20.5, 2.5, (214, 210, 200), 0.28, width=1.2)
-    save_smooth(image, *HUD, "hotbar.png")
-
-    offhand = smoky(22, 22, margin, (8, 9, 10), 0.35, 62)
-    part(offhand, margin, 1.5, 1.5, 20.5, 20.5, 2.5, (18, 19, 21), 0.72)
-    part(offhand, margin, 1.5, 1.5, 20.5, 20.5, 2.5, (214, 210, 200), 0.28, width=1.2)
-    save_smooth(offhand, *HUD, "offhand.png")
-
-    selection_margin = 4
-    w = (24 + 2 * selection_margin) * K
-    selection = Image.new("RGBA", (w, w), (255, 255, 255, 0))
-    frame_shape = Shape(w, w, 1, 4)
-    box = [(v + selection_margin) * K for v in (1.5, 1.5, 22.5, 22.5)]
-    frame_shape.outline(*box, 3 * K, 1.4 * K)
-    glow = frame_shape.alpha().filter(ImageFilter.GaussianBlur(2 * K))
-    over(selection, glow, (255, 252, 240), 0.9)
-    over(selection, frame_shape.alpha(), (242, 240, 234))
-    save_smooth(selection, *HUD, "hotbar_selection.png")
 
 
 # --------------------------------------------------------------------------- screen effects
@@ -1081,15 +820,6 @@ def cough():
 
 def main():
     icons()
-    ring_and_disc()
-    tile()
-    smudge()
-    hotbar()
-    inventory()
-    disassembly()
-    clothing()
-    panel()
-    journal()
     vignette()
     frost_edges()
     items()
