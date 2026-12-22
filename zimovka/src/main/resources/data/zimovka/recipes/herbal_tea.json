@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "tag": "zimovka:tea_herbs"
+    },
+    {
+      "tag": "zimovka:tea_herbs"
+    }
+  ],
+  "result": {
+    "item": "zimovka:herbal_tea"
+  }
+}
