@@ -77,6 +77,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 ci/report.py log report-gametest gametest.log
 
+      # The jar is tried the way a player installs it: a real Forge server, Cold Sweat and our jar.
+      - name: Server smoke test
+        id: production
+        if: always() && steps.build.outcome == 'success'
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          bash ci/production_server.sh 2>&1 | tee production.log
+
+      - name: Report server smoke test
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/report.py log report-production production.log
+
       # A real client under a virtual display walks through the HUD and saves screenshots.
       - name: Screenshots
         id: screenshots

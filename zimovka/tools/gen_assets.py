@@ -243,13 +243,10 @@ def bar_frame():
     rng = random.Random(5)
     ice = img(72, 9)
     snow_cap(ice, 2, 70, 0, rng)
+    # Only the edges are iced, so the numbers on the bar stay readable.
     for x in range(3, 69):
-        if rng.random() < 0.20:
-            ice.putpixel((x, 1), (228, 242, 252, 190))
-        if rng.random() < 0.10:
-            ice.putpixel((x, rng.randint(2, 6)), (228, 242, 252, 130))
-        if rng.random() < 0.15:
-            ice.putpixel((x, 7), (170, 204, 228, 170))
+        if rng.random() < 0.08:
+            ice.putpixel((x, 7), (170, 204, 228, 150))
     save(ice, "textures", "gui", "hud", "bar_frost.png")
 
 
