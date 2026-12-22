@@ -32,6 +32,18 @@ repositories {
 legacyForge {
     version = "${minecraft_version}-${forge_version}"
 
+    mods {
+        zimovka {
+            sourceSet sourceSets.main
+        }
+        zimovka_gametest {
+            sourceSet sourceSets.gametest
+        }
+        zimovka_devtest {
+            sourceSet sourceSets.devtest
+        }
+    }
+
     runs {
         client {
             client()
@@ -52,18 +64,6 @@ legacyForge {
             systemProperty 'zimovka.screenshots', 'true'
             programArguments.addAll '--width', '1280', '--height', '720'
             loadedMods = [mods.zimovka, mods.zimovka_devtest]
-        }
-    }
-
-    mods {
-        zimovka {
-            sourceSet sourceSets.main
-        }
-        zimovka_gametest {
-            sourceSet sourceSets.gametest
-        }
-        zimovka_devtest {
-            sourceSet sourceSets.devtest
         }
     }
 
