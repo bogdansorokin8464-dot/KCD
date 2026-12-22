@@ -1,0 +1,12 @@
+{
+  "input": {
+    "item": "minecraft:chainmail_boots"
+  },
+  "tool": "pickaxe",
+  "results": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ]
+}

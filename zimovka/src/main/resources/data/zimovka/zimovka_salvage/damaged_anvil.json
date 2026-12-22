@@ -1,0 +1,12 @@
+{
+  "input": {
+    "item": "minecraft:damaged_anvil"
+  },
+  "tool": "pickaxe",
+  "results": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 10
+    }
+  ]
+}

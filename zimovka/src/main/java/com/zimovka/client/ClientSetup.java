@@ -7,7 +7,10 @@ import com.zimovka.client.hud.HotbarOverlay;
 import com.zimovka.client.hud.ScreenEffectsOverlay;
 import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.hud.VitalsOverlay;
+import com.zimovka.client.screen.DisassemblyScreen;
+import com.zimovka.registry.ModMenus;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -15,6 +18,7 @@ import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = ZimovkaMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -23,6 +27,11 @@ public final class ClientSetup {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.zimovka");
 
     private ClientSetup() {
+    }
+
+    @SubscribeEvent
+    public static void screens(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> MenuScreens.register(ModMenus.DISASSEMBLY.get(), DisassemblyScreen::new));
     }
 
     @SubscribeEvent

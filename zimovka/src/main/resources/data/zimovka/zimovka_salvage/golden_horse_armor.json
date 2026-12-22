@@ -1,0 +1,16 @@
+{
+  "input": {
+    "item": "minecraft:golden_horse_armor"
+  },
+  "tool": "pickaxe",
+  "results": [
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ]
+}

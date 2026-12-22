@@ -1,0 +1,16 @@
+{
+  "input": {
+    "item": "minecraft:diamond_horse_armor"
+  },
+  "tool": "pickaxe",
+  "results": [
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 2
+    }
+  ]
+}

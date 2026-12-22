@@ -3,6 +3,8 @@ package com.zimovka.config;
 import com.zimovka.health.HealthLogic;
 import net.minecraftforge.common.ForgeConfigSpec;
 
+import java.util.List;
+
 /** Rules of the game, in {@code config/zimovka-common.toml}. */
 public final class ZimovkaConfig {
     public static final ForgeConfigSpec SPEC;
@@ -13,6 +15,9 @@ public final class ZimovkaConfig {
     public static final ForgeConfigSpec.DoubleValue INFECTION_CHANCE;
     public static final ForgeConfigSpec.DoubleValue RAW_FOOD_CHANCE;
     public static final ForgeConfigSpec.DoubleValue SPOILED_FOOD_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue DISASSEMBLY;
+    public static final ForgeConfigSpec.IntValue DISASSEMBLY_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISASSEMBLY_RECIPE_TYPES;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -32,6 +37,17 @@ public final class ZimovkaConfig {
                 .defineInRange("rawFoodChance", 0.2, 0.0, 1.0);
         SPOILED_FOOD_CHANCE = builder.comment("Chance of food poisoning from spoiled food (item tag zimovka:spoiled_food).")
                 .defineInRange("spoiledFoodChance", 0.5, 0.0, 1.0);
+        builder.pop();
+        builder.push("disassembly");
+        DISASSEMBLY = builder.comment("Items can be taken apart in the disassembly tab of the inventory.")
+                .define("enabled", true);
+        DISASSEMBLY_SECONDS = builder.comment("The longest one disassembly can take, in seconds.")
+                .defineInRange("maxSeconds", 30, 2, 30);
+        DISASSEMBLY_RECIPE_TYPES = builder.comment(
+                        "Recipe types, besides crafting, smithing and stonecutting, whose results can be taken apart.",
+                        "Machines that crush or grind make poor disassembly, so add only ones that assemble.")
+                .defineListAllowEmpty(List.of("recipeTypes"), () -> List.of("create:mechanical_crafting"),
+                        value -> value instanceof String);
         builder.pop();
         SPEC = builder.build();
     }

@@ -3,8 +3,11 @@ package com.zimovka.devtest;
 import com.mojang.blaze3d.platform.Window;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.zimovka.client.ClientHealth;
+import com.zimovka.client.hud.Fonts;
+import com.zimovka.client.hud.Hud;
 import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.screen.JournalScreen;
+import com.zimovka.disassembly.DisassemblyMenu;
 import com.zimovka.health.Disease;
 import com.zimovka.health.HealthCapability;
 import com.zimovka.health.Medicine;
@@ -35,10 +38,12 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.Consumer;
@@ -271,6 +276,8 @@ public final class ScreenshotTour {
         think(Thought.WARMED, 0);
         shot("11_after_tea");
 
+        disassembly(mc);
+
         step(20, "gui scale 2", () -> {
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
@@ -280,6 +287,71 @@ public final class ScreenshotTour {
         step(5, "open recipe book", () -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, true));
         inventory(mc, "13_inventory_recipe_book");
         step(20, "done", () -> mc.player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, false));
+    }
+
+    /** The disassembly tab, reached and left with real clicks on the tabs above the inventory. */
+    private void disassembly(Minecraft mc) {
+        server(10, "parts for disassembly", player -> {
+            player.getInventory().setItem(21, new ItemStack(Items.IRON_PICKAXE));
+            player.getInventory().setItem(22, new ItemStack(Items.PISTON, 2));
+        });
+        step(15, "open inventory", () -> mc.setScreen(new InventoryScreen(mc.player)));
+        step(10, "point at the disassembly tab", () -> pointAtTab(mc, "tab.zimovka.disassembly"));
+        shot("14_inventory_tab");
+        step(30, "click the tab", () -> press(mc));
+        server(20, "fill the disassembly", player -> {
+            LOG.info("zimovka tour disassembly menu: {}", player.containerMenu.getClass().getSimpleName());
+            if (player.containerMenu instanceof DisassemblyMenu menu) {
+                menu.getSlot(DisassemblyMenu.TOOL).set(player.getInventory().removeItemNoUpdate(21));
+                menu.getSlot(DisassemblyMenu.INPUT).set(player.getInventory().removeItemNoUpdate(22));
+            }
+        });
+        step(10, "point away", () -> pointAt(mc, 2, 2));
+        shot("15_disassembly");
+        // Over the first of the parts to come.
+        step(10, "hover a part", () -> pointAt(mc, left(mc) + 124, top(mc) + 26));
+        shot("15b_disassembly_tooltip");
+        step(5, "point at the button", () -> pointAt(mc, left(mc) + 75, top(mc) + 65));
+        step(80, "start", () -> press(mc));
+        shot("16_disassembling");
+        step(170, "wait for the parts", () -> pointAt(mc, 2, 2));
+        shot("17_disassembled");
+        step(10, "point at the inventory tab", () -> pointAtTab(mc, "tab.zimovka.inventory"));
+        step(20, "click back", () -> press(mc));
+        step(10, "point away", () -> pointAt(mc, 2, 2));
+        shot("18_back_in_inventory");
+        step(10, "close", () -> mc.player.closeContainer());
+    }
+
+    private static double left(Minecraft mc) {
+        return (mc.getWindow().getGuiScaledWidth() - 176) / 2;
+    }
+
+    private static double top(Minecraft mc) {
+        return (mc.getWindow().getGuiScaledHeight() - 166) / 2;
+    }
+
+    /** Points into a tab; they stand in a row from the left edge of the inventory. */
+    private static void pointAtTab(Minecraft mc, String tab) {
+        double x = left(mc) + 12;
+        if (tab.endsWith(".disassembly")) {
+            x += Math.ceil(Hud.width(Fonts.caps(Fonts.Face.HUD, "tab.zimovka.inventory"))) + 16;
+        }
+        pointAt(mc, x, top(mc) - 7);
+    }
+
+    /** A click as the mouse reports it, so that Forge's screen events see it too. */
+    private static void press(Minecraft mc) {
+        try {
+            Method onPress = MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class,
+                    int.class);
+            onPress.setAccessible(true);
+            long window = mc.getWindow().getWindow();
+            onPress.invoke(mc.mouseHandler, window, GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_PRESS, 0);
+            onPress.invoke(mc.mouseHandler, window, GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_RELEASE, 0);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 
     private static void click(double x, double y) {

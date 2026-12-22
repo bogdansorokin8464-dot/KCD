@@ -7,13 +7,19 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Textures, colours and drawing helpers shared by the HUD, the inventory and the journal. */
 public final class Hud {
@@ -27,6 +33,7 @@ public final class Hud {
     public static final ResourceLocation SMUDGE = texture("smudge");
     public static final ResourceLocation PANEL = texture("panel");
     public static final ResourceLocation INVENTORY = texture("inventory");
+    public static final ResourceLocation DISASSEMBLY = texture("disassembly");
     public static final ResourceLocation VIGNETTE = texture("vignette");
     public static final ResourceLocation FROST = texture("frost");
 
@@ -186,6 +193,31 @@ public final class Hud {
 
     public static void right(GuiGraphics graphics, Component text, float x, float y, int color, boolean shadow) {
         text(graphics, text, x - width(text), y, color, shadow);
+    }
+
+    /** A tooltip without the vanilla shadow, which doubles the thin letters. */
+    public static void tooltip(GuiGraphics graphics, List<Component> text, int mouseX, int mouseY, int screenWidth,
+                               int screenHeight) {
+        Font font = Minecraft.getInstance().font;
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        for (Component line : text) {
+            lines.addAll(font.split(line, 180));
+        }
+        int width = 0;
+        for (FormattedCharSequence line : lines) {
+            width = Math.max(width, font.width(line));
+        }
+        int height = lines.size() * 11;
+        int x = mouseX + 12 + width + 4 > screenWidth ? Math.max(4, mouseX - 12 - width) : mouseX + 12;
+        int y = Math.max(4, Math.min(mouseY - 12, screenHeight - height - 4));
+        TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400, TOOLTIP_BACKGROUND,
+                TOOLTIP_BACKGROUND, TOOLTIP_BORDER_TOP, TOOLTIP_BORDER_BOTTOM);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 400);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.drawString(font, lines.get(i), x, y + i * 11, WHITE, false);
+        }
+        graphics.pose().popPose();
     }
 
     /** The size of one screen pixel in GUI units. */

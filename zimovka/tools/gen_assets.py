@@ -588,6 +588,26 @@ def inventory():
     save_smooth(image, *HUD, "inventory.png")
 
 
+# The item and tool slots, the parts, and the player's own slots below.
+DISASSEMBLY_SLOTS = ([(15, 23), (15, 49)] + [(115 + 18 * c, 17 + 18 * r) for r in range(3) for c in range(3)]
+                     + [(7 + 18 * c, 83 + 18 * r) for r in range(3) for c in range(9)]
+                     + [(7 + 18 * c, 141) for c in range(9)])
+
+
+def disassembly():
+    """176x166 of the disassembly tab, laid out like the inventory."""
+    margin = 6
+    image = smoky(176, 166, margin, (17, 18, 20), 1, 31, core=True)
+    part(image, margin, 0.5, 0.5, 175.5, 165.5, 2, (60, 63, 68), width=1)
+    # Where the numbers and the button are.
+    part(image, margin, 37, 16, 112, 76, 2, (11, 12, 14))
+    part(image, margin, 37, 16, 112, 76, 2, (48, 51, 56), width=1)
+    for x, y in DISASSEMBLY_SLOTS:
+        slot(image, margin, x, y)
+    part(image, margin, 8, 80.4, 168, 80.9, 0, (72, 74, 80))
+    save_smooth(image, *HUD, "disassembly.png")
+
+
 def panel():
     """The 112x166 side panel of the inventory, with 6 pixels of ragged edge."""
     margin = 6
@@ -813,6 +833,7 @@ def main():
     smudge()
     hotbar()
     inventory()
+    disassembly()
     panel()
     journal()
     vignette()

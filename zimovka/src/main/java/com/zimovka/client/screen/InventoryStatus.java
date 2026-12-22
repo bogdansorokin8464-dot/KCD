@@ -15,15 +15,13 @@ import com.zimovka.health.PlayerHealth;
 import com.zimovka.health.Surroundings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -37,7 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** The dark inventory with a panel of temperature and ailments beside it. */
+/** The dark inventory with a panel of temperature and ailments beside it, and beside the disassembly tab. */
 @Mod.EventBusSubscriber(modid = ZimovkaMod.MOD_ID, value = Dist.CLIENT)
 public final class InventoryStatus {
     private static final int WIDTH = 112;
@@ -64,6 +62,10 @@ public final class InventoryStatus {
         return screen.getClass() == InventoryScreen.class;
     }
 
+    private static boolean hasPanel(Screen screen) {
+        return isInventory(screen) || screen instanceof DisassemblyScreen;
+    }
+
     @SubscribeEvent
     public static void frame(ScreenEvent.Render.Pre event) {
         HOVERS.clear();
@@ -74,16 +76,16 @@ public final class InventoryStatus {
     public static void background(ContainerScreenEvent.Render.Background event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (!isInventory(event.getContainerScreen()) || player == null) {
+        AbstractContainerScreen<?> screen = event.getContainerScreen();
+        if (!hasPanel(screen) || player == null) {
             return;
         }
-        InventoryScreen screen = (InventoryScreen) event.getContainerScreen();
         GuiGraphics graphics = event.getGuiGraphics();
         int left = screen.getGuiLeft();
         int top = screen.getGuiTop();
         graphics.flush();
         RenderSystem.disableDepthTest();
-        if (ZimovkaClientConfig.DARK_INVENTORY.get()) {
+        if (isInventory(screen) && ZimovkaClientConfig.DARK_INVENTORY.get()) {
             Hud.image(graphics, Hud.INVENTORY, left - MARGIN, top - MARGIN, 176 + 2 * MARGIN, HEIGHT + 2 * MARGIN);
             // Vanilla drew the player before this; draw it again, on a clean depth buffer.
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -111,49 +113,23 @@ public final class InventoryStatus {
 
     @SubscribeEvent
     public static void tooltip(ScreenEvent.Render.Post event) {
-        if (!isInventory(event.getScreen())) {
+        if (!hasPanel(event.getScreen())) {
             return;
         }
         for (Hover hover : HOVERS) {
             if (event.getMouseX() >= hover.x && event.getMouseX() < hover.x + hover.width
                     && event.getMouseY() >= hover.y && event.getMouseY() < hover.y + hover.height) {
-                Font font = Minecraft.getInstance().font;
-                List<FormattedCharSequence> lines = new ArrayList<>();
-                for (Component line : hover.lines) {
-                    lines.addAll(font.split(line, 180));
-                }
-                hint(event.getGuiGraphics(), lines, event.getMouseX(), event.getMouseY(), event.getScreen().width,
-                        event.getScreen().height);
+                Hud.tooltip(event.getGuiGraphics(), hover.lines, event.getMouseX(), event.getMouseY(),
+                        event.getScreen().width, event.getScreen().height);
                 return;
             }
         }
     }
 
-    /** A tooltip without the vanilla shadow, which doubles the thin letters. */
-    private static void hint(GuiGraphics graphics, List<FormattedCharSequence> lines, int mouseX, int mouseY,
-                             int screenWidth, int screenHeight) {
-        Font font = Minecraft.getInstance().font;
-        int width = 0;
-        for (FormattedCharSequence line : lines) {
-            width = Math.max(width, font.width(line));
-        }
-        int height = lines.size() * 11;
-        int x = mouseX + 12 + width + 4 > screenWidth ? Math.max(4, mouseX - 12 - width) : mouseX + 12;
-        int y = Math.max(4, Math.min(mouseY - 12, screenHeight - height - 4));
-        TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400, Hud.TOOLTIP_BACKGROUND,
-                Hud.TOOLTIP_BACKGROUND, Hud.TOOLTIP_BORDER_TOP, Hud.TOOLTIP_BORDER_BOTTOM);
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 400);
-        for (int i = 0; i < lines.size(); i++) {
-            graphics.drawString(font, lines.get(i), x, y + i * 11, Hud.WHITE, false);
-        }
-        graphics.pose().popPose();
-    }
-
     /** A click on the panel must not count as a click outside the inventory, which drops the carried item. */
     @SubscribeEvent
     public static void press(ScreenEvent.MouseButtonPressed.Pre event) {
-        pressedOnPanel = isInventory(event.getScreen()) && shownX >= 0
+        pressedOnPanel = hasPanel(event.getScreen()) && shownX >= 0
                 && event.getMouseX() >= shownX && event.getMouseX() < shownX + WIDTH
                 && event.getMouseY() >= shownY && event.getMouseY() < shownY + HEIGHT;
         if (pressedOnPanel) {
@@ -163,7 +139,7 @@ public final class InventoryStatus {
 
     @SubscribeEvent
     public static void release(ScreenEvent.MouseButtonReleased.Pre event) {
-        if (pressedOnPanel && isInventory(event.getScreen())) {
+        if (pressedOnPanel && hasPanel(event.getScreen())) {
             pressedOnPanel = false;
             event.setCanceled(true);
         }
@@ -181,13 +157,14 @@ public final class InventoryStatus {
     }
 
     /** Left of the inventory, or right of it when the recipe book is open; -1 when there is no room. */
-    private static int panelX(InventoryScreen screen) {
+    private static int panelX(AbstractContainerScreen<?> screen) {
         int left = screen.getGuiLeft() - WIDTH - 8;
-        if (!screen.getRecipeBookComponent().isVisible() && left >= 2) {
+        boolean recipes = screen instanceof InventoryScreen inventory && inventory.getRecipeBookComponent().isVisible();
+        if (!recipes && left >= 2) {
             return left;
         }
         LocalPlayer player = Minecraft.getInstance().player;
-        boolean effects = player != null && !player.getActiveEffects().isEmpty();
+        boolean effects = screen instanceof InventoryScreen && player != null && !player.getActiveEffects().isEmpty();
         int right = screen.getGuiLeft() + screen.getXSize() + (effects ? 42 : 8);
         return right + WIDTH <= screen.width - 2 ? right : -1;
     }

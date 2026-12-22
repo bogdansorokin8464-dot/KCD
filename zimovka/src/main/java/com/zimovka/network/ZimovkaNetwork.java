@@ -2,6 +2,7 @@ package com.zimovka.network;
 
 import com.zimovka.ZimovkaMod;
 import com.zimovka.compat.ColdSweatBridge;
+import com.zimovka.disassembly.Disassembly;
 import com.zimovka.health.PlayerHealth;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +13,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ZimovkaNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ZimovkaMod.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -25,6 +26,28 @@ public final class ZimovkaNetwork {
                 .decoder(HealthSyncPacket::decode)
                 .consumerMainThread(HealthSyncPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(OpenDisassemblyPacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(OpenDisassemblyPacket::encode)
+                .decoder(OpenDisassemblyPacket::decode)
+                .consumerMainThread(OpenDisassemblyPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(DisassemblyPlanPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(DisassemblyPlanPacket::encode)
+                .decoder(DisassemblyPlanPacket::decode)
+                .consumerMainThread(DisassemblyPlanPacket::handle)
+                .add();
+    }
+
+    /** Asks the server, from the client, to switch the inventory to the disassembly tab. */
+    public static void openDisassembly() {
+        CHANNEL.sendToServer(new OpenDisassemblyPacket());
+    }
+
+    public static void sendPlan(ServerPlayer player, int containerId, Disassembly.Plan plan) {
+        if (player instanceof FakePlayer || player.connection == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DisassemblyPlanPacket(containerId, plan));
     }
 
     public static void sync(ServerPlayer player, PlayerHealth health) {

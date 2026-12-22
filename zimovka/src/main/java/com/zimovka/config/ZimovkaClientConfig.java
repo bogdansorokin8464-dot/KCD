@@ -21,6 +21,7 @@ public final class ZimovkaClientConfig {
     public static final ForgeConfigSpec.BooleanValue DARK_INVENTORY;
     public static final ForgeConfigSpec.BooleanValue STATUS_PANEL;
     public static final ForgeConfigSpec.EnumValue<Degrees> DEGREES;
+    public static final ForgeConfigSpec.BooleanValue DISASSEMBLY_TAB;
     public static final ForgeConfigSpec.BooleanValue THOUGHTS;
     public static final ForgeConfigSpec.IntValue THOUGHT_INTERVAL;
 
@@ -46,6 +47,8 @@ public final class ZimovkaClientConfig {
                 .define("statusPanel", true);
         DEGREES = builder.comment("Degrees shown in the panel.")
                 .defineEnum("degrees", Degrees.CELSIUS);
+        DISASSEMBLY_TAB = builder.comment("Disassembly tab above the inventory.")
+                .define("disassemblyTab", true);
         builder.pop();
         builder.push("thoughts");
         THOUGHTS = builder.comment("The character remarks on how they feel.")

@@ -6,6 +6,7 @@ import com.zimovka.config.ZimovkaConfig;
 import com.zimovka.health.PlayerHealth;
 import com.zimovka.network.ZimovkaNetwork;
 import com.zimovka.registry.ModItems;
+import com.zimovka.registry.ModMenus;
 import com.zimovka.registry.ModSounds;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
@@ -27,6 +28,7 @@ public class ZimovkaMod {
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
+        ModMenus.MENUS.register(modBus);
         modBus.addListener((RegisterCapabilitiesEvent event) -> event.register(PlayerHealth.class));
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(ZimovkaNetwork::register));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> ZimovkaCommand.register(event.getDispatcher()));

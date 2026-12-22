@@ -6,6 +6,9 @@ import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
 import com.mojang.authlib.GameProfile;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.compat.ColdSweatBridge;
+import com.zimovka.disassembly.Disassembly;
+import com.zimovka.disassembly.DisassemblyMenu;
+import com.zimovka.disassembly.ToolKind;
 import com.zimovka.health.Disease;
 import com.zimovka.health.Environment;
 import com.zimovka.health.EnvironmentSensor;
@@ -23,6 +26,9 @@ import com.zimovka.voice.Narrator;
 import com.zimovka.voice.Thought;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -31,6 +37,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,7 +53,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
 
 @GameTestHolder(ZimovkaGameTestMod.ID)
@@ -307,6 +317,173 @@ public class ZimovkaGameTests {
         helper.assertTrue(said == thought, "said " + said + " instead of " + thought + " after " + now);
     }
 
+    private static Disassembly.Plan plan(GameTestHelper helper, ItemStack input, ItemStack tool) {
+        return Disassembly.plan(helper.getLevel(), input, tool);
+    }
+
+    /** What an item falls apart into on average, checked against pairs of item path and amount. */
+    private static void expectParts(GameTestHelper helper, ItemStack input, ItemStack tool, Object... expected) {
+        Disassembly.Plan plan = plan(helper, input, tool);
+        Map<String, Float> got = new TreeMap<>();
+        for (Disassembly.Yield yield : plan.yields()) {
+            got.merge(ForgeRegistries.ITEMS.getKey(yield.item().getItem()).getPath(), yield.expected(), Float::sum);
+        }
+        Map<String, Float> wanted = new TreeMap<>();
+        for (int i = 0; i < expected.length; i += 2) {
+            wanted.put((String) expected[i], ((Number) expected[i + 1]).floatValue());
+        }
+        boolean same = got.keySet().equals(wanted.keySet())
+                && wanted.keySet().stream().allMatch(key -> Math.abs(got.get(key) - wanted.get(key)) < 0.01F);
+        helper.assertTrue(plan.status() == Disassembly.Status.READY && same,
+                input + " gave " + plan.status() + " " + got + " instead of " + wanted);
+    }
+
+    private static void expectStatus(GameTestHelper helper, ItemStack input, Disassembly.Status status) {
+        Disassembly.Plan plan = plan(helper, input, ItemStack.EMPTY);
+        helper.assertTrue(plan.status() == status, input + " is " + plan.status() + " " + plan.yields());
+    }
+
+    @GameTest(template = EMPTY)
+    public static void itemsComeApartIntoTheirRecipe(GameTestHelper helper) {
+        ItemStack best = new ItemStack(Items.DIAMOND_PICKAXE);
+        expectParts(helper, new ItemStack(Items.IRON_PICKAXE), best, "iron_ingot", 3, "stick", 2);
+        expectParts(helper, new ItemStack(Items.PISTON), best,
+                "oak_planks", 3, "cobblestone", 4, "iron_ingot", 1, "redstone", 1);
+        expectParts(helper, new ItemStack(Items.IRON_CHESTPLATE), best, "iron_ingot", 8);
+        expectParts(helper, new ItemStack(Items.TORCH, 4), best, "coal", 1, "stick", 1);
+        expectParts(helper, new ItemStack(Items.TORCH), best, "coal", 0.25F, "stick", 0.25F);
+        expectParts(helper, new ItemStack(Items.IRON_BLOCK), best, "iron_ingot", 9);
+        expectParts(helper, new ItemStack(Items.IRON_INGOT), best, "iron_nugget", 9);
+        expectParts(helper, new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_PICKAXE),
+                "netherite_upgrade_smithing_template", 1, "diamond_sword", 1, "netherite_ingot", 1);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void dyesAndConversionsAreNotReversed(GameTestHelper helper) {
+        ItemStack shears = new ItemStack(Items.SHEARS);
+        expectParts(helper, new ItemStack(Items.WHITE_WOOL), shears, "string", 4);
+        // Paint does not come off again, or a dyed sheep would give dye without end.
+        expectParts(helper, new ItemStack(Items.RED_WOOL), shears, "white_wool", 1);
+        for (Item raw : new Item[]{Items.DIAMOND, Items.COPPER_INGOT, Items.IRON_NUGGET, Items.OAK_PLANKS, Items.DIRT,
+                Items.SUGAR, Items.YELLOW_DYE, Items.CYAN_DYE, Items.BONE_MEAL,
+                Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE}) {
+            expectStatus(helper, new ItemStack(raw), Disassembly.Status.NOTHING);
+        }
+        ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
+        expectParts(helper, new ItemStack(Items.OAK_LOG, 2), axe, "oak_planks", 8);
+        expectParts(helper, new ItemStack(Items.BONE), new ItemStack(Items.DIAMOND_PICKAXE), "bone_meal", 3);
+        // The milk buckets came back when the cake was made.
+        expectParts(helper, new ItemStack(Items.CAKE), shears, "sugar", 2, "egg", 1, "wheat", 3);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void nothingComesBackMoreThanItCost(GameTestHelper helper) {
+        ItemStack best = new ItemStack(Items.DIAMOND_PICKAXE);
+        // The stonecutter makes a stair out of one block, and four cut copper out of one copper block.
+        expectParts(helper, new ItemStack(Items.STONE_STAIRS, 4), best, "stone", 4);
+        expectParts(helper, new ItemStack(Items.POLISHED_BLACKSTONE_STAIRS), best, "polished_blackstone", 1);
+        expectParts(helper, new ItemStack(Items.CUT_COPPER, 4), best, "copper_block", 1);
+        expectParts(helper, new ItemStack(Items.QUARTZ_SLAB, 2), best, "quartz_block", 1);
+        // A recipe that could use the item itself still counts, without that choice.
+        expectParts(helper, new ItemStack(Items.TRAPPED_CHEST), best, "chest", 1, "tripwire_hook", 1);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void betterToolsGiveMoreBackAndFaster(GameTestHelper helper) {
+        ItemStack piston = new ItemStack(Items.PISTON);
+        Object[][] tools = {
+                {ItemStack.EMPTY, 0.25F}, {new ItemStack(Items.IRON_AXE), 0.35F},
+                {new ItemStack(Items.WOODEN_PICKAXE), 0.5F}, {new ItemStack(Items.STONE_PICKAXE), 0.65F},
+                {new ItemStack(Items.IRON_PICKAXE), 0.8F}, {new ItemStack(Items.DIAMOND_PICKAXE), 1F},
+                {new ItemStack(Items.NETHERITE_PICKAXE), 1F}};
+        int before = Integer.MAX_VALUE;
+        for (Object[] pair : tools) {
+            ItemStack tool = (ItemStack) pair[0];
+            Disassembly.Plan plan = plan(helper, piston, tool);
+            helper.assertTrue(plan.tool() == ToolKind.PICKAXE, "a piston calls for " + plan.tool());
+            helper.assertTrue(plan.share() == (Float) pair[1], tool + " returns " + plan.share());
+            helper.assertTrue(plan.ticks() < before && plan.ticks() > 0, tool + " takes " + plan.ticks() + " ticks");
+            before = plan.ticks();
+        }
+        ItemStack worn = new ItemStack(Items.IRON_PICKAXE);
+        worn.setDamageValue(worn.getMaxDamage() / 2);
+        expectParts(helper, worn, new ItemStack(Items.DIAMOND_PICKAXE), "iron_ingot", 1.5F, "stick", 1);
+        Disassembly.Plan much = plan(helper, new ItemStack(Items.IRON_BLOCK, 64), ItemStack.EMPTY);
+        helper.assertTrue(much.ticks() == 600, "a stack of iron blocks takes " + much.ticks() + " ticks");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void containersAndRulesAreRespected(GameTestHelper helper) {
+        ItemStack box = new ItemStack(Items.SHULKER_BOX);
+        ListTag items = new ListTag();
+        items.add(new ItemStack(Items.DIAMOND).save(new CompoundTag()));
+        box.getOrCreateTagElement("BlockEntityTag").put("Items", items);
+        expectStatus(helper, box, Disassembly.Status.FILLED);
+        expectStatus(helper, new ItemStack(Items.WATER_BUCKET), Disassembly.Status.FILLED);
+        expectParts(helper, new ItemStack(Items.BUCKET), new ItemStack(Items.DIAMOND_PICKAXE), "iron_ingot", 3);
+        // Built-in rules of data/zimovka/zimovka_salvage.
+        expectParts(helper, new ItemStack(Items.SADDLE), new ItemStack(Items.SHEARS),
+                "leather", 3, "iron_ingot", 1, "string", 2);
+        expectParts(helper, new ItemStack(Items.RED_SHULKER_BOX), new ItemStack(Items.DIAMOND_PICKAXE),
+                "shulker_shell", 2, "chest", 1);
+        expectParts(helper, new ItemStack(Items.ENCHANTED_BOOK), new ItemStack(Items.SHEARS), "paper", 3, "leather", 1);
+        // A pot gives back the sherds it was made of.
+        ItemStack pot = new ItemStack(Items.DECORATED_POT);
+        ListTag sherds = new ListTag();
+        for (String sherd : new String[]{"brick", "angler_pottery_sherd", "brick", "angler_pottery_sherd"}) {
+            sherds.add(StringTag.valueOf("minecraft:" + sherd));
+        }
+        pot.getOrCreateTagElement("BlockEntityTag").put("sherds", sherds);
+        expectParts(helper, pot, new ItemStack(Items.DIAMOND_PICKAXE), "brick", 2, "angler_pottery_sherd", 2);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void theDisassemblyTabTakesItsTime(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        DisassemblyMenu menu = new DisassemblyMenu(1, player.getInventory());
+        menu.getSlot(DisassemblyMenu.INPUT).set(new ItemStack(Items.PISTON));
+        menu.getSlot(DisassemblyMenu.TOOL).set(new ItemStack(Items.DIAMOND_PICKAXE));
+        menu.serverTick(player);
+        helper.assertTrue(menu.plan().status() == Disassembly.Status.READY && menu.total() == 0, "no plan");
+
+        // Cancelling and taking the item out both stop the work.
+        menu.clickMenuButton(player, DisassemblyMenu.BUTTON_START);
+        menu.serverTick(player);
+        helper.assertTrue(menu.progress() == 1, "no progress");
+        menu.clickMenuButton(player, DisassemblyMenu.BUTTON_CANCEL);
+        helper.assertTrue(menu.total() == 0, "not cancelled");
+        menu.clickMenuButton(player, DisassemblyMenu.BUTTON_START);
+        ItemStack piston = menu.getSlot(DisassemblyMenu.INPUT).remove(1);
+        menu.serverTick(player);
+        helper.assertTrue(menu.total() == 0 && menu.plan().status() == Disassembly.Status.EMPTY, "worked on nothing");
+
+        menu.getSlot(DisassemblyMenu.INPUT).set(piston);
+        menu.clickMenuButton(player, DisassemblyMenu.BUTTON_START);
+        int ticks = menu.total();
+        helper.assertTrue(ticks > 20 && ticks <= 600, "takes " + ticks + " ticks");
+        for (int i = 1; i < ticks; i++) {
+            menu.serverTick(player);
+        }
+        helper.assertTrue(menu.getSlot(DisassemblyMenu.INPUT).hasItem(), "taken apart too early");
+        menu.serverTick(player);
+        helper.assertTrue(!menu.getSlot(DisassemblyMenu.INPUT).hasItem() && menu.total() == 0, "not taken apart");
+        helper.assertTrue(menu.getSlot(DisassemblyMenu.TOOL).getItem().getDamageValue() > 0, "the tool did not wear");
+        helper.assertTrue(menu.getSlot(DisassemblyMenu.OUTPUT).hasItem(), "no parts in the slots");
+
+        // Closing the tab hands everything back.
+        menu.removed(player);
+        Inventory inventory = player.getInventory();
+        helper.assertTrue(inventory.countItem(Items.OAK_PLANKS) == 3 && inventory.countItem(Items.COBBLESTONE) == 4
+                && inventory.countItem(Items.IRON_INGOT) == 1 && inventory.countItem(Items.REDSTONE) == 1
+                && inventory.countItem(Items.DIAMOND_PICKAXE) == 1, "parts were lost: " + inventory.items);
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY)
     public static void everyTextIsTranslated(GameTestHelper helper) {
         for (String language : new String[]{"ru_ru", "en_us"}) {
@@ -331,6 +508,21 @@ public class ZimovkaGameTests {
                 for (int line = 0; line < thought.lines(); line++) {
                     helper.assertTrue(texts.has(thought.key(line)), language + " lacks " + thought.key(line));
                 }
+            }
+            for (ToolKind kind : ToolKind.values()) {
+                helper.assertTrue(texts.has(kind.translationKey()), language + " lacks " + kind.translationKey());
+            }
+            for (Disassembly.Status status : Disassembly.Status.values()) {
+                String key = "disassembly.zimovka." + status.name().toLowerCase(Locale.ROOT);
+                helper.assertTrue(status == Disassembly.Status.READY || texts.has(key), language + " lacks " + key);
+            }
+            for (String key : new String[]{"fits", "best", "share", "seconds", "start", "cancel", "enchanted", "sure",
+                    "chance", "worn", "hint.input", "hint.tool", "hint.share"}) {
+                helper.assertTrue(texts.has("disassembly.zimovka." + key), language + " lacks " + key);
+            }
+            for (String key : new String[]{"container.zimovka.disassembly", "tab.zimovka.inventory",
+                    "tab.zimovka.disassembly", "message.zimovka.disassembly_off"}) {
+                helper.assertTrue(texts.has(key), language + " lacks " + key);
             }
         }
         helper.succeed();
