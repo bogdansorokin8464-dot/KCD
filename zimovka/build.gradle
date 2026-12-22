@@ -1,0 +1,108 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.141'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+// Minecraft 1.20.1 runs on Java 17.
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+sourceSets {
+    // Server-side GameTests, run by runGameTestServer. Never part of the release jar.
+    gametest
+    // Client harness that opens a world and takes screenshots. Never part of the release jar.
+    devtest
+}
+
+repositories {
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('run-gametest')
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            loadedMods = [mods.zimovka, mods.zimovka_gametest]
+        }
+        screenshots {
+            client()
+            gameDirectory = file('run-screenshots')
+            systemProperty 'zimovka.screenshots', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+            loadedMods = [mods.zimovka, mods.zimovka_devtest]
+        }
+    }
+
+    mods {
+        zimovka {
+            sourceSet sourceSets.main
+        }
+        zimovka_gametest {
+            sourceSet sourceSets.gametest
+        }
+        zimovka_devtest {
+            sourceSet sourceSets.devtest
+        }
+    }
+
+    addModdingDependenciesTo sourceSets.gametest
+    addModdingDependenciesTo sourceSets.devtest
+}
+
+configurations {
+    gametestImplementation.extendsFrom implementation
+    devtestImplementation.extendsFrom implementation
+}
+
+dependencies {
+    modImplementation "curse.maven:cold-sweat-506194:${cold_sweat_file_id}"
+
+    gametestImplementation sourceSets.main.output
+    devtestImplementation sourceSets.main.output
+}
+
+tasks.named('processResources', ProcessResources) {
+    def props = [
+            minecraft_version_range : minecraft_version_range,
+            forge_version_range     : forge_version_range,
+            loader_version_range    : loader_version_range,
+            cold_sweat_version_range: cold_sweat_version_range,
+            mod_id                  : mod_id,
+            mod_name                : mod_name,
+            mod_license             : mod_license,
+            mod_version             : mod_version,
+            mod_authors             : mod_authors,
+            mod_description         : mod_description
+    ]
+    inputs.properties props
+    filesMatching(['META-INF/mods.toml']) {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:deprecation'
+}
