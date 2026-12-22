@@ -4,6 +4,7 @@ import com.zimovka.ZimovkaMod;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.Garment;
 import com.zimovka.clothing.Wardrobe;
+import com.zimovka.item.ClothingItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -14,6 +15,8 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderArmEvent;
@@ -42,7 +45,7 @@ public final class ClothingRendering {
         SLEEVES.clear();
     }
 
-    /** The arm seen from the eyes: the sleeves of the shirt and sweater, over the skin that follows. */
+    /** The arm seen from the eyes: the sleeves of what covers the chest, over the skin that follows. */
     @Mod.EventBusSubscriber(modid = ZimovkaMod.MOD_ID, value = Dist.CLIENT)
     public static final class Arm {
         private Arm() {
@@ -55,19 +58,25 @@ public final class ClothingRendering {
             if (wardrobe == null) {
                 return;
             }
-            for (Garment garment : Garment.values()) {
-                if (garment.part() == EquipmentSlot.CHEST && !wardrobe.get(garment.layer(), garment.part()).isEmpty()) {
-                    sleeve(event, player, garment);
+            for (Garment slot : Garment.values()) {
+                ItemStack stack = wardrobe.get(slot.layer(), slot.part());
+                if (slot.part() == EquipmentSlot.CHEST && !stack.isEmpty()) {
+                    sleeve(event, player, slot, stack);
                 }
             }
         }
     }
 
-    private static void sleeve(RenderArmEvent event, AbstractClientPlayer player, Garment garment) {
+    private static void sleeve(RenderArmEvent event, AbstractClientPlayer player, Garment slot, ItemStack stack) {
+        boolean garment = stack.getItem() instanceof ClothingItem;
+        if (!garment && !(stack.getItem() instanceof ArmorItem)) {
+            return;
+        }
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         boolean slim = player.getModelName().equals("slim");
-        HumanoidModel<AbstractClientPlayer> model = SLEEVES.computeIfAbsent(garment.id() + slim,
-                key -> ClothingModels.bake(garment, slim));
+        HumanoidModel<AbstractClientPlayer> model = SLEEVES.computeIfAbsent(slot.id() + slim + garment,
+                key -> garment ? ClothingModels.<AbstractClientPlayer>garment(slot, slim)
+                        : ClothingModels.<AbstractClientPlayer>armor(slot));
         // Pose the skin's arm as the game is about to, and lay the sleeve on it.
         PlayerModel<AbstractClientPlayer> skin = renderer.getModel();
         skin.attackTime = 0;
@@ -81,8 +90,13 @@ public final class ClothingRendering {
         sleeve.copyFrom(right ? skin.rightArm : skin.leftArm);
         sleeve.xRot = 0;
         sleeve.visible = true;
-        sleeve.render(event.getPoseStack(), event.getMultiBufferSource()
-                        .getBuffer(RenderType.armorCutoutNoCull(ClothingModels.texture(garment))),
-                event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+        if (stack.getItem() instanceof ClothingItem clothing) {
+            sleeve.render(event.getPoseStack(), event.getMultiBufferSource()
+                            .getBuffer(RenderType.armorCutoutNoCull(ClothingModels.texture(clothing.garment()))),
+                    event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+        } else {
+            ArmorPieces.draw(player, stack, (ArmorItem) stack.getItem(), EquipmentSlot.CHEST, event.getPoseStack(),
+                    event.getMultiBufferSource(), event.getPackedLight(), sleeve);
+        }
     }
 }

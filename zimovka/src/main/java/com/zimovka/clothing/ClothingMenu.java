@@ -3,6 +3,7 @@ package com.zimovka.clothing;
 import com.mojang.datafixers.util.Pair;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.compat.ColdSweatBridge;
+import com.zimovka.item.ClothingItem;
 import com.zimovka.menu.InventoryTab;
 import com.zimovka.menu.TabSwitch;
 import com.zimovka.registry.ModMenus;
@@ -112,7 +113,7 @@ public class ClothingMenu extends AbstractContainerMenu implements InventoryTab 
         return player.isAlive() && !player.isSpectator();
     }
 
-    /** Shift-click: clothes and armor go to their own slot, anything else between inventory and hotbar. */
+    /** Shift-click: clothes and armor are put on, anything else goes between inventory and hotbar. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
@@ -136,21 +137,33 @@ public class ClothingMenu extends AbstractContainerMenu implements InventoryTab 
         return before;
     }
 
+    /**
+     * The clothes of this mod go into their own layer, or else the other one. Armor goes into the armor
+     * slot; only when that is taken does it go under it, into the clothing and then the underwear.
+     */
     private boolean wear(ItemStack stack) {
-        for (int i = 0; i < ARMOR; i++) {
-            if (!slots.get(i).hasItem() && slots.get(i).mayPlace(stack)) {
-                return moveItemStackTo(stack, i, i + 1, false);
-            }
+        if (stack.getItem() instanceof ClothingItem clothing) {
+            Garment garment = clothing.garment();
+            ClothingLayer other = garment.layer() == ClothingLayer.UNDERWEAR ? ClothingLayer.CLOTHING
+                    : ClothingLayer.UNDERWEAR;
+            return into(stack, Wardrobe.index(garment.layer(), garment.part()))
+                    || into(stack, Wardrobe.index(other, garment.part()));
         }
         EquipmentSlot part = Mob.getEquipmentSlotForItem(stack);
         if (part.getType() != EquipmentSlot.Type.ARMOR) {
             return false;
         }
-        int armor = ARMOR + Wardrobe.row(part);
-        return !slots.get(armor).hasItem() && moveItemStackTo(stack, armor, armor + 1, false);
+        return into(stack, ARMOR + Wardrobe.row(part))
+                || into(stack, Wardrobe.index(ClothingLayer.CLOTHING, part))
+                || into(stack, Wardrobe.index(ClothingLayer.UNDERWEAR, part));
     }
 
-    /** A slot for one kind of clothes, with its silhouette while empty. */
+    private boolean into(ItemStack stack, int index) {
+        Slot slot = slots.get(index);
+        return !slot.hasItem() && slot.mayPlace(stack) && moveItemStackTo(stack, index, index + 1, false);
+    }
+
+    /** A slot under the armor, with the silhouette of its usual garment while empty. */
     private static class GarmentSlot extends SlotItemHandler {
         private final Pair<ResourceLocation, ResourceLocation> silhouette;
 

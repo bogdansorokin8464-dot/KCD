@@ -3,6 +3,7 @@ package com.zimovka.clothing;
 import com.zimovka.item.ClothingItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
@@ -35,6 +36,26 @@ public class Wardrobe {
         return layer.ordinal() * PARTS.length + row(part);
     }
 
+    /** The part of the body of a slot of the wardrobe. */
+    public static EquipmentSlot partOf(int slot) {
+        return PARTS[slot % PARTS.length];
+    }
+
+    /**
+     * Whether this can be worn under the armor on that part of the body: the clothes of this mod, any
+     * armor, and what other mods declare as worn there. Not elytra, pumpkins or heads.
+     */
+    public static boolean fits(ItemStack stack, EquipmentSlot part) {
+        if (stack.getItem() instanceof ClothingItem clothing) {
+            return clothing.garment().part() == part;
+        }
+        EquipmentSlot declared = stack.getEquipmentSlot();
+        if (declared != null) {
+            return declared == part;
+        }
+        return stack.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == part;
+    }
+
     public ItemStack get(ClothingLayer layer, EquipmentSlot part) {
         return items.getStackInSlot(index(layer, part));
     }
@@ -46,6 +67,11 @@ public class Wardrobe {
     /** The slots, in the order of {@link Garment}. */
     public IItemHandlerModifiable items() {
         return items;
+    }
+
+    /** For changes inside an item, which the slots do not notice. */
+    public void markChanged() {
+        changed = true;
     }
 
     /** Whether something changed since the last call. */
@@ -86,7 +112,7 @@ public class Wardrobe {
 
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return stack.getItem() instanceof ClothingItem clothing && clothing.garment().ordinal() == slot;
+            return fits(stack, partOf(slot));
         }
 
         @Override

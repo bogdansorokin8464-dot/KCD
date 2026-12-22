@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.momosoftworks.coldsweat.api.event.common.insulation.InsulationTickEvent;
 import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
+import com.momosoftworks.coldsweat.common.capability.handler.ItemInsulationManager;
+import com.momosoftworks.coldsweat.common.capability.insulation.ItemInsulationCap;
+import com.momosoftworks.coldsweat.common.event.ProcessEquipmentInsulation;
 import com.mojang.authlib.GameProfile;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.clothing.ClothingCapability;
@@ -60,6 +63,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -536,7 +540,7 @@ public class ZimovkaGameTests {
         for (Garment garment : Garment.values()) {
             ItemStack stack = new ItemStack(ModItems.of(garment));
             for (Garment slot : Garment.values()) {
-                helper.assertTrue(wardrobe.items().isItemValid(slot.ordinal(), stack) == (slot == garment),
+                helper.assertTrue(wardrobe.items().isItemValid(slot.ordinal(), stack) == (slot.part() == garment.part()),
                         garment + " in the slot of " + slot);
             }
             helper.assertTrue(!stack.canEquip(garment.part(), player), garment + " goes into the armor slot");
@@ -555,7 +559,7 @@ public class ZimovkaGameTests {
         ServerPlayer player = survivor(helper);
         int[] cold = {2, 3, 2, 2, 4, 6, 5, 4};
         for (Garment garment : Garment.values()) {
-            double found = ColdSweatBridge.coldInsulation(player, new ItemStack(ModItems.of(garment)));
+            double found = ColdSweatBridge.warmth(player, new ItemStack(ModItems.of(garment))).cold();
             helper.assertTrue(found == cold[garment.ordinal()], garment + " insulates " + found);
         }
         InsulationTickEvent bare = new InsulationTickEvent(player, new HashMap<>());
@@ -583,6 +587,68 @@ public class ZimovkaGameTests {
         int blocked = menu.warmth(ClothingMenu.BLOCKED);
         helper.assertTrue(blocked == Math.round(ColdSweatBridge.coldBlocked(35) * 100) && blocked > 50 && blocked < 100,
                 "holds back " + blocked + "%");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void anyClothingGoesUnderTheArmor(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        Wardrobe wardrobe = wardrobe(helper, player);
+        for (ClothingLayer layer : ClothingLayer.values()) {
+            int chest = Wardrobe.index(layer, EquipmentSlot.CHEST);
+            int head = Wardrobe.index(layer, EquipmentSlot.HEAD);
+            for (Item item : new Item[]{Items.LEATHER_CHESTPLATE, Items.DIAMOND_CHESTPLATE, ModItems.of(Garment.SWEATER)}) {
+                helper.assertTrue(wardrobe.items().isItemValid(chest, new ItemStack(item))
+                        && !wardrobe.items().isItemValid(head, new ItemStack(item)), item + " in " + layer);
+            }
+            for (Item item : new Item[]{Items.ELYTRA, Items.CARVED_PUMPKIN, Items.PLAYER_HEAD, Items.STICK}) {
+                helper.assertTrue(!wardrobe.items().isItemValid(chest, new ItemStack(item))
+                        && !wardrobe.items().isItemValid(head, new ItemStack(item)), item + " is not clothing");
+            }
+        }
+
+        // Shift-click puts armor on first and then under it; the sweater takes the other layer of the chest.
+        Inventory inventory = player.getInventory();
+        inventory.setItem(9, new ItemStack(Items.IRON_CHESTPLATE));
+        inventory.setItem(10, new ItemStack(Items.LEATHER_CHESTPLATE));
+        inventory.setItem(11, new ItemStack(ModItems.of(Garment.SWEATER)));
+        ClothingMenu menu = new ClothingMenu(1, inventory);
+        int first = ClothingMenu.ARMOR + 4;
+        for (int i = 0; i < 3; i++) {
+            menu.quickMoveStack(player, first + i);
+        }
+        helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
+                && wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE)
+                && wardrobe.get(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST).is(ModItems.of(Garment.SWEATER)),
+                "put on " + player.getItemBySlot(EquipmentSlot.CHEST) + " over "
+                        + wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST) + " over "
+                        + wardrobe.get(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST));
+        helper.succeed();
+    }
+
+    /** Cold Sweat's own count of the armor, which then asks this mod for the rest. */
+    private static void countInsulation(ServerPlayer player) {
+        ProcessEquipmentInsulation.applyArmorInsulation(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+    }
+
+    @GameTest(template = EMPTY)
+    public static void armorUnderArmorKeepsAsWarmAsInItsSlot(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        Wardrobe wardrobe = wardrobe(helper, player);
+        // Iron with wool sewn in at the sewing table: the wool and the defense both count.
+        ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
+        ItemInsulationManager.getInsulationCap(chestplate)
+                .ifPresent(cap -> ((ItemInsulationCap) cap).addInsulationItem(new ItemStack(Items.WHITE_WOOL)));
+        player.setItemSlot(EquipmentSlot.CHEST, chestplate);
+        countInsulation(player);
+        double worn = wardrobe.insulation();
+        helper.assertTrue(worn > 6, "iron with wool sewn in gives " + worn);
+
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        wardrobe.set(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST, chestplate);
+        countInsulation(player);
+        helper.assertTrue(wardrobe.insulation() == worn && wardrobe.otherInsulation() == 0,
+                "under the armor " + wardrobe.insulation() + " instead of " + worn);
         helper.succeed();
     }
 
@@ -729,8 +795,8 @@ public class ZimovkaGameTests {
             for (ClothingLayer layer : ClothingLayer.values()) {
                 helper.assertTrue(texts.has(layer.translationKey()), language + " lacks " + layer.translationKey());
             }
-            for (String key : new String[]{"layer.armor", "total", "blocked", "hint.underwear", "hint.clothing",
-                    "hint.armor", "hint.total", "hint.blocked"}) {
+            for (String key : new String[]{"layer.armor", "total", "cold", "blocked", "hint.underwear", "hint.clothing",
+                    "hint.armor", "hint.total", "hint.blocked", "slot.head", "slot.chest", "slot.legs", "slot.feet"}) {
                 helper.assertTrue(texts.has("clothing.zimovka." + key), language + " lacks clothing.zimovka." + key);
             }
             for (ToolKind kind : ToolKind.values()) {

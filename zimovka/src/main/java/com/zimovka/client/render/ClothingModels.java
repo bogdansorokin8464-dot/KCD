@@ -18,8 +18,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The shapes of the garments: a humanoid model a little larger than the skin and its second layer,
- * each garment a bit larger than what it covers and all of them smaller than the armor.
+ * The shapes worn under the armor: humanoid models a little larger than the skin and its second
+ * layer, each slot of the wardrobe a bit larger than what it covers and all of them smaller than the
+ * armor. A slot is named by its usual garment, whatever is worn in it.
  */
 final class ClothingModels {
     private static final Map<Garment, ResourceLocation> TEXTURES = new EnumMap<>(Garment.class);
@@ -33,8 +34,8 @@ final class ClothingModels {
     }
 
     /** How far out from the body, in pixels of the model. */
-    private static float thickness(Garment garment) {
-        return switch (garment) {
+    private static float thickness(Garment slot) {
+        return switch (slot) {
             // Under the leggings of armor, which stand 0.4 out from the legs.
             case LONG_JOHNS -> 0.27F;
             case WOOL_SOCKS -> 0.3F;
@@ -48,8 +49,9 @@ final class ClothingModels {
         };
     }
 
-    static <T extends LivingEntity> HumanoidModel<T> bake(Garment garment, boolean slim) {
-        CubeDeformation deformation = new CubeDeformation(thickness(garment));
+    /** For the textures of this mod's garments, with their own narrower sleeves on slim arms. */
+    static <T extends LivingEntity> HumanoidModel<T> garment(Garment slot, boolean slim) {
+        CubeDeformation deformation = new CubeDeformation(thickness(slot));
         MeshDefinition mesh = HumanoidModel.createMesh(deformation, 0);
         PartDefinition root = mesh.getRoot();
         if (slim) {
@@ -60,10 +62,23 @@ final class ClothingModels {
             root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(32, 0).mirror()
                     .addBox(-1, -2, -2, 3, 12, 4, deformation), PartPose.offset(5, 2.5F, 0));
         }
+        return bake(mesh);
+    }
+
+    /** For textures of armor, laid out as the vanilla ones: wide arms, and a hat close to the head. */
+    static <T extends LivingEntity> HumanoidModel<T> armor(Garment slot) {
+        CubeDeformation deformation = new CubeDeformation(thickness(slot));
+        MeshDefinition mesh = HumanoidModel.createMesh(deformation, 0);
+        mesh.getRoot().addOrReplaceChild("hat", CubeListBuilder.create().texOffs(32, 0)
+                .addBox(-4, -8, -4, 8, 8, 8, deformation.extend(0.1F)), PartPose.ZERO);
+        return bake(mesh);
+    }
+
+    private static <T extends LivingEntity> HumanoidModel<T> bake(MeshDefinition mesh) {
         return new HumanoidModel<>(LayerDefinition.create(mesh, 64, 32).bakeRoot(), RenderType::armorCutoutNoCull);
     }
 
-    /** Shows the parts of the model that a garment worn there covers. */
+    /** Shows the parts of the model that something worn there covers. */
     static void show(HumanoidModel<?> model, EquipmentSlot part) {
         model.setAllVisible(false);
         switch (part) {

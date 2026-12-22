@@ -1,11 +1,17 @@
 package com.zimovka.compat;
 
 import com.momosoftworks.coldsweat.api.event.common.insulation.InsulationTickEvent;
+import com.momosoftworks.coldsweat.api.insulation.AdaptiveInsulation;
+import com.momosoftworks.coldsweat.api.insulation.Insulation;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.common.capability.handler.EntityTempManager;
+import com.momosoftworks.coldsweat.common.capability.handler.ItemInsulationManager;
+import com.momosoftworks.coldsweat.common.capability.insulation.ItemInsulationCap;
 import com.momosoftworks.coldsweat.common.capability.temperature.AbstractTempCap;
+import com.momosoftworks.coldsweat.common.item.ChameleonArmorItem;
 import com.momosoftworks.coldsweat.config.ConfigSettings;
 import com.momosoftworks.coldsweat.data.codec.configuration.InsulatorData;
+import com.momosoftworks.coldsweat.data.codec.impl.RequirementHolder;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingLayer;
@@ -15,10 +21,14 @@ import com.zimovka.health.Surroundings;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -42,9 +52,18 @@ public final class ColdSweatBridge {
     private ColdSweatBridge() {
     }
 
+    /** The insulation of something worn under the armor, against cold and heat. */
+    public record Warmth(double cold, double heat) {
+        public static final Warmth NONE = new Warmth(0, 0);
+
+        Warmth plus(Warmth other) {
+            return new Warmth(cold + other.cold, heat + other.heat);
+        }
+    }
+
     /**
      * Cold Sweat adds up the insulation of armor every second and then asks whether there is more:
-     * the underwear and clothing under it.
+     * whatever is worn under it.
      */
     @SubscribeEvent
     public static void insulate(InsulationTickEvent event) {
@@ -53,35 +72,106 @@ public final class ColdSweatBridge {
         if (wardrobe == null) {
             return;
         }
-        double own = coldInsulation(player, wardrobe, ClothingLayer.UNDERWEAR)
-                + coldInsulation(player, wardrobe, ClothingLayer.CLOTHING);
-        if (own > 0) {
-            // Counted with the other things worn besides armor.
-            event.setProperty("cold_curios", event.getProperty("cold_curios") + own);
-        }
-        wardrobe.recordInsulation(event.getProperty("cold"), own);
-    }
-
-    /** How much cold insulation a piece of clothing gives, by Cold Sweat's insulator data. */
-    public static double coldInsulation(Player player, ItemStack stack) {
-        double cold = 0;
-        if (!stack.isEmpty()) {
-            for (InsulatorData insulator : ConfigSettings.INSULATING_ARMORS.get().get(stack.getItem())) {
-                if (insulator.test(player, stack)) {
-                    cold += insulator.getCold();
+        Warmth own = Warmth.NONE;
+        for (ClothingLayer layer : ClothingLayer.values()) {
+            for (int row = 0; row < 4; row++) {
+                ItemStack stack = wardrobe.get(layer, Wardrobe.part(row));
+                if (!stack.isEmpty()) {
+                    if (adapt(player, stack)) {
+                        wardrobe.markChanged();
+                    }
+                    own = own.plus(warmth(player, stack));
                 }
             }
         }
-        return cold;
+        // Counted with the other things worn besides armor.
+        if (own.cold() > 0) {
+            event.setProperty("cold_curios", event.getProperty("cold_curios") + own.cold());
+        }
+        if (own.heat() > 0) {
+            event.setProperty("heat_curios", event.getProperty("heat_curios") + own.heat());
+        }
+        wardrobe.recordInsulation(event.getProperty("cold"), own.cold());
+    }
+
+    /**
+     * What a piece worn under the armor adds, counted as Cold Sweat counts armor: the insulation of its
+     * data, and for armor also what was sewn in and its defense points. The clothes of this mod are not
+     * armor and have only their data.
+     */
+    public static Warmth warmth(Player player, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return Warmth.NONE;
+        }
+        double cold = 0;
+        double heat = 0;
+        for (InsulatorData insulator : ConfigSettings.INSULATING_ARMORS.get().get(stack.getItem())) {
+            if (!insulator.test(player, stack)) {
+                continue;
+            }
+            for (Insulation insulation : Insulation.deepCopy(insulator.insulation())) {
+                if (insulation instanceof AdaptiveInsulation adaptive) {
+                    AdaptiveInsulation.readFactorFromArmor(adaptive, stack);
+                }
+                cold += insulation.getCold();
+                heat += insulation.getHeat();
+            }
+        }
+        if (stack.getItem() instanceof ArmorItem) {
+            for (InsulatorData sewn : RequirementHolder.filterValid(ItemInsulationManager.getAppliedArmorInsulators(stack), player)) {
+                cold += sewn.getCold();
+                heat += sewn.getHeat();
+            }
+            EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(stack);
+            double defense = stack.getAttributeModifiers(slot).get(Attributes.ARMOR).stream()
+                    .mapToDouble(AttributeModifier::getAmount).sum();
+            cold += Math.min(defense, 20);
+            heat += Math.min(defense, 20);
+        }
+        return new Warmth(cold, heat);
+    }
+
+    /** Lets adaptive insulation follow the air, once a second as for armor; true when the item changed. */
+    private static boolean adapt(Player player, ItemStack stack) {
+        double world = worldTemp(player);
+        double freezing = freezingPoint(player);
+        double burning = burningPoint(player);
+        boolean changed = false;
+        for (InsulatorData insulator : ConfigSettings.INSULATING_ARMORS.get().get(stack.getItem())) {
+            if (!insulator.test(player, stack)) {
+                continue;
+            }
+            for (Insulation insulation : Insulation.deepCopy(insulator.insulation())) {
+                if (insulation instanceof AdaptiveInsulation adaptive) {
+                    AdaptiveInsulation.readFactorFromArmor(adaptive, stack);
+                    double before = AdaptiveInsulation.getFactorFromArmor(stack);
+                    double after = AdaptiveInsulation.calculateChange(adaptive, world, freezing, burning);
+                    AdaptiveInsulation.setFactorToArmor(stack, after);
+                    changed = before != after;
+                    break;
+                }
+            }
+        }
+        ItemInsulationManager.getInsulationCap(stack).ifPresent(cap -> {
+            if (cap instanceof ItemInsulationCap sewn) {
+                sewn.calcAdaptiveInsulation(world, freezing, burning);
+            }
+        });
+        return changed;
     }
 
     /** The cold insulation of one layer of a wardrobe. */
     public static double coldInsulation(Player player, Wardrobe wardrobe, ClothingLayer layer) {
         double cold = 0;
         for (int row = 0; row < 4; row++) {
-            cold += coldInsulation(player, wardrobe.get(layer, Wardrobe.part(row)));
+            cold += warmth(player, wardrobe.get(layer, Wardrobe.part(row))).cold();
         }
         return cold;
+    }
+
+    /** Chameleon armor gives players an empty model, and Cold Sweat draws it itself from the armor slots. */
+    public static boolean hidesArmorModel(ItemStack stack) {
+        return stack.getItem() instanceof ChameleonArmorItem;
     }
 
     /** The share of the cold that so much insulation holds back, as Cold Sweat applies it. */
