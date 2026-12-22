@@ -53,9 +53,11 @@ final class ClothingModels {
         MeshDefinition mesh = HumanoidModel.createMesh(deformation, 0);
         PartDefinition root = mesh.getRoot();
         if (slim) {
-            root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(40, 16)
+            // Not the sleeve of the wide arm: the end of a narrower box would take pixels of the
+            // shoulder from it and close over the hand. The slim sleeve lies where the hat would.
+            root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(32, 0)
                     .addBox(-2, -2, -2, 3, 12, 4, deformation), PartPose.offset(-5, 2.5F, 0));
-            root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(40, 16).mirror()
+            root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(32, 0).mirror()
                     .addBox(-1, -2, -2, 3, 12, 4, deformation), PartPose.offset(5, 2.5F, 0));
         }
         return new HumanoidModel<>(LayerDefinition.create(mesh, 64, 32).bakeRoot(), RenderType::armorCutoutNoCull);

@@ -861,7 +861,8 @@ def items():
 # --------------------------------------------------------------------------- worn clothes
 #
 # The garments on the body use the layout of armor textures: 64x32, one head, body, arm and leg;
-# the left arm and leg mirror the right ones.
+# the left arm and leg mirror the right ones. Slim arms are a pixel narrower and have a sleeve of
+# their own where the hat would be (the clothes have none).
 
 HEAD = {"top": (8, 0, 8, 8), "bottom": (16, 0, 8, 8), "sides": (0, 8, 32, 8), "right": (0, 8, 8, 8),
         "front": (8, 8, 8, 8), "left": (16, 8, 8, 8), "back": (24, 8, 8, 8)}
@@ -988,6 +989,13 @@ def worn_felt_boots(out, rng):
     cloth(out, LEG["bottom"], [P["H"], P["k"]], rng)
 
 
+def slim_sleeve(out):
+    """The sleeve again for slim arms: the same cloth, a column less on the front and the back."""
+    out.paste(out.crop((44, 16, 47, 20)), (36, 0))
+    for source, target, width in ((40, 32, 4), (44, 36, 3), (48, 39, 4), (52, 43, 3)):
+        out.paste(out.crop((source, 20, source + width, 32)), (target, 4))
+
+
 def clothes():
     for index, (name, paint) in enumerate((
             ("balaclava", worn_balaclava), ("striped_shirt", worn_striped_shirt), ("long_johns", worn_long_johns),
@@ -995,6 +1003,7 @@ def clothes():
             ("padded_trousers", worn_padded_trousers), ("felt_boots", worn_felt_boots))):
         out = img(64, 32)
         paint(out, random.Random(80 + index))
+        slim_sleeve(out)
         save(out, "textures", "models", "clothing", name + ".png")
 
 
