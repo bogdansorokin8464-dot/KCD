@@ -103,6 +103,11 @@ tasks.named('processResources', ProcessResources) {
     }
 }
 
+// The test-only source sets are compiled by every build, so their mistakes show up right away.
+tasks.named('check') {
+    dependsOn tasks.named('gametestClasses'), tasks.named('devtestClasses')
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs << '-Xlint:deprecation'

@@ -42,7 +42,7 @@ public final class ScreenshotTour {
     private static final Logger LOG = LoggerFactory.getLogger("zimovka-tour");
     private static final String WORLD = "zimovka_tour";
 
-    private record Step(int wait, String name, Runnable action) {
+    private record Step(int delay, String name, Runnable action) {
     }
 
     private final Deque<Step> steps = new ArrayDeque<>();
@@ -95,7 +95,7 @@ public final class ScreenshotTour {
         } catch (Exception exception) {
             LOG.error("zimovka tour step '{}' failed", step.name, exception);
         }
-        wait = step.wait;
+        wait = step.delay;
     }
 
     private static void createWorld(Minecraft mc) {
