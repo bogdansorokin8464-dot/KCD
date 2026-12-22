@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "zimovka_devtest"
+version = "0.1.0"
+displayName = "Zimovka Dev Tools"
+
+[[dependencies.zimovka_devtest]]
+modId = "zimovka"
+mandatory = true
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

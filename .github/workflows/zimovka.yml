@@ -42,6 +42,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build
+        id: build
         run: |
           set -o pipefail
           ./gradlew build --stacktrace 2>&1 | tee build.log
@@ -54,9 +55,60 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Report failure
-        if: failure()
+      - name: Report build failure
+        if: failure() && steps.build.outcome == 'failure'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 ci/report.py log report-build build.log
+
+      # Server tests of the disease rules, items, recipes and the Cold Sweat link.
+      - name: GameTests
+        id: gametest
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer --stacktrace 2>&1 | tee gametest.log
+
+      - name: Report GameTests
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/report.py log report-gametest gametest.log
+
+      # A real client under a virtual display walks through the HUD and saves screenshots.
+      - name: Screenshots
+        id: screenshots
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+          mkdir -p run-screenshots/config
+          cp ci/options.txt run-screenshots/options.txt
+          echo 'earlyWindowControl = false' > run-screenshots/config/fml.toml
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runScreenshots --stacktrace 2>&1 | tee screenshots.log
+          ls run-screenshots/screenshots/09_gui_scale_2.png
+
+      - name: Upload screenshots
+        if: always() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: zimovka-screenshots
+          path: zimovka/run-screenshots/screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Report screenshots
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 ci/report.py log report-screenshots screenshots.log run-screenshots/logs/latest.log
+          pip install -q pillow
+          if ls run-screenshots/screenshots/*.png >/dev/null 2>&1; then
+            python3 ci/to_jpeg.py run-screenshots/screenshots
+            python3 ci/report.py files run-screenshots/screenshots/*.jpg
+          fi

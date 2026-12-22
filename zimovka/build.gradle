@@ -55,7 +55,8 @@ legacyForge {
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('run-gametest')
-            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            // Tests are filtered by the namespace of their @GameTestHolder.
+            systemProperty 'forge.enabledGameTestNamespaces', 'zimovka_gametest'
             loadedMods = [mods.zimovka, mods.zimovka_gametest]
         }
         screenshots {
