@@ -1,6 +1,7 @@
 package com.zimovka.client;
 
 import com.zimovka.ZimovkaMod;
+import com.zimovka.client.hud.Hud;
 import com.zimovka.client.screen.JournalScreen;
 import com.zimovka.config.ZimovkaClientConfig;
 import net.minecraft.client.Minecraft;
@@ -50,9 +51,9 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void tooltips(RenderTooltipEvent.Color event) {
         if (ZimovkaClientConfig.DARK_INVENTORY.get()) {
-            event.setBackground(0xF0101113);
-            event.setBorderStart(0xFF6A6B70);
-            event.setBorderEnd(0xFF34353A);
+            event.setBackground(Hud.TOOLTIP_BACKGROUND);
+            event.setBorderStart(Hud.TOOLTIP_BORDER_TOP);
+            event.setBorderEnd(Hud.TOOLTIP_BORDER_BOTTOM);
         }
     }
 

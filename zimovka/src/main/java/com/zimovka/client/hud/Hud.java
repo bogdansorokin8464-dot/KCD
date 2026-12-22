@@ -39,6 +39,9 @@ public final class Hud {
     public static final int COLD = 0xFF9FD0F2;
     public static final int HOT = 0xFFF0A556;
     public static final int GOLD = 0xFFE9C46A;
+    public static final int TOOLTIP_BACKGROUND = 0xF0101113;
+    public static final int TOOLTIP_BORDER_TOP = 0xFF6A6B70;
+    public static final int TOOLTIP_BORDER_BOTTOM = 0xFF34353A;
 
     private Hud() {
     }

@@ -19,6 +19,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -121,10 +122,32 @@ public final class InventoryStatus {
                 for (Component line : hover.lines) {
                     lines.addAll(font.split(line, 180));
                 }
-                event.getGuiGraphics().renderTooltip(font, lines, event.getMouseX(), event.getMouseY());
+                hint(event.getGuiGraphics(), lines, event.getMouseX(), event.getMouseY(), event.getScreen().width,
+                        event.getScreen().height);
                 return;
             }
         }
+    }
+
+    /** A tooltip without the vanilla shadow, which doubles the thin letters. */
+    private static void hint(GuiGraphics graphics, List<FormattedCharSequence> lines, int mouseX, int mouseY,
+                             int screenWidth, int screenHeight) {
+        Font font = Minecraft.getInstance().font;
+        int width = 0;
+        for (FormattedCharSequence line : lines) {
+            width = Math.max(width, font.width(line));
+        }
+        int height = lines.size() * 11;
+        int x = mouseX + 12 + width + 4 > screenWidth ? Math.max(4, mouseX - 12 - width) : mouseX + 12;
+        int y = Math.max(4, Math.min(mouseY - 12, screenHeight - height - 4));
+        TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400, Hud.TOOLTIP_BACKGROUND,
+                Hud.TOOLTIP_BACKGROUND, Hud.TOOLTIP_BORDER_TOP, Hud.TOOLTIP_BORDER_BOTTOM);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 400);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.drawString(font, lines.get(i), x, y + i * 11, Hud.WHITE, false);
+        }
+        graphics.pose().popPose();
     }
 
     /** A click on the panel must not count as a click outside the inventory, which drops the carried item. */
