@@ -12,6 +12,7 @@ public final class ClientHealth {
     private static final PlayerHealth NOTHING = new PlayerHealth();
 
     private static float bodyTemp;
+    private static float exposureTemp;
     private static Surroundings surroundings = Surroundings.COMFORT;
     private static boolean nearHeat;
 
@@ -28,12 +29,14 @@ public final class ClientHealth {
             health.load(packet.health());
         }
         bodyTemp = packet.bodyTemp();
+        exposureTemp = packet.exposureTemp();
         surroundings = packet.surroundings();
         nearHeat = packet.nearHeat();
     }
 
     public static void reset() {
         bodyTemp = 0;
+        exposureTemp = 0;
         surroundings = Surroundings.COMFORT;
         nearHeat = false;
     }
@@ -47,6 +50,11 @@ public final class ClientHealth {
 
     public static float bodyTemp() {
         return bodyTemp;
+    }
+
+    /** Body temperature without the fever. */
+    public static float exposureTemp() {
+        return exposureTemp;
     }
 
     public static Surroundings surroundings() {

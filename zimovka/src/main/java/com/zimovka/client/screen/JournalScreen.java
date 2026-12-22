@@ -5,6 +5,7 @@ import com.zimovka.client.ClientSetup;
 import com.zimovka.client.hud.BodyState;
 import com.zimovka.client.hud.Hud;
 import com.zimovka.health.Disease;
+import com.zimovka.health.HealthLogic;
 import com.zimovka.health.Medicine;
 import com.zimovka.health.PlayerHealth;
 import com.zimovka.registry.ModItems;
@@ -111,9 +112,10 @@ public class JournalScreen extends Screen {
 
         // What helps the body fight back.
         line(graphics, Component.translatable("screen.zimovka.helps"), x, y + 34, TITLE);
-        boolean warm = body >= -20 && body <= 40 && health.wetness() < 0.25F;
-        boolean fed = player != null && player.getFoodData().getFoodLevel() >= 14;
-        boolean rest = ClientHealth.nearHeat() || health.restedSeconds() > 0;
+        float exposure = ClientHealth.exposureTemp();
+        boolean warm = HealthLogic.isWarm(exposure, health.wetness());
+        boolean fed = player != null && HealthLogic.isFed(player.getFoodData().getFoodLevel());
+        boolean rest = HealthLogic.isResting(health, exposure, ClientHealth.nearHeat());
         check(graphics, "screen.zimovka.helps.warm", warm, x, y + 44);
         check(graphics, "screen.zimovka.helps.fed", fed, x + 70, y + 44);
         check(graphics, "screen.zimovka.helps.rest", rest, x + 140, y + 44);

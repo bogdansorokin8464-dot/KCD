@@ -52,12 +52,25 @@ public final class HealthLogic {
         return 1.5F - health.immunity() / 100F;
     }
 
-    static boolean isCold(PlayerHealth health, Environment env) {
-        return env.bodyTemp() <= -30 || health.wetness() > 0.5F;
+    // The conditions of recovery, shared with the journal. Temperatures are without the fever of the diseases.
+
+    /** Chilled or soaked enough for illness to get worse. */
+    public static boolean isCold(double temp, float wetness) {
+        return temp <= -30 || wetness > 0.5F;
     }
 
-    static boolean isWarm(PlayerHealth health, Environment env) {
-        return env.bodyTemp() >= -20 && env.bodyTemp() <= 40 && health.wetness() < 0.25F;
+    /** Warm and dry enough to recover. */
+    public static boolean isWarm(double temp, float wetness) {
+        return temp >= -20 && temp <= 40 && wetness < 0.25F;
+    }
+
+    public static boolean isFed(int food) {
+        return food >= 14;
+    }
+
+    /** A night's sleep or a fire while not cold speeds recovery up. */
+    public static boolean isResting(PlayerHealth health, double temp, boolean nearHeat) {
+        return health.restedSeconds() > 0 || nearHeat && !isCold(temp, health.wetness());
     }
 
     private static void updateWetness(PlayerHealth health, Environment env) {
@@ -212,7 +225,7 @@ public final class HealthLogic {
             }
             float severity = active.severity();
             float change = naturalChange(health, env, disease, severity);
-            boolean resting = health.restedSeconds() > 0 || env.nearHeat() && !isCold(health, env);
+            boolean resting = isResting(health, env.bodyTemp(), env.nearHeat());
             if (change > 0) {
                 change *= susceptibility(health) * rules.speed();
             } else {
@@ -242,9 +255,9 @@ public final class HealthLogic {
     /** Change per second without medicine: positive gets worse, negative heals. */
     private static float naturalChange(PlayerHealth health, Environment env, Disease disease, float severity) {
         double temp = env.bodyTemp();
-        boolean cold = isCold(health, env);
-        boolean warm = isWarm(health, env);
-        boolean fed = env.food() >= 14;
+        boolean cold = isCold(env.bodyTemp(), health.wetness());
+        boolean warm = isWarm(env.bodyTemp(), health.wetness());
+        boolean fed = isFed(env.food());
         boolean hungry = env.food() <= 6;
         return switch (disease) {
             case COLD -> cold ? 0.12F : warm && fed ? -0.05F : hungry ? 0.05F : 0.02F;
@@ -261,7 +274,7 @@ public final class HealthLogic {
     /** A neglected cold or flu can go down into the lungs. */
     private static void complications(PlayerHealth health, Environment env, Rules rules, RandomSource random, Listener listener) {
         boolean severe = health.stage(Disease.COLD) == 3 || health.stage(Disease.FLU) == 3;
-        if (severe && isCold(health, env) && random.nextFloat() < 0.004F * susceptibility(health) * rules.speed()) {
+        if (severe && isCold(env.bodyTemp(), health.wetness()) && random.nextFloat() < 0.004F * susceptibility(health) * rules.speed()) {
             catchDisease(health, Disease.PNEUMONIA, listener);
         }
     }
@@ -279,12 +292,12 @@ public final class HealthLogic {
 
     private static void driftImmunity(PlayerHealth health, Environment env) {
         float target = 65;
-        if (env.food() >= 14) {
+        if (isFed(env.food())) {
             target += 15;
         } else if (env.food() <= 6) {
             target -= 30;
         }
-        if (isCold(health, env)) {
+        if (isCold(env.bodyTemp(), health.wetness())) {
             target -= 15;
         } else if (env.nearHeat()) {
             target += 5;

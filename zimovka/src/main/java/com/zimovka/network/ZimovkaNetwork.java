@@ -32,6 +32,7 @@ public final class ZimovkaNetwork {
             return;
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new HealthSyncPacket(health.save(),
-                (float) ColdSweatBridge.bodyTemp(player), ColdSweatBridge.surroundings(player), health.nearHeat()));
+                (float) ColdSweatBridge.bodyTemp(player), (float) ColdSweatBridge.exposureTemp(player),
+                ColdSweatBridge.surroundings(player), health.nearHeat()));
     }
 }
