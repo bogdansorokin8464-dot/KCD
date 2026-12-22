@@ -96,19 +96,24 @@ public final class ThoughtOverlay implements IGuiOverlay {
         float spread = 1 + 0.045F * beat;
         List<Letter> placed = new ArrayList<>();
         int index = 0;
+        int word = 0;
         for (int row = 0; row < lines.size(); row++) {
             String line = lines.get(row);
             float x = center - Hud.width(letters(line)) / 2;
             float y = top + row * LINE - beat;
             for (int i = 0; i < line.length(); i++, index++) {
+                if (line.charAt(i) == ' ') {
+                    word++;
+                }
                 Component letter = letters(line.substring(i, i + 1));
                 float appear = Mth.clamp((time - index / LETTERS_PER_TICK) / 4, 0, 1);
                 if (appear > 0 && line.charAt(i) != ' ') {
-                    placed.add(place(letter, tone, center + (x - center) * spread, y, time, index, appear * fade));
+                    placed.add(place(letter, tone, center + (x - center) * spread, y, time, index, word, appear * fade));
                 }
                 x += Hud.width(letter);
             }
             index++;
+            word++;
         }
         // All the shadows first, so that no shadow ever covers a neighbouring letter.
         float pixel = Hud.pixel();
@@ -128,15 +133,19 @@ public final class ThoughtOverlay implements IGuiOverlay {
         return Fonts.text(Fonts.Face.VOICE, string);
     }
 
-    /** Where a letter is now, moved by the mood and put on a screen pixel. */
-    private static Letter place(Component text, Tone tone, float x, float y, float time, int index, float alpha) {
+    /**
+     * Where a letter is now, moved by the mood and put on a screen pixel. Jerky moods push whole words
+     * sideways: single letters doing so would break the words up.
+     */
+    private static Letter place(Component text, Tone tone, float x, float y, float time, int index, int word,
+                                float alpha) {
         float dx = 0;
         float dy = (1 - alpha) * 2;
         switch (tone) {
             case COLD -> {
                 // Shivering, a new tremor every other tick.
                 int tremor = (int) (time / 2);
-                dx = noise(tremor, index) * 0.55F;
+                dx = noise(tremor, word) * 0.55F;
                 dy += noise(tremor + 31, index) * 0.45F;
             }
             case HEAT -> dy += Mth.sin(time * 0.22F + index * 0.45F) * 1.3F;
@@ -145,7 +154,7 @@ public final class ThoughtOverlay implements IGuiOverlay {
                 dy += Mth.cos(time * 0.14F + index * 0.55F) * 0.9F;
             }
             case WEAK -> dy += Math.min(1, time / 60) * ((index * 7) % 5) * 0.45F;
-            case PAIN -> dx = noise((int) (time / 3), index / 3) * 0.3F;
+            case PAIN -> dx = noise((int) (time / 3), word) * 0.3F;
             case RELIEF -> dy += Mth.sin(time * 0.08F - index * 0.18F) * 0.5F;
             case CALM -> {
             }
