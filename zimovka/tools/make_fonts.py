@@ -47,9 +47,6 @@ def lean(font, degrees):
         pen = TTGlyphPen(None)
         recording.replay(TransformPen(pen, (1, 0, shear, 1, 0, 0)))
         table[name] = pen.glyph()
-        table[name].recalcBounds(table)
-        advance, _ = font["hmtx"][name]
-        font["hmtx"][name] = (advance, getattr(table[name], "xMin", 0))
 
 
 def build(source, weight, slant, target):
@@ -63,6 +60,10 @@ def build(source, weight, slant, target):
     subsetter.subset(font)
     if slant:
         lean(font, slant)
+    # Minecraft 1.20.1 adds the left side bearing to the glyph's box, which already includes it, and
+    # so tears words apart. Without the bearing in the metrics every letter lands where it belongs.
+    for name, (advance, _) in list(font["hmtx"].metrics.items()):
+        font["hmtx"][name] = (advance, 0)
     font.save(target)
 
 
