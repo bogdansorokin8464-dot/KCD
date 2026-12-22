@@ -80,6 +80,7 @@ jobs:
       # A real client under a virtual display walks through the HUD and saves screenshots.
       - name: Screenshots
         id: screenshots
+        if: always() && steps.build.outcome == 'success'
         timeout-minutes: 20
         run: |
           set -o pipefail

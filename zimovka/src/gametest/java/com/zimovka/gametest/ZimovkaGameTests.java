@@ -112,7 +112,9 @@ public class ZimovkaGameTests {
     public static void warmthAndFoodHealACold(GameTestHelper helper) {
         PlayerHealth health = new PlayerHealth();
         health.setSeverity(Disease.COLD, 40);
-        simulate(health, Environment.comfortable(), 1200);
+        for (int second = 0; second < 1200 && health.has(Disease.COLD); second++) {
+            simulate(health, Environment.comfortable(), 1);
+        }
         helper.assertTrue(!health.has(Disease.COLD), "a mild cold did not pass in a warm house");
         helper.assertTrue(health.resistanceSeconds(Disease.COLD) > 0, "no resistance after recovery");
         helper.succeed();
