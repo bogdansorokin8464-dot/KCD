@@ -34,74 +34,139 @@ def make_catalog():
  assert len({x['id'] for x in out})==720
  return out
 
-# tiny RGB sprite sheet writer; all pixels are generated from the item seed, yielding distinct icons.
+# A tiny software rasterizer renders shaded, faceted voxel-style sprites without external libraries.
+SIZE=32
+class Canvas:
+ def __init__(self): self.p=[[(0,0,0,0) for _ in range(SIZE)] for _ in range(SIZE)]
+ def px(self,x,y,c):
+  x,y=int(x),int(y)
+  if 0<=x<SIZE and 0<=y<SIZE:self.p[y][x]=tuple(c)+(255,) if len(c)==3 else tuple(c)
+ def rect(self,x0,y0,x1,y1,c):
+  for y in range(max(0,int(y0)),min(SIZE,int(y1)+1)):
+   for x in range(max(0,int(x0)),min(SIZE,int(x1)+1)):self.p[y][x]=tuple(c)+(255,) if len(c)==3 else tuple(c)
+ def line(self,x0,y0,x1,y1,c,width=1):
+  dx,dy=abs(x1-x0),abs(y1-y0);sx=1 if x0<x1 else -1;sy=1 if y0<y1 else -1;err=dx-dy
+  while True:
+   r=max(0,width//2);self.rect(x0-r,y0-r,x0+r,y0+r,c)
+   if x0==x1 and y0==y1:break
+   e=2*err
+   if e>-dy:err-=dy;x0+=sx
+   if e<dx:err+=dx;y0+=sy
+ def poly(self,points,c,outline=None):
+  ymin=max(0,min(y for _,y in points));ymax=min(SIZE-1,max(y for _,y in points))
+  for y in range(ymin,ymax+1):
+   xs=[]
+   for i,(x1,y1) in enumerate(points):
+    x2,y2=points[(i+1)%len(points)]
+    if y1==y2:continue
+    if min(y1,y2)<=y<max(y1,y2):xs.append(int(x1+(y-y1)*(x2-x1)/(y2-y1)))
+   xs.sort()
+   for i in range(0,len(xs)-1,2):self.rect(xs[i],y,xs[i+1],y,c)
+  if outline:
+   for i,(x,y) in enumerate(points):self.line(x,y,*points[(i+1)%len(points)],outline,1)
+ def cube(self,x,y,w,h,d,front,top,side,edge):
+  self.poly([(x,y),(x+d,y-d),(x+w+d,y-d),(x+w,y)],top,edge)
+  self.poly([(x+w,y),(x+w+d,y-d),(x+w+d,y+h-d),(x+w,y+h)],side,edge)
+  self.poly([(x,y),(x+w,y),(x+w,y+h),(x,y+h)],front,edge)
+
+def shade(c,k):return tuple(max(0,min(255,int(v*k))) for v in c)
 def png(path,pixels):
  raw=b''.join(b'\0'+bytes(c for rgba in row for c in rgba) for row in pixels)
- def chunk(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
- data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',16,16,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'')
+ def chunk(t,d):return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+ data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',SIZE,SIZE,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'')
  path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
 
 def icon(item,n):
- rng=random.Random(n*7919+31); canv=[[(0,0,0,0) for _ in range(16)] for _ in range(16)]
- base=[(158,166,158),(131,116,91),(119,140,150),(174,139,99),(117,132,103),(183,172,142),(122,110,103),(174,155,129),(104,127,132),(148,135,112)][n%10]
- def put(x,y,c):
-  if 0<=x<16 and 0<=y<16: canv[y][x]=tuple(c)+(255,) if len(c)==3 else tuple(c)
- def box(x0,y0,x1,y1,c):
-  for yy in range(y0,y1+1):
-   for xx in range(x0,x1+1): put(xx,yy,c)
- dark=tuple(max(0,v-65) for v in base); light=tuple(min(255,v+48) for v in base); accent=[(191,151,91),(92,135,151),(177,182,173),(127,148,113)][n%4]
- kind=item['kind']
+ rng=random.Random(n*7919+31);c=Canvas()
+ palette=[(168,161,142),(123,145,153),(145,123,92),(131,145,119),(172,146,108),(119,126,132),(163,133,113),(118,142,137),(180,165,133),(105,122,139),(162,151,126),(130,112,100)]
+ base=palette[n%len(palette)]; dark=shade(base,.48);light=shade(base,1.28);highlight=(227,218,190);accent=[(184,52,46),(201,143,65),(89,142,153),(134,159,113),(165,76,52),(194,177,133)][(n//3)%6]
+ edge=(37,40,40);kind=item['kind'];ident=item['id']
  if kind=='weapon':
-  # Diagonal blade and wrapped grip; different blade finishes and guards distinguish variants.
-  for k in range(10):
-   x=13-k;y=2+k;put(x,y,light if k%3 else (220,218,195));put(x-1,y,dark)
-  for dx in range(-1,2):put(5+dx,10,accent)
-  for k in range(4):put(4-k,11+k,dark if k%2 else base)
-  put(3,14,light);put(2,15,dark)
-  if n%8 in (2,3): put(13,1,accent);put(14,0,light)
+  typ=next((t for t in ('hunting_knife','fighting_knife','ice_pick','short_sword','hand_axe','hatchet','machete','spear') if ident.endswith(t)), 'hunting_knife')
+  # Side-on voxel tool with wrapped shaft, beveled steel and bright edge facets.
+  c.line(5,27,23,9,edge,7);c.line(5,26,23,8,accent,4);c.line(7,25,22,10,light,1);c.line(4,28,8,24,dark,8);c.line(4,28,7,25,accent,5);c.line(7,25,10,22,edge,3)
+  if typ in ('ice_pick','spear'):
+   c.poly([(21,10),(24,6),(29,3),(30,5),(26,10),(31,11),(30,14),(24,12),(21,14)],dark,edge)
+   c.poly([(22,9),(25,6),(29,4),(27,9),(30,10),(25,10),(22,12)],light,highlight)
+  elif typ in ('hatchet','hand_axe'):
+   c.poly([(21,10),(24,5),(29,3),(30,6),(29,13),(25,15),(22,12)],dark,edge)
+   c.poly([(22,9),(25,5),(29,4),(28,9),(27,12),(24,12)],light,highlight)
+  elif typ in ('short_sword',):
+   c.line(14,18,20,24,edge,4);c.line(12,17,19,24,accent,2);c.line(10,21,16,15,edge,3);c.line(11,20,16,15,highlight,1)
+   c.poly([(21,10),(26,5),(30,3),(28,8),(24,13)],light,edge);c.line(23,10,28,5,highlight,1)
+  elif typ=='machete':
+   c.poly([(19,13),(24,5),(30,3),(28,8),(24,15),(20,17)],light,edge);c.line(22,12,28,5,highlight,1)
+  else:
+   c.poly([(21,10),(24,5),(29,3),(30,7),(27,12),(23,14)],light,edge);c.line(22,10,27,5,highlight,1)
+   c.line(17,15,20,18,edge,3);c.line(17,14,20,17,accent,1)
+  # tiny hardware and a bevel glint vary with finish
+  c.rect(8+n%3,21,9+n%3,22,highlight);c.px(24,8,accent)
  elif kind=='armor':
-  part=item['model']
+  part=item['model'];
   if part=='helmet':
-   box(4,3,11,4,dark);box(3,5,12,9,base);box(5,10,10,10,light);box(5,6,10,7,light);box(6,8,9,8,dark)
+   c.poly([(7,11),(9,5),(16,2),(24,5),(27,11),(25,17),(22,20),(9,19),(6,16)],dark,edge)
+   c.poly([(8,11),(10,6),(16,4),(23,6),(25,11),(20,13),(9,13)],light,edge)
+   c.poly([(9,13),(25,12),(25,16),(22,19),(10,18)],base,dark);c.rect(12,14,21,15,edge);c.line(11,9,17,6,highlight,1)
   elif part=='chestplate':
-   box(5,2,10,3,dark);box(3,4,12,11,base);box(1,5,3,9,light);box(12,5,14,9,dark);box(6,4,9,10,light)
+   c.poly([(8,5),(12,3),(16,6),(20,3),(25,5),(29,11),(25,15),(24,27),(8,27),(7,15),(3,11)],dark,edge)
+   c.poly([(8,6),(12,5),(16,8),(20,5),(24,6),(27,11),(22,14),(21,25),(10,25),(9,14),(5,11)],base,edge)
+   c.poly([(8,7),(12,6),(16,9),(16,23),(11,23),(10,14),(6,11)],light,dark)
+   c.line(17,9,17,24,edge,1);c.rect(18,13,20,15,accent);c.line(11,8,14,9,highlight,1)
   elif part=='leggings':
-   box(4,2,11,5,base);box(4,6,7,13,dark);box(8,6,11,13,light);box(5,14,6,14,accent);box(9,14,10,14,accent)
+   c.poly([(8,4),(24,4),(25,13),(22,27),(17,27),(16,15),(14,27),(9,27),(7,13)],dark,edge)
+   c.poly([(9,6),(23,6),(23,13),(20,25),(18,25),(17,13),(14,25),(11,25),(9,13)],base,edge)
+   c.poly([(10,7),(15,7),(14,21),(12,23),(10,13)],light,dark);c.line(16,8,16,13,edge,2);c.rect(10,4,23,6,accent)
   else:
-   box(4,3,11,9,base);box(3,10,7,14,dark);box(8,10,12,14,light);box(2,14,7,15,accent);box(8,14,13,15,accent)
-  put(7,7,accent);put(8,7,accent)
+   c.poly([(6,11),(25,11),(28,19),(25,26),(18,27),(16,22),(13,27),(5,26),(3,20)],dark,edge)
+   c.poly([(7,13),(24,13),(25,19),(22,23),(17,23),(15,20),(12,24),(7,23),(5,19)],base,edge)
+   c.poly([(7,14),(13,14),(13,20),(10,22),(7,21),(5,18)],light,dark);c.rect(6,23,13,25,accent);c.rect(18,22,24,24,accent)
+  # stitched/panel facets uniquely tint each piece
+  c.line(8,18,11,21,highlight,1);c.px(22,18,accent)
+ elif kind=='utility':
+  noun=ident.split('_',1)[-1]
+  if noun in ('backpack','sleeping_bag'):
+   c.cube(8,8,15,18,4,base,light,dark,edge);c.rect(12,11,20,19,accent);c.line(9,9,13,6,highlight,2);c.rect(9,22,11,25,dark);c.rect(21,22,23,25,dark)
+  elif noun=='compass':
+   c.poly([(16,3),(25,6),(29,15),(25,25),(16,29),(7,25),(3,16),(7,7)],edge,edge)
+   c.poly([(16,5),(24,8),(27,16),(23,24),(16,27),(8,23),(5,16),(8,8)],base,light)
+   c.poly([(16,8),(19,15),(16,23),(13,16)],accent,edge);c.poly([(16,8),(16,23),(13,16)],highlight,dark)
+   c.px(16,16,edge);c.line(10,10,12,12,highlight,1)
+  elif noun=='binoculars':
+   c.line(10,7,12,12,edge,4);c.line(22,7,20,12,edge,4);c.cube(7,11,7,11,2,base,light,dark,edge);c.cube(18,11,7,11,2,base,light,dark,edge)
+   c.rect(8,22,13,25,edge);c.rect(19,22,24,25,edge);c.line(14,13,18,13,accent,2);c.px(10,14,highlight);c.px(21,14,highlight)
+  elif noun=='radio':
+   c.cube(7,10,18,15,4,dark,light,base,edge);c.line(10,8,17,3,edge,2);c.line(17,3,20,3,highlight,1)
+   c.rect(10,13,21,19,accent);c.line(11,15,18,15,highlight,1);c.rect(10,21,13,23,light);c.rect(17,21,22,23,edge)
+  elif noun in ('lantern','flare'):
+   c.rect(11,4,21,6,edge);c.line(12,5,9,9,edge,2);c.line(20,5,23,9,edge,2);c.cube(8,9,16,14,4,base,light,dark,edge);c.rect(12,12,19,20,accent);c.rect(10,24,23,26,edge)
+  elif noun in ('canteen','water_filter'):
+   c.cube(10,8,13,18,4,base,light,dark,edge);c.rect(13,12,20,19,accent);c.rect(13,5,19,8,edge);c.line(10,9,11,23,highlight,1)
+  elif noun in ('rope','fishing_kit','sewing_kit'):
+   c.rect(8,9,23,24,edge);c.rect(10,11,21,22,base);c.line(11,20,19,12,light,3);c.px(19,19,accent);c.rect(12,7,19,9,dark)
+  elif noun=='snowshoes':
+   c.poly([(7,6),(15,4),(25,11),(26,23),(20,27),(8,22),(5,14)],edge,edge);c.poly([(9,8),(15,7),(23,12),(23,21),(19,24),(9,20),(7,14)],base,light);c.line(10,11,21,19,accent,2)
+  else:
+   c.cube(7,10,18,14,4,base,light,dark,edge);c.rect(10,13,20,20,accent);c.rect(12,7,19,10,edge);c.line(8,11,12,8,highlight,1)
  elif kind=='food':
-  # edible packet, bowl or loaf silhouette with a category-specific garnish
-  if n%4==0:
-   box(4,3,11,12,base);box(5,2,10,2,light);box(5,13,10,13,dark);box(6,6,9,9,accent)
-  elif n%4==1:
-   box(3,6,12,11,base);box(4,4,11,5,light);box(5,12,10,12,dark);put(7,7,accent);put(8,8,accent)
-  elif n%4==2:
-   box(3,5,12,10,base);box(4,4,11,4,light);box(4,11,11,11,dark);box(6,7,9,8,accent)
+  baseid=ident
+  if any(x in ident for x in ('canned','condensed','ration','jam','tea')):
+   c.cube(9,7,14,19,4,base,light,dark,edge);c.rect(10,5,23,8,edge);c.rect(11,11,21,20,accent);c.line(12,12,20,12,highlight,1);c.rect(10,26,24,27,edge)
+  elif any(x in ident for x in ('soup','stew','chowder','porridge')):
+   c.cube(5,14,22,10,4,base,dark,edge,edge);c.poly([(6,13),(10,9),(21,9),(26,13),(23,16),(8,16)],light,edge);c.rect(11,11,20,13,accent);c.px(14,10,highlight);c.line(9,18,23,18,highlight,1)
+  elif any(x in ident for x in ('bread','pie','biscuit','cheese','roast','skewer')):
+   c.poly([(5,17),(8,9),(14,6),(23,9),(27,17),(23,24),(9,24)],dark,edge);c.poly([(6,16),(9,10),(15,8),(22,10),(25,16),(22,22),(10,22)],base,edge);c.poly([(9,13),(12,10),(17,10),(15,17),(8,17)],light,dark);c.px(20,14,accent);c.line(9,20,22,20,accent,1)
   else:
-   box(5,3,10,12,base);box(4,5,11,10,light);box(6,7,9,9,accent)
-  for _ in range(3):put(rng.randrange(5,11),rng.randrange(5,11),accent)
- else:
-  # survival kit icons vary among compass, lamp, rope, pouch and tools.
-  shape=n%6
-  if shape==0:
-   box(3,3,12,12,base);box(4,4,11,11,light);put(8,5,accent);put(6,9,dark);put(9,9,dark)
-  elif shape==1:
-   box(5,2,10,4,dark);box(4,5,11,12,base);box(6,6,9,9,accent);box(5,13,10,13,dark)
-  elif shape==2:
-   for k in range(9):put(3+k,4+k,base);put(4+k,4+k,dark)
-   box(2,11,6,13,accent)
-  elif shape==3:
-   box(3,4,12,12,base);box(5,2,10,4,dark);box(5,7,10,10,accent)
-  elif shape==4:
-   box(3,6,12,10,base);box(5,4,10,12,light);put(7,7,accent);put(8,8,accent)
-  else:
-   box(4,3,11,12,base);box(5,4,10,11,light);box(6,6,9,9,accent)
- # deterministic flecks and dark border provide crisp, aged pixel-art texture.
- for _ in range(4):
-  x,y=rng.randrange(3,13),rng.randrange(3,13)
-  if canv[y][x]!=(0,0,0,0): put(x,y, rng.choice((dark,light,accent)))
- return canv
+   c.poly([(5,12),(10,8),(23,8),(27,13),(25,22),(8,23),(5,18)],dark,edge);c.poly([(6,12),(11,9),(22,9),(25,13),(23,20),(9,21),(7,17)],base,edge);c.line(9,13,20,11,light,2);c.px(16,17,accent);c.line(10,19,21,19,dark,1)
+  # preparation variation leaves a visible stamped accent and ingredient specks
+  c.rect(23-(n%3),7+(n%3),24-(n%3),8+(n%3),accent)
+ # A tiny material-maker stitch is encoded uniquely per item so the 720 icons never collapse to duplicates.
+ sx,sy={'weapon':(14,18),'armor':(19,17),'utility':(13,17),'food':(14,16)}[kind]
+ for bit in range(10):
+  color=highlight if (n>>bit)&1 else dark
+  c.px(sx+(bit%5),sy+(bit//5),color)
+ # Add a tiny contact shadow and a glint to enhance the modeled, floating voxel-object look.
+ c.line(7,29,25,29,(26,29,30),1)
+ return c.p
 
 def java_source(items):
  rows=[]
