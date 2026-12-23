@@ -128,12 +128,6 @@ for group in ('farm','house'):
  entries=[]
  for i in range(1,4): entries.append({'weight':1,'element':{'element_type':'minecraft:single_pool_element','location':f'zimovka:{group}/{group}_{i}','processors':'minecraft:empty','projection':'rigid'}})
  writej(f'{base}/worldgen/template_pool/{group}/main.json',{'name':f'zimovka:{group}/main','fallback':'minecraft:empty','elements':entries})
- biomes='#zimovka:has_structure/farm' if group=='farm' else '#zimovka:has_structure/house'
- writej(f'{base}/worldgen/structure/{group}.json',{'type':'minecraft:jigsaw','biomes':biomes,'step':'surface_structures','start_pool':f'zimovka:{group}/main','size':0,'start_height':{'absolute':0},'project_start_to_heightmap':'WORLD_SURFACE_WG','max_distance_from_center':80,'use_expansion_hack':False,'terrain_adaptation':'beard_thin','spawn_overrides':{}})
+ writej(f'{base}/worldgen/structure/{group}.json',{'type':'minecraft:jigsaw','biomes':'#minecraft:is_overworld','step':'surface_structures','start_pool':f'zimovka:{group}/main','size':0,'start_height':{'absolute':0},'project_start_to_heightmap':'WORLD_SURFACE_WG','max_distance_from_center':80,'use_expansion_hack':False,'terrain_adaptation':'beard_thin','spawn_overrides':{}})
  salt=148302 if group=='farm' else 729104
- writej(f'{base}/worldgen/structure_set/{group}.json',{'structures':[{'structure':f'zimovka:{group}','weight':1}],'placement':{'type':'minecraft:random_spread','spacing':34 if group=='farm' else 28,'separation':11 if group=='farm' else 9,'salt':salt}})
-# biome inclusion tags
-tags={
- 'farm':['minecraft:plains','minecraft:sunflower_plains','minecraft:meadow','minecraft:taiga','minecraft:snowy_taiga','minecraft:old_growth_pine_taiga'],
- 'house':['minecraft:taiga','minecraft:snowy_taiga','minecraft:old_growth_pine_taiga','minecraft:grove','minecraft:snowy_plains','minecraft:snowy_slopes']}
-for group,biomes in tags.items(): writej(f'{base}/tags/worldgen/biome/has_structure/{group}.json',{'replace':False,'values':biomes})
+ writej(f'{base}/worldgen/structure_set/{group}.json',{'structures':[{'structure':f'zimovka:{group}','weight':1}],'placement':{'type':'minecraft:random_spread','spacing':20 if group=='farm' else 16,'separation':5 if group=='farm' else 4,'salt':salt}})

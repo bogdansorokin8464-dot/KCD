@@ -1,6 +1,6 @@
 {
   "type": "minecraft:jigsaw",
-  "biomes": "#zimovka:has_structure/farm",
+  "biomes": "#minecraft:is_overworld",
   "step": "surface_structures",
   "start_pool": "zimovka:farm/main",
   "size": 0,
