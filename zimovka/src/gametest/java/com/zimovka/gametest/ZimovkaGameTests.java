@@ -35,6 +35,7 @@ import com.zimovka.voice.Condition;
 import com.zimovka.voice.Narrator;
 import com.zimovka.voice.Thought;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -92,8 +93,13 @@ public class ZimovkaGameTests {
         var structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
         helper.assertTrue(structures.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "farm")),
                 "Zimovka farm structure was not loaded; /locate cannot find it");
-        helper.assertTrue(structures.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "house")),
+        ResourceLocation houseId = new ResourceLocation(ZimovkaMod.MOD_ID, "house");
+        helper.assertTrue(structures.containsKey(houseId),
                 "Zimovka house structure was not loaded; /locate cannot find it");
+        var house = structures.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, houseId));
+        var located = helper.getLevel().getChunkSource().getGenerator().findNearestMapStructure(
+                helper.getLevel(), HolderSet.direct(house), helper.getLevel().getSharedSpawnPos(), 100, false);
+        helper.assertTrue(located != null, "House is registered, but locate cannot find a valid structure start nearby");
         helper.succeed();
     }
 
