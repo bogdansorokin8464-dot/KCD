@@ -54,7 +54,9 @@ public class DisassemblyMenu extends AbstractContainerMenu implements InventoryT
         addSlot(new Slot(work, TOOL, 16, 50) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return ToolKind.isTool(stack);
+                // Forge tool actions cover most modded tools; the slot also accepts unusual
+                // modded tools that expose neither actions nor durability.
+                return !stack.isEmpty();
             }
 
             @Override
@@ -169,7 +171,14 @@ public class DisassemblyMenu extends AbstractContainerMenu implements InventoryT
         if (done.status() == Disassembly.Status.READY) {
             work.removeItemNoUpdate(INPUT);
             ItemStack tool = work.getItem(TOOL);
-            if (done.wear() > 0 && !tool.isEmpty()) {
+            if (tool.isEmpty()) {
+                // Taking things apart bare-handed is risky: most attempts cut or bruise the player.
+                if (player.getRandom().nextFloat() < 0.85F) {
+                    player.hurt(player.damageSources().generic(), 1.0F);
+                    int line = player.getRandom().nextInt(3) + 1;
+                    player.displayClientMessage(Component.translatable("voice.zimovka.disassembly_hands." + line), true);
+                }
+            } else if (done.wear() > 0) {
                 tool.hurtAndBreak(done.wear(), player,
                         breaker -> sound(player, SoundEvents.ITEM_BREAK, 0.8F));
             }

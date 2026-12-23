@@ -42,6 +42,11 @@ public enum ToolKind {
         if (stack.isEmpty()) {
             return false;
         }
+        // Forge tool actions are used by vanilla and most modded tools. Some mods do not
+        // register actions, so allow any durable/tiered item as a tool as a fallback.
+        if (stack.getItem() instanceof TieredItem || stack.isDamageableItem()) {
+            return true;
+        }
         for (ToolKind kind : values()) {
             if (kind.suits(stack)) {
                 return true;

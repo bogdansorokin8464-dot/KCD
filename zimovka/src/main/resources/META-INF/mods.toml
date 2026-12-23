@@ -31,3 +31,17 @@ mandatory = true
 versionRange = "${cold_sweat_version_range}"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "framework"
+mandatory = true
+versionRange = "${framework_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "refurbished_furniture"
+mandatory = true
+versionRange = "${refurbished_furniture_version_range}"
+ordering = "AFTER"
+side = "BOTH"

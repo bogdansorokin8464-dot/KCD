@@ -79,6 +79,8 @@ configurations {
 
 dependencies {
     modImplementation "curse.maven:cold-sweat-506194:${cold_sweat_file_id}"
+    modImplementation "curse.maven:refurbished-furniture-897116:${refurbished_furniture_file_id}"
+    modImplementation "curse.maven:framework-549225:${framework_file_id}"
 
     gametestImplementation sourceSets.main.output
     devtestImplementation sourceSets.main.output
@@ -90,6 +92,8 @@ tasks.named('processResources', ProcessResources) {
             forge_version_range     : forge_version_range,
             loader_version_range    : loader_version_range,
             cold_sweat_version_range: cold_sweat_version_range,
+            refurbished_furniture_version_range: refurbished_furniture_version_range,
+            framework_version_range: framework_version_range,
             mod_id                  : mod_id,
             mod_name                : mod_name,
             mod_license             : mod_license,
