@@ -122,14 +122,11 @@ public class ZimovkaGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public void survivalItemCatalogHas720Entries(GameTestHelper helper) {
-        helper.assertTrue(com.zimovka.registry.SurvivalItems.entries().size() == 720,
-                "Expected exactly 720 additional survival items");
-        for (var kind : com.zimovka.registry.SurvivalItems.Kind.values()) {
-            long count = com.zimovka.registry.SurvivalItems.entries().stream().filter(entry -> entry.kind() == kind).count();
-            long expected = kind == com.zimovka.registry.SurvivalItems.Kind.WEAPON || kind == com.zimovka.registry.SurvivalItems.Kind.ARMOR ? 80 : 280;
-            helper.assertTrue(count == expected, "Wrong item count in category " + kind + ": " + count);
-        }
+    public void survivalItemCatalogHasFiveSelectedAxes(GameTestHelper helper) {
+        var entries = com.zimovka.registry.SurvivalItems.entries();
+        helper.assertTrue(entries.size() == 5, "Expected exactly five selected axes");
+        helper.assertTrue(entries.stream().allMatch(entry -> entry.kind() == com.zimovka.registry.SurvivalItems.Kind.WEAPON),
+                "The retained survival catalog should contain axes only");
         helper.succeed();
     }
 
