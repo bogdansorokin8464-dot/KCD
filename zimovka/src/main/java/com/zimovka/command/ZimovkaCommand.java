@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.zimovka.character.CharacterBuild;
 import com.zimovka.health.Disease;
 import com.zimovka.health.HealthCapability;
 import com.zimovka.health.HealthEvents;
@@ -40,6 +41,11 @@ public final class ZimovkaCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("zimovka")
+                .then(Commands.literal("character").executes(context -> {
+                    ServerPlayer player=context.getSource().getPlayerOrException();
+                    if(!CharacterBuild.created(player)) ZimovkaNetwork.openCharacterCreation(player);
+                    return 1;
+                }))
                 .then(Commands.literal("status")
                         .executes(context -> status(context, context.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player())

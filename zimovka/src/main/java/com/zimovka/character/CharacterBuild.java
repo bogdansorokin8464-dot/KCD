@@ -26,6 +26,7 @@ public final class CharacterBuild {
     private static final String ROOT="zimovka_character";
     private static final String DONE="created";
     private static final String CHOICES="perks";
+    private static final String OPEN_DELAY="zimovka_character_open_delay";
     private static final Map<CharacterPerk, Map<Attribute,Double>> EFFECTS=new EnumMap<>(CharacterPerk.class);
     private static final UUID BASE=UUID.fromString("1b1d5a17-145f-41e6-9822-4d4ec5c20000");
     static {
@@ -66,11 +67,27 @@ public final class CharacterBuild {
             if(perks(p).contains(bad))instance.addTransientModifier(new AttributeModifier(badId,"zimovka "+bad.name(),-.25,AttributeModifier.Operation.MULTIPLY_BASE));
         }
     }
-    @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event){if(event.phase==TickEvent.Phase.END && !event.player.level().isClientSide && created(event.player)){Set<CharacterPerk> p=perks(event.player);if(p.contains(CharacterPerk.HUNGRY)&&event.player.tickCount%100==0)event.player.causeFoodExhaustion(.1f);if(event.player.tickCount%20==0){apply(event.player);float factor=p.contains(CharacterPerk.LIGHTFOOT)?.10f:0f;if(event.player.isCrouching()&&p.contains(CharacterPerk.HEAVY_FOOTED))factor-=.10f;setCrouchModifier(event.player,factor);if(p.contains(CharacterPerk.NIGHT_EYES)&&event.player.level().getMaxLocalRawBrightness(event.player.blockPosition())<7&&!event.player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION))event.player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,240,0,true,false));}}}
+    @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event){
+        if(event.phase!=TickEvent.Phase.END || event.player.level().isClientSide)return;
+        Player player=event.player;
+        if(!created(player)){
+            CompoundTag persisted=player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+            if(persisted.contains(OPEN_DELAY)){
+                int ticks=persisted.getInt(OPEN_DELAY)-1;
+                if(ticks<=0){persisted.remove(OPEN_DELAY);ZimovkaNetwork.openCharacterCreation((net.minecraft.server.level.ServerPlayer)player);}
+                else persisted.putInt(OPEN_DELAY,ticks);
+                player.getPersistentData().put(Player.PERSISTED_NBT_TAG,persisted);
+            }
+            return;
+        }
+        Set<CharacterPerk> p=perks(player);
+        if(p.contains(CharacterPerk.HUNGRY)&&player.tickCount%100==0)player.causeFoodExhaustion(.1f);
+        if(player.tickCount%20==0){apply(player);float factor=p.contains(CharacterPerk.LIGHTFOOT)?.10f:0f;if(player.isCrouching()&&p.contains(CharacterPerk.HEAVY_FOOTED))factor-=.10f;setCrouchModifier(player,factor);if(p.contains(CharacterPerk.NIGHT_EYES)&&player.level().getMaxLocalRawBrightness(player.blockPosition())<7&&!player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION))player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,240,0,true,false));}
+    }
     private static void setCrouchModifier(Player p,double amount){AttributeInstance speed=p.getAttribute(Attributes.MOVEMENT_SPEED);if(speed==null)return;UUID id=UUID.nameUUIDFromBytes((BASE+":crouch").getBytes(java.nio.charset.StandardCharsets.UTF_8));speed.removeModifier(id);if(amount!=0)speed.addTransientModifier(new AttributeModifier(id,"zimovka crouch trait",amount,AttributeModifier.Operation.MULTIPLY_BASE));}
     @SubscribeEvent public static void experience(PlayerXpEvent.XpChange event){Player player=event.getEntity();if(perks(player).contains(CharacterPerk.QUICK_LEARNER))event.setAmount(Math.round(event.getAmount()*1.15f));}
     @SubscribeEvent public static void hurt(LivingHurtEvent event){if(event.getEntity() instanceof Player player){Set<CharacterPerk> p=perks(player);float amount=event.getAmount();if(event.getSource().getEntity() instanceof Player attacker){Set<CharacterPerk> attack=perks(attacker);if(attack.contains(CharacterPerk.MARKSMAN))amount*=1.10f;if(attack.contains(CharacterPerk.POOR_AIM))amount*=.85f;}if(p.contains(CharacterPerk.FRAGILE))amount*=1.15f;if(p.contains(CharacterPerk.STURDY))amount*=.90f;event.setAmount(amount);}}
     @SubscribeEvent public static void mining(PlayerEvent.BreakSpeed event){Set<CharacterPerk> p=perks(event.getEntity());float speed=event.getNewSpeed();if(p.contains(CharacterPerk.HANDY))speed*=1.15f;if(p.contains(CharacterPerk.CLUMSY))speed*=.85f;if(p.contains(CharacterPerk.SHAKY))speed*=.92f;event.setNewSpeed(speed);}
-    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && !created(player)) ZimovkaNetwork.openCharacterCreation(player);}
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event){if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && !created(player)){CompoundTag persisted=player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);persisted.putInt(OPEN_DELAY,60);player.getPersistentData().put(Player.PERSISTED_NBT_TAG,persisted);}}
     @SubscribeEvent public static void clone(PlayerEvent.Clone event){CompoundTag old=event.getOriginal().getPersistentData().getCompound(Player.PERSISTED_NBT_TAG); if(old.contains(ROOT))event.getEntity().getPersistentData().put(Player.PERSISTED_NBT_TAG,old.copy());}
 }
