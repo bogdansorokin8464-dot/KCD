@@ -99,6 +99,13 @@ public class ZimovkaGameTests {
         ResourceLocation houseId = new ResourceLocation(ZimovkaMod.MOD_ID, "house");
         helper.assertTrue(structures.containsKey(houseId),
                 "Zimovka house structure was not loaded; /locate cannot find it");
+        var house = structures.get(houseId);
+        var plains = registryAccess.registryOrThrow(Registries.BIOME).getHolderOrThrow(
+                net.minecraft.resources.ResourceKey.create(Registries.BIOME, new ResourceLocation("minecraft", "plains")));
+        helper.assertTrue(house.biomes().contains(plains), "House's biome selector excludes plains");
+        var houseSet = structureSets.get(new ResourceLocation(ZimovkaMod.MOD_ID, "house"));
+        helper.assertTrue(houseSet.structures().stream().anyMatch(entry -> entry.structure().value() == house),
+                "House structure set does not select the registered house");
         helper.succeed();
     }
 
