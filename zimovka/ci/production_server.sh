@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 mc=1.20.1
 forge=47.4.0
 cold_sweat_file=$(sed -n 's/^cold_sweat_file_id=//p' gradle.properties)
+refurbished_file=$(sed -n 's/^refurbished_furniture_file_id=//p' gradle.properties)
+framework_file=$(sed -n 's/^framework_file_id=//p' gradle.properties)
 java=${JAVA_HOME_17_X64:+$JAVA_HOME_17_X64/bin/}java
 
 rm -rf run-production
@@ -17,6 +19,10 @@ curl -sSfL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge
 "$java" -jar installer.jar --installServer > installer.log
 curl -sSfL -o mods/cold-sweat.jar \
     "https://cursemaven.com/curse/maven/cold-sweat-506194/$cold_sweat_file/cold-sweat-506194-$cold_sweat_file.jar"
+curl -sSfL -o mods/refurbished-furniture.jar \
+    "https://cursemaven.com/curse/maven/refurbished-furniture-897116/$refurbished_file/refurbished-furniture-897116-$refurbished_file.jar"
+curl -sSfL -o mods/framework.jar \
+    "https://cursemaven.com/curse/maven/framework-549225/$framework_file/framework-549225-$framework_file.jar"
 echo "eula=true" > eula.txt
 printf 'level-type=minecraft\\:flat\nonline-mode=false\n' > server.properties
 
