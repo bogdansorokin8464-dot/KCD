@@ -54,6 +54,8 @@ public enum CharacterPerk {
     public int points(){return positive ? -1 : 1;}
     public String title(){return title;}
     public String description(){return description;}
+    public String titleKey(){return "perk.zimovka."+name().toLowerCase(java.util.Locale.ROOT)+".title";}
+    public String descriptionKey(){return "perk.zimovka."+name().toLowerCase(java.util.Locale.ROOT)+".description";}
     public static Optional<CharacterPerk> byName(String name){try{return Optional.of(valueOf(name));}catch(Exception ignored){return Optional.empty();}}
     public static List<CharacterPerk> positives(){return Arrays.stream(values()).filter(CharacterPerk::positive).toList();}
     public static List<CharacterPerk> drawbacks(){return Arrays.stream(values()).filter(p->!p.positive).toList();}
