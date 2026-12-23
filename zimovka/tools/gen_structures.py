@@ -27,7 +27,10 @@ def write_nbt(path,size,blocks):
   pal.append(named_compound(vals))
  btags=[]
  for (x,y,z),ix in records:
-  btags.append(named_compound([(9,'pos',listtag(3,[integer(x),integer(y),integer(z)])),(3,'state',integer(ix))]))
+  block=[(9,'pos',listtag(3,[integer(x),integer(y),integer(z)])),(3,'state',integer(ix))]
+  if palette[ix][0]=='minecraft:jigsaw':
+   block.append((10,'nbt',compound([(8,'name',string('minecraft:bottom')),(8,'target',string('minecraft:empty')),(8,'pool',string('minecraft:empty')),(8,'final_state',string('minecraft:air')),(8,'joint',string('rollable'))])))
+  btags.append(named_compound(block))
  root=compound([(3,'DataVersion',integer(3465)),(9,'size',listtag(3,[integer(v) for v in size])),(9,'palette',listtag(10,pal)),(9,'blocks',listtag(10,btags)),(9,'entities',listtag(10,[]))])
  os.makedirs(os.path.dirname(path),exist_ok=True)
  with open(path,'wb') as f: f.write(gzip.compress(b'\x0a'+utf('')+root,mtime=0))
@@ -97,6 +100,8 @@ def build(name,kind,variant):
  b.add(w-4,1,2,'refurbished_furniture:spruce_desk'); b.add(w-3,1,2,'refurbished_furniture:spruce_storage_cabinet')
  b.add(doorx,1,d-4,'minecraft:crafting_table')
  b.add(2,1,d-4,'minecraft:barrel')
+ # A harmless, air-replaced connector gives the jigsaw start an explicit terminal socket.
+ b.add(w//2,9,d//2,'minecraft:jigsaw',{'orientation':'north_up'})
  # lights and clutter
  b.add(doorx,6,d//2,'minecraft:lantern',{'hanging':'true','waterlogged':'false'})
  if farm:
