@@ -9,6 +9,7 @@ import com.momosoftworks.coldsweat.common.capability.insulation.ItemInsulationCa
 import com.momosoftworks.coldsweat.common.event.ProcessEquipmentInsulation;
 import com.mojang.authlib.GameProfile;
 import com.zimovka.ZimovkaMod;
+import com.zimovka.character.CharacterPerk;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingEvents;
 import com.zimovka.clothing.ClothingLayer;
@@ -117,6 +118,16 @@ public class ZimovkaGameTests {
         var houseSet = structureSets.get(new ResourceLocation(ZimovkaMod.MOD_ID, "house"));
         helper.assertTrue(houseSet.structures().stream().anyMatch(entry -> entry.structure().value() == house),
                 "House structure set does not select the registered house");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void characterPerkCatalogIsBalanced(GameTestHelper helper) {
+        helper.assertTrue(CharacterPerk.positives().size() == 20, "Expected exactly 20 positive character perks");
+        helper.assertTrue(CharacterPerk.drawbacks().size() == 20, "Expected exactly 20 character drawbacks");
+        helper.assertTrue(CharacterPerk.values().length == 40, "Unexpected character perk catalog size");
+        helper.assertTrue(CharacterPerk.positives().get(0).points() == -1, "Positive perks must cost one point");
+        helper.assertTrue(CharacterPerk.drawbacks().get(0).points() == 1, "Drawbacks must refund one point");
         helper.succeed();
     }
 

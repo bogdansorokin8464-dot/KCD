@@ -6,6 +6,7 @@ import com.zimovka.client.hud.AfflictionsOverlay;
 import com.zimovka.client.hud.ScreenEffectsOverlay;
 import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.screen.ClothingScreen;
+import com.zimovka.client.screen.CharacterCreationScreen;
 import com.zimovka.client.screen.DisassemblyScreen;
 import com.zimovka.registry.ModMenus;
 import net.minecraft.client.KeyMapping;

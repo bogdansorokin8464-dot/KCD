@@ -257,5 +257,6 @@
   "clothing.zimovka.hint.clothing": "Тепло среднего слоя, под бронёй. Сюда тоже годится любая одежда и броня.",
   "clothing.zimovka.hint.armor": "Тепло брони: защита, подкладка из швейного стола и всё прочее надетое.",
   "clothing.zimovka.hint.total": "Утепление по счёту Cold Sweat, он пересчитывает его каждую секунду.",
-  "clothing.zimovka.hint.blocked": "На морозе вы остываете на %s%% медленнее."
+  "clothing.zimovka.hint.blocked": "На морозе вы остываете на %s%% медленнее.",
+  "screen.zimovka.character_creation": "Происхождение выжившего"
 }
