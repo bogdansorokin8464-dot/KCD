@@ -222,14 +222,13 @@ public final class SurvivalItems {
 '''
 
 def main():
- items=make_catalog()
- (ROOT/'item_catalog.json').write_text(json.dumps(items,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+ items=json.loads((ROOT/'item_catalog.json').read_text(encoding='utf8'))
  JAVA.write_text(java_source(items),encoding='utf8')
  models=ASSETS/'models/item'; textures=ASSETS/'textures/item'
  en=json.loads((ASSETS/'lang/en_us.json').read_text(encoding='utf8'));ru=json.loads((ASSETS/'lang/ru_ru.json').read_text(encoding='utf8'))
  for i,it in enumerate(items):
   (models/(it['id']+'.json')).write_text(json.dumps({'parent':'minecraft:item/generated','textures':{'layer0':f'zimovka:item/{it["id"]}'}},indent=2)+'\n',encoding='utf8')
-  png(textures/(it['id']+'.png'),icon(it,i))
+  if not (textures/(it['id']+'.png')).exists(): png(textures/(it['id']+'.png'),icon(it,i))
   en[f'item.zimovka.{it["id"]}']=it['en']
   ru[f'item.zimovka.{it["id"]}']=it['ru']
  for path,data in [(ASSETS/'lang/en_us.json',en),(ASSETS/'lang/ru_ru.json',ru)]:path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

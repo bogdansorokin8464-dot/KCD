@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "zimovka:item/small_wild_greens_salad"
-  }
-}

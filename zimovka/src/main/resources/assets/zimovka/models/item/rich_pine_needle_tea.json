@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "zimovka:item/rich_pine_needle_tea"
-  }
-}
