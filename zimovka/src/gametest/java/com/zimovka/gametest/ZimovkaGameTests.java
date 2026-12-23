@@ -92,6 +92,17 @@ public class ZimovkaGameTests {
         var registryAccess = helper.getLevel().registryAccess();
         var structures = registryAccess.registryOrThrow(Registries.STRUCTURE);
         var structureSets = registryAccess.registryOrThrow(Registries.STRUCTURE_SET);
+        var pools = registryAccess.registryOrThrow(Registries.TEMPLATE_POOL);
+        helper.assertTrue(pools.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "house/main")),
+                "House template pool was not loaded");
+        helper.assertTrue(pools.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "farm/main")),
+                "Farm template pool was not loaded");
+        var templates = helper.getLevel().getServer().getStructureManager();
+        for (String name : new String[]{"house/house_1", "house/house_2", "house/house_3",
+                "farm/farm_1", "farm/farm_2", "farm/farm_3"}) {
+            helper.assertTrue(templates.get(new ResourceLocation(ZimovkaMod.MOD_ID, name)).isPresent(),
+                    "Structure template is missing: " + name);
+        }
         helper.assertTrue(structureSets.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "house")),
                 "Zimovka house structure set was not loaded");
         helper.assertTrue(structures.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "farm")),
