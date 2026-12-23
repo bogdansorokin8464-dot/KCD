@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zimovka:item/peppered_hard_cheese"
+  }
+}

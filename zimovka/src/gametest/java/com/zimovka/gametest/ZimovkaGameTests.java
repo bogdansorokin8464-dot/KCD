@@ -122,6 +122,18 @@ public class ZimovkaGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void survivalItemCatalogHas720Entries(GameTestHelper helper) {
+        helper.assertTrue(com.zimovka.registry.SurvivalItems.entries().size() == 720,
+                "Expected exactly 720 additional survival items");
+        for (var kind : com.zimovka.registry.SurvivalItems.Kind.values()) {
+            long count = com.zimovka.registry.SurvivalItems.entries().stream().filter(entry -> entry.kind() == kind).count();
+            long expected = kind == com.zimovka.registry.SurvivalItems.Kind.WEAPON || kind == com.zimovka.registry.SurvivalItems.Kind.ARMOR ? 80 : 280;
+            helper.assertTrue(count == expected, "Wrong item count in category " + kind + ": " + count);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void characterPerkCatalogIsBalanced(GameTestHelper helper) {
         helper.assertTrue(CharacterPerk.positives().size() == 20, "Expected exactly 20 positive character perks");
         helper.assertTrue(CharacterPerk.drawbacks().size() == 20, "Expected exactly 20 character drawbacks");

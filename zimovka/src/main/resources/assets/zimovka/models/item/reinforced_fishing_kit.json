@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zimovka:item/reinforced_fishing_kit"
+  }
+}

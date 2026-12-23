@@ -41,6 +41,8 @@ public final class ModItems {
         }
     }
 
+    public static final java.util.List<SurvivalItems.Entry> SURVIVAL = SurvivalItems.register(ITEMS);
+
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("medicine", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.zimovka"))
             .icon(() -> new ItemStack(of(Medicine.BANDAGE)))
@@ -50,6 +52,9 @@ public final class ModItems {
                 }
                 for (Garment garment : Garment.values()) {
                     output.accept(of(garment));
+                }
+                for (SurvivalItems.Entry entry : SURVIVAL) {
+                    output.accept(entry.item().get());
                 }
             })
             .build());

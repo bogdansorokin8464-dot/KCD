@@ -1,0 +1,4562 @@
+[
+  {
+    "id": "weathered_hunting_knife",
+    "kind": "weapon",
+    "en": "Weathered Hunting Knife",
+    "ru": "Обветшалый охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "weathered_hatchet",
+    "kind": "weapon",
+    "en": "Weathered Hatchet",
+    "ru": "Обветшалый топорик",
+    "model": "melee"
+  },
+  {
+    "id": "weathered_ice_pick",
+    "kind": "weapon",
+    "en": "Weathered Ice Pick",
+    "ru": "Обветшалый ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "weathered_spear",
+    "kind": "weapon",
+    "en": "Weathered Spear",
+    "ru": "Обветшалый копьё",
+    "model": "melee"
+  },
+  {
+    "id": "weathered_machete",
+    "kind": "weapon",
+    "en": "Weathered Machete",
+    "ru": "Обветшалый мачете",
+    "model": "melee"
+  },
+  {
+    "id": "weathered_short_sword",
+    "kind": "weapon",
+    "en": "Weathered Short Sword",
+    "ru": "Обветшалый короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "weathered_hand_axe",
+    "kind": "weapon",
+    "en": "Weathered Hand Axe",
+    "ru": "Обветшалый ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "weathered_fighting_knife",
+    "kind": "weapon",
+    "en": "Weathered Fighting Knife",
+    "ru": "Обветшалый боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "field_hunting_knife",
+    "kind": "weapon",
+    "en": "Field Hunting Knife",
+    "ru": "Полевой охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "field_hatchet",
+    "kind": "weapon",
+    "en": "Field Hatchet",
+    "ru": "Полевой топорик",
+    "model": "melee"
+  },
+  {
+    "id": "field_ice_pick",
+    "kind": "weapon",
+    "en": "Field Ice Pick",
+    "ru": "Полевой ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "field_spear",
+    "kind": "weapon",
+    "en": "Field Spear",
+    "ru": "Полевой копьё",
+    "model": "melee"
+  },
+  {
+    "id": "field_machete",
+    "kind": "weapon",
+    "en": "Field Machete",
+    "ru": "Полевой мачете",
+    "model": "melee"
+  },
+  {
+    "id": "field_short_sword",
+    "kind": "weapon",
+    "en": "Field Short Sword",
+    "ru": "Полевой короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "field_hand_axe",
+    "kind": "weapon",
+    "en": "Field Hand Axe",
+    "ru": "Полевой ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "field_fighting_knife",
+    "kind": "weapon",
+    "en": "Field Fighting Knife",
+    "ru": "Полевой боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "scout_hunting_knife",
+    "kind": "weapon",
+    "en": "Scout Hunting Knife",
+    "ru": "Разведчика охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "scout_hatchet",
+    "kind": "weapon",
+    "en": "Scout Hatchet",
+    "ru": "Разведчика топорик",
+    "model": "melee"
+  },
+  {
+    "id": "scout_ice_pick",
+    "kind": "weapon",
+    "en": "Scout Ice Pick",
+    "ru": "Разведчика ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "scout_spear",
+    "kind": "weapon",
+    "en": "Scout Spear",
+    "ru": "Разведчика копьё",
+    "model": "melee"
+  },
+  {
+    "id": "scout_machete",
+    "kind": "weapon",
+    "en": "Scout Machete",
+    "ru": "Разведчика мачете",
+    "model": "melee"
+  },
+  {
+    "id": "scout_short_sword",
+    "kind": "weapon",
+    "en": "Scout Short Sword",
+    "ru": "Разведчика короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "scout_hand_axe",
+    "kind": "weapon",
+    "en": "Scout Hand Axe",
+    "ru": "Разведчика ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "scout_fighting_knife",
+    "kind": "weapon",
+    "en": "Scout Fighting Knife",
+    "ru": "Разведчика боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_hunting_knife",
+    "kind": "weapon",
+    "en": "Frostbitten Hunting Knife",
+    "ru": "Обледеневший охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_hatchet",
+    "kind": "weapon",
+    "en": "Frostbitten Hatchet",
+    "ru": "Обледеневший топорик",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_ice_pick",
+    "kind": "weapon",
+    "en": "Frostbitten Ice Pick",
+    "ru": "Обледеневший ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_spear",
+    "kind": "weapon",
+    "en": "Frostbitten Spear",
+    "ru": "Обледеневший копьё",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_machete",
+    "kind": "weapon",
+    "en": "Frostbitten Machete",
+    "ru": "Обледеневший мачете",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_short_sword",
+    "kind": "weapon",
+    "en": "Frostbitten Short Sword",
+    "ru": "Обледеневший короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_hand_axe",
+    "kind": "weapon",
+    "en": "Frostbitten Hand Axe",
+    "ru": "Обледеневший ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "frostbitten_fighting_knife",
+    "kind": "weapon",
+    "en": "Frostbitten Fighting Knife",
+    "ru": "Обледеневший боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_hunting_knife",
+    "kind": "weapon",
+    "en": "Salvaged Hunting Knife",
+    "ru": "Собранный из обломков охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_hatchet",
+    "kind": "weapon",
+    "en": "Salvaged Hatchet",
+    "ru": "Собранный из обломков топорик",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_ice_pick",
+    "kind": "weapon",
+    "en": "Salvaged Ice Pick",
+    "ru": "Собранный из обломков ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_spear",
+    "kind": "weapon",
+    "en": "Salvaged Spear",
+    "ru": "Собранный из обломков копьё",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_machete",
+    "kind": "weapon",
+    "en": "Salvaged Machete",
+    "ru": "Собранный из обломков мачете",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_short_sword",
+    "kind": "weapon",
+    "en": "Salvaged Short Sword",
+    "ru": "Собранный из обломков короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_hand_axe",
+    "kind": "weapon",
+    "en": "Salvaged Hand Axe",
+    "ru": "Собранный из обломков ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "salvaged_fighting_knife",
+    "kind": "weapon",
+    "en": "Salvaged Fighting Knife",
+    "ru": "Собранный из обломков боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "military_hunting_knife",
+    "kind": "weapon",
+    "en": "Military Hunting Knife",
+    "ru": "Военный охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "military_hatchet",
+    "kind": "weapon",
+    "en": "Military Hatchet",
+    "ru": "Военный топорик",
+    "model": "melee"
+  },
+  {
+    "id": "military_ice_pick",
+    "kind": "weapon",
+    "en": "Military Ice Pick",
+    "ru": "Военный ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "military_spear",
+    "kind": "weapon",
+    "en": "Military Spear",
+    "ru": "Военный копьё",
+    "model": "melee"
+  },
+  {
+    "id": "military_machete",
+    "kind": "weapon",
+    "en": "Military Machete",
+    "ru": "Военный мачете",
+    "model": "melee"
+  },
+  {
+    "id": "military_short_sword",
+    "kind": "weapon",
+    "en": "Military Short Sword",
+    "ru": "Военный короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "military_hand_axe",
+    "kind": "weapon",
+    "en": "Military Hand Axe",
+    "ru": "Военный ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "military_fighting_knife",
+    "kind": "weapon",
+    "en": "Military Fighting Knife",
+    "ru": "Военный боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_hunting_knife",
+    "kind": "weapon",
+    "en": "Homemade Hunting Knife",
+    "ru": "Самодельный охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_hatchet",
+    "kind": "weapon",
+    "en": "Homemade Hatchet",
+    "ru": "Самодельный топорик",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_ice_pick",
+    "kind": "weapon",
+    "en": "Homemade Ice Pick",
+    "ru": "Самодельный ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_spear",
+    "kind": "weapon",
+    "en": "Homemade Spear",
+    "ru": "Самодельный копьё",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_machete",
+    "kind": "weapon",
+    "en": "Homemade Machete",
+    "ru": "Самодельный мачете",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_short_sword",
+    "kind": "weapon",
+    "en": "Homemade Short Sword",
+    "ru": "Самодельный короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_hand_axe",
+    "kind": "weapon",
+    "en": "Homemade Hand Axe",
+    "ru": "Самодельный ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "homemade_fighting_knife",
+    "kind": "weapon",
+    "en": "Homemade Fighting Knife",
+    "ru": "Самодельный боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_hunting_knife",
+    "kind": "weapon",
+    "en": "Blackened Hunting Knife",
+    "ru": "Закопчённый охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_hatchet",
+    "kind": "weapon",
+    "en": "Blackened Hatchet",
+    "ru": "Закопчённый топорик",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_ice_pick",
+    "kind": "weapon",
+    "en": "Blackened Ice Pick",
+    "ru": "Закопчённый ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_spear",
+    "kind": "weapon",
+    "en": "Blackened Spear",
+    "ru": "Закопчённый копьё",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_machete",
+    "kind": "weapon",
+    "en": "Blackened Machete",
+    "ru": "Закопчённый мачете",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_short_sword",
+    "kind": "weapon",
+    "en": "Blackened Short Sword",
+    "ru": "Закопчённый короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_hand_axe",
+    "kind": "weapon",
+    "en": "Blackened Hand Axe",
+    "ru": "Закопчённый ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "blackened_fighting_knife",
+    "kind": "weapon",
+    "en": "Blackened Fighting Knife",
+    "ru": "Закопчённый боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_hunting_knife",
+    "kind": "weapon",
+    "en": "Balanced Hunting Knife",
+    "ru": "Сбалансированный охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_hatchet",
+    "kind": "weapon",
+    "en": "Balanced Hatchet",
+    "ru": "Сбалансированный топорик",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_ice_pick",
+    "kind": "weapon",
+    "en": "Balanced Ice Pick",
+    "ru": "Сбалансированный ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_spear",
+    "kind": "weapon",
+    "en": "Balanced Spear",
+    "ru": "Сбалансированный копьё",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_machete",
+    "kind": "weapon",
+    "en": "Balanced Machete",
+    "ru": "Сбалансированный мачете",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_short_sword",
+    "kind": "weapon",
+    "en": "Balanced Short Sword",
+    "ru": "Сбалансированный короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_hand_axe",
+    "kind": "weapon",
+    "en": "Balanced Hand Axe",
+    "ru": "Сбалансированный ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "balanced_fighting_knife",
+    "kind": "weapon",
+    "en": "Balanced Fighting Knife",
+    "ru": "Сбалансированный боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "notched_hunting_knife",
+    "kind": "weapon",
+    "en": "Notched Hunting Knife",
+    "ru": "Зазубренный охотничий нож",
+    "model": "melee"
+  },
+  {
+    "id": "notched_hatchet",
+    "kind": "weapon",
+    "en": "Notched Hatchet",
+    "ru": "Зазубренный топорик",
+    "model": "melee"
+  },
+  {
+    "id": "notched_ice_pick",
+    "kind": "weapon",
+    "en": "Notched Ice Pick",
+    "ru": "Зазубренный ледоруб",
+    "model": "melee"
+  },
+  {
+    "id": "notched_spear",
+    "kind": "weapon",
+    "en": "Notched Spear",
+    "ru": "Зазубренный копьё",
+    "model": "melee"
+  },
+  {
+    "id": "notched_machete",
+    "kind": "weapon",
+    "en": "Notched Machete",
+    "ru": "Зазубренный мачете",
+    "model": "melee"
+  },
+  {
+    "id": "notched_short_sword",
+    "kind": "weapon",
+    "en": "Notched Short Sword",
+    "ru": "Зазубренный короткий меч",
+    "model": "melee"
+  },
+  {
+    "id": "notched_hand_axe",
+    "kind": "weapon",
+    "en": "Notched Hand Axe",
+    "ru": "Зазубренный ручной топор",
+    "model": "melee"
+  },
+  {
+    "id": "notched_fighting_knife",
+    "kind": "weapon",
+    "en": "Notched Fighting Knife",
+    "ru": "Зазубренный боевой нож",
+    "model": "melee"
+  },
+  {
+    "id": "wolfhide_helmet",
+    "kind": "armor",
+    "en": "Wolfhide Helmet",
+    "ru": "волчья шкура: шлем",
+    "model": "helmet",
+    "armor_set": 0
+  },
+  {
+    "id": "wolfhide_chestplate",
+    "kind": "armor",
+    "en": "Wolfhide Chestplate",
+    "ru": "волчья шкура: нагрудник",
+    "model": "chestplate",
+    "armor_set": 0
+  },
+  {
+    "id": "wolfhide_leggings",
+    "kind": "armor",
+    "en": "Wolfhide Leggings",
+    "ru": "волчья шкура: поножи",
+    "model": "leggings",
+    "armor_set": 0
+  },
+  {
+    "id": "wolfhide_boots",
+    "kind": "armor",
+    "en": "Wolfhide Boots",
+    "ru": "волчья шкура: ботинки",
+    "model": "boots",
+    "armor_set": 0
+  },
+  {
+    "id": "deerskin_helmet",
+    "kind": "armor",
+    "en": "Deerskin Helmet",
+    "ru": "оленья кожа: шлем",
+    "model": "helmet",
+    "armor_set": 1
+  },
+  {
+    "id": "deerskin_chestplate",
+    "kind": "armor",
+    "en": "Deerskin Chestplate",
+    "ru": "оленья кожа: нагрудник",
+    "model": "chestplate",
+    "armor_set": 1
+  },
+  {
+    "id": "deerskin_leggings",
+    "kind": "armor",
+    "en": "Deerskin Leggings",
+    "ru": "оленья кожа: поножи",
+    "model": "leggings",
+    "armor_set": 1
+  },
+  {
+    "id": "deerskin_boots",
+    "kind": "armor",
+    "en": "Deerskin Boots",
+    "ru": "оленья кожа: ботинки",
+    "model": "boots",
+    "armor_set": 1
+  },
+  {
+    "id": "bearhide_helmet",
+    "kind": "armor",
+    "en": "Bearhide Helmet",
+    "ru": "медвежья шкура: шлем",
+    "model": "helmet",
+    "armor_set": 2
+  },
+  {
+    "id": "bearhide_chestplate",
+    "kind": "armor",
+    "en": "Bearhide Chestplate",
+    "ru": "медвежья шкура: нагрудник",
+    "model": "chestplate",
+    "armor_set": 2
+  },
+  {
+    "id": "bearhide_leggings",
+    "kind": "armor",
+    "en": "Bearhide Leggings",
+    "ru": "медвежья шкура: поножи",
+    "model": "leggings",
+    "armor_set": 2
+  },
+  {
+    "id": "bearhide_boots",
+    "kind": "armor",
+    "en": "Bearhide Boots",
+    "ru": "медвежья шкура: ботинки",
+    "model": "boots",
+    "armor_set": 2
+  },
+  {
+    "id": "canvas_helmet",
+    "kind": "armor",
+    "en": "Canvas Helmet",
+    "ru": "брезент: шлем",
+    "model": "helmet",
+    "armor_set": 3
+  },
+  {
+    "id": "canvas_chestplate",
+    "kind": "armor",
+    "en": "Canvas Chestplate",
+    "ru": "брезент: нагрудник",
+    "model": "chestplate",
+    "armor_set": 3
+  },
+  {
+    "id": "canvas_leggings",
+    "kind": "armor",
+    "en": "Canvas Leggings",
+    "ru": "брезент: поножи",
+    "model": "leggings",
+    "armor_set": 3
+  },
+  {
+    "id": "canvas_boots",
+    "kind": "armor",
+    "en": "Canvas Boots",
+    "ru": "брезент: ботинки",
+    "model": "boots",
+    "armor_set": 3
+  },
+  {
+    "id": "wool_helmet",
+    "kind": "armor",
+    "en": "Wool Helmet",
+    "ru": "грубая шерсть: шлем",
+    "model": "helmet",
+    "armor_set": 4
+  },
+  {
+    "id": "wool_chestplate",
+    "kind": "armor",
+    "en": "Wool Chestplate",
+    "ru": "грубая шерсть: нагрудник",
+    "model": "chestplate",
+    "armor_set": 4
+  },
+  {
+    "id": "wool_leggings",
+    "kind": "armor",
+    "en": "Wool Leggings",
+    "ru": "грубая шерсть: поножи",
+    "model": "leggings",
+    "armor_set": 4
+  },
+  {
+    "id": "wool_boots",
+    "kind": "armor",
+    "en": "Wool Boots",
+    "ru": "грубая шерсть: ботинки",
+    "model": "boots",
+    "armor_set": 4
+  },
+  {
+    "id": "quilted_helmet",
+    "kind": "armor",
+    "en": "Quilted Helmet",
+    "ru": "стёганая ткань: шлем",
+    "model": "helmet",
+    "armor_set": 5
+  },
+  {
+    "id": "quilted_chestplate",
+    "kind": "armor",
+    "en": "Quilted Chestplate",
+    "ru": "стёганая ткань: нагрудник",
+    "model": "chestplate",
+    "armor_set": 5
+  },
+  {
+    "id": "quilted_leggings",
+    "kind": "armor",
+    "en": "Quilted Leggings",
+    "ru": "стёганая ткань: поножи",
+    "model": "leggings",
+    "armor_set": 5
+  },
+  {
+    "id": "quilted_boots",
+    "kind": "armor",
+    "en": "Quilted Boots",
+    "ru": "стёганая ткань: ботинки",
+    "model": "boots",
+    "armor_set": 5
+  },
+  {
+    "id": "scout_helmet",
+    "kind": "armor",
+    "en": "Scout Helmet",
+    "ru": "разведчик: шлем",
+    "model": "helmet",
+    "armor_set": 6
+  },
+  {
+    "id": "scout_chestplate",
+    "kind": "armor",
+    "en": "Scout Chestplate",
+    "ru": "разведчик: нагрудник",
+    "model": "chestplate",
+    "armor_set": 6
+  },
+  {
+    "id": "scout_leggings",
+    "kind": "armor",
+    "en": "Scout Leggings",
+    "ru": "разведчик: поножи",
+    "model": "leggings",
+    "armor_set": 6
+  },
+  {
+    "id": "scout_boots",
+    "kind": "armor",
+    "en": "Scout Boots",
+    "ru": "разведчик: ботинки",
+    "model": "boots",
+    "armor_set": 6
+  },
+  {
+    "id": "ranger_helmet",
+    "kind": "armor",
+    "en": "Ranger Helmet",
+    "ru": "лесничий: шлем",
+    "model": "helmet",
+    "armor_set": 7
+  },
+  {
+    "id": "ranger_chestplate",
+    "kind": "armor",
+    "en": "Ranger Chestplate",
+    "ru": "лесничий: нагрудник",
+    "model": "chestplate",
+    "armor_set": 7
+  },
+  {
+    "id": "ranger_leggings",
+    "kind": "armor",
+    "en": "Ranger Leggings",
+    "ru": "лесничий: поножи",
+    "model": "leggings",
+    "armor_set": 7
+  },
+  {
+    "id": "ranger_boots",
+    "kind": "armor",
+    "en": "Ranger Boots",
+    "ru": "лесничий: ботинки",
+    "model": "boots",
+    "armor_set": 7
+  },
+  {
+    "id": "arctic_helmet",
+    "kind": "armor",
+    "en": "Arctic Helmet",
+    "ru": "арктик: шлем",
+    "model": "helmet",
+    "armor_set": 8
+  },
+  {
+    "id": "arctic_chestplate",
+    "kind": "armor",
+    "en": "Arctic Chestplate",
+    "ru": "арктик: нагрудник",
+    "model": "chestplate",
+    "armor_set": 8
+  },
+  {
+    "id": "arctic_leggings",
+    "kind": "armor",
+    "en": "Arctic Leggings",
+    "ru": "арктик: поножи",
+    "model": "leggings",
+    "armor_set": 8
+  },
+  {
+    "id": "arctic_boots",
+    "kind": "armor",
+    "en": "Arctic Boots",
+    "ru": "арктик: ботинки",
+    "model": "boots",
+    "armor_set": 8
+  },
+  {
+    "id": "salvaged_helmet",
+    "kind": "armor",
+    "en": "Salvaged Helmet",
+    "ru": "сборная броня: шлем",
+    "model": "helmet",
+    "armor_set": 9
+  },
+  {
+    "id": "salvaged_chestplate",
+    "kind": "armor",
+    "en": "Salvaged Chestplate",
+    "ru": "сборная броня: нагрудник",
+    "model": "chestplate",
+    "armor_set": 9
+  },
+  {
+    "id": "salvaged_leggings",
+    "kind": "armor",
+    "en": "Salvaged Leggings",
+    "ru": "сборная броня: поножи",
+    "model": "leggings",
+    "armor_set": 9
+  },
+  {
+    "id": "salvaged_boots",
+    "kind": "armor",
+    "en": "Salvaged Boots",
+    "ru": "сборная броня: ботинки",
+    "model": "boots",
+    "armor_set": 9
+  },
+  {
+    "id": "military_helmet",
+    "kind": "armor",
+    "en": "Military Helmet",
+    "ru": "военный: шлем",
+    "model": "helmet",
+    "armor_set": 10
+  },
+  {
+    "id": "military_chestplate",
+    "kind": "armor",
+    "en": "Military Chestplate",
+    "ru": "военный: нагрудник",
+    "model": "chestplate",
+    "armor_set": 10
+  },
+  {
+    "id": "military_leggings",
+    "kind": "armor",
+    "en": "Military Leggings",
+    "ru": "военный: поножи",
+    "model": "leggings",
+    "armor_set": 10
+  },
+  {
+    "id": "military_boots",
+    "kind": "armor",
+    "en": "Military Boots",
+    "ru": "военный: ботинки",
+    "model": "boots",
+    "armor_set": 10
+  },
+  {
+    "id": "mountaineer_helmet",
+    "kind": "armor",
+    "en": "Mountaineer Helmet",
+    "ru": "альпинист: шлем",
+    "model": "helmet",
+    "armor_set": 11
+  },
+  {
+    "id": "mountaineer_chestplate",
+    "kind": "armor",
+    "en": "Mountaineer Chestplate",
+    "ru": "альпинист: нагрудник",
+    "model": "chestplate",
+    "armor_set": 11
+  },
+  {
+    "id": "mountaineer_leggings",
+    "kind": "armor",
+    "en": "Mountaineer Leggings",
+    "ru": "альпинист: поножи",
+    "model": "leggings",
+    "armor_set": 11
+  },
+  {
+    "id": "mountaineer_boots",
+    "kind": "armor",
+    "en": "Mountaineer Boots",
+    "ru": "альпинист: ботинки",
+    "model": "boots",
+    "armor_set": 11
+  },
+  {
+    "id": "fisher_helmet",
+    "kind": "armor",
+    "en": "Fisher Helmet",
+    "ru": "рыбак: шлем",
+    "model": "helmet",
+    "armor_set": 12
+  },
+  {
+    "id": "fisher_chestplate",
+    "kind": "armor",
+    "en": "Fisher Chestplate",
+    "ru": "рыбак: нагрудник",
+    "model": "chestplate",
+    "armor_set": 12
+  },
+  {
+    "id": "fisher_leggings",
+    "kind": "armor",
+    "en": "Fisher Leggings",
+    "ru": "рыбак: поножи",
+    "model": "leggings",
+    "armor_set": 12
+  },
+  {
+    "id": "fisher_boots",
+    "kind": "armor",
+    "en": "Fisher Boots",
+    "ru": "рыбак: ботинки",
+    "model": "boots",
+    "armor_set": 12
+  },
+  {
+    "id": "trapper_helmet",
+    "kind": "armor",
+    "en": "Trapper Helmet",
+    "ru": "охотник: шлем",
+    "model": "helmet",
+    "armor_set": 13
+  },
+  {
+    "id": "trapper_chestplate",
+    "kind": "armor",
+    "en": "Trapper Chestplate",
+    "ru": "охотник: нагрудник",
+    "model": "chestplate",
+    "armor_set": 13
+  },
+  {
+    "id": "trapper_leggings",
+    "kind": "armor",
+    "en": "Trapper Leggings",
+    "ru": "охотник: поножи",
+    "model": "leggings",
+    "armor_set": 13
+  },
+  {
+    "id": "trapper_boots",
+    "kind": "armor",
+    "en": "Trapper Boots",
+    "ru": "охотник: ботинки",
+    "model": "boots",
+    "armor_set": 13
+  },
+  {
+    "id": "tundra_helmet",
+    "kind": "armor",
+    "en": "Tundra Helmet",
+    "ru": "тундра: шлем",
+    "model": "helmet",
+    "armor_set": 14
+  },
+  {
+    "id": "tundra_chestplate",
+    "kind": "armor",
+    "en": "Tundra Chestplate",
+    "ru": "тундра: нагрудник",
+    "model": "chestplate",
+    "armor_set": 14
+  },
+  {
+    "id": "tundra_leggings",
+    "kind": "armor",
+    "en": "Tundra Leggings",
+    "ru": "тундра: поножи",
+    "model": "leggings",
+    "armor_set": 14
+  },
+  {
+    "id": "tundra_boots",
+    "kind": "armor",
+    "en": "Tundra Boots",
+    "ru": "тундра: ботинки",
+    "model": "boots",
+    "armor_set": 14
+  },
+  {
+    "id": "patched_helmet",
+    "kind": "armor",
+    "en": "Patched Helmet",
+    "ru": "латаная броня: шлем",
+    "model": "helmet",
+    "armor_set": 15
+  },
+  {
+    "id": "patched_chestplate",
+    "kind": "armor",
+    "en": "Patched Chestplate",
+    "ru": "латаная броня: нагрудник",
+    "model": "chestplate",
+    "armor_set": 15
+  },
+  {
+    "id": "patched_leggings",
+    "kind": "armor",
+    "en": "Patched Leggings",
+    "ru": "латаная броня: поножи",
+    "model": "leggings",
+    "armor_set": 15
+  },
+  {
+    "id": "patched_boots",
+    "kind": "armor",
+    "en": "Patched Boots",
+    "ru": "латаная броня: ботинки",
+    "model": "boots",
+    "armor_set": 15
+  },
+  {
+    "id": "reinforced_helmet",
+    "kind": "armor",
+    "en": "Reinforced Helmet",
+    "ru": "усиленная броня: шлем",
+    "model": "helmet",
+    "armor_set": 16
+  },
+  {
+    "id": "reinforced_chestplate",
+    "kind": "armor",
+    "en": "Reinforced Chestplate",
+    "ru": "усиленная броня: нагрудник",
+    "model": "chestplate",
+    "armor_set": 16
+  },
+  {
+    "id": "reinforced_leggings",
+    "kind": "armor",
+    "en": "Reinforced Leggings",
+    "ru": "усиленная броня: поножи",
+    "model": "leggings",
+    "armor_set": 16
+  },
+  {
+    "id": "reinforced_boots",
+    "kind": "armor",
+    "en": "Reinforced Boots",
+    "ru": "усиленная броня: ботинки",
+    "model": "boots",
+    "armor_set": 16
+  },
+  {
+    "id": "frostguard_helmet",
+    "kind": "armor",
+    "en": "Frostguard Helmet",
+    "ru": "морозный страж: шлем",
+    "model": "helmet",
+    "armor_set": 17
+  },
+  {
+    "id": "frostguard_chestplate",
+    "kind": "armor",
+    "en": "Frostguard Chestplate",
+    "ru": "морозный страж: нагрудник",
+    "model": "chestplate",
+    "armor_set": 17
+  },
+  {
+    "id": "frostguard_leggings",
+    "kind": "armor",
+    "en": "Frostguard Leggings",
+    "ru": "морозный страж: поножи",
+    "model": "leggings",
+    "armor_set": 17
+  },
+  {
+    "id": "frostguard_boots",
+    "kind": "armor",
+    "en": "Frostguard Boots",
+    "ru": "морозный страж: ботинки",
+    "model": "boots",
+    "armor_set": 17
+  },
+  {
+    "id": "nomad_helmet",
+    "kind": "armor",
+    "en": "Nomad Helmet",
+    "ru": "кочевник: шлем",
+    "model": "helmet",
+    "armor_set": 18
+  },
+  {
+    "id": "nomad_chestplate",
+    "kind": "armor",
+    "en": "Nomad Chestplate",
+    "ru": "кочевник: нагрудник",
+    "model": "chestplate",
+    "armor_set": 18
+  },
+  {
+    "id": "nomad_leggings",
+    "kind": "armor",
+    "en": "Nomad Leggings",
+    "ru": "кочевник: поножи",
+    "model": "leggings",
+    "armor_set": 18
+  },
+  {
+    "id": "nomad_boots",
+    "kind": "armor",
+    "en": "Nomad Boots",
+    "ru": "кочевник: ботинки",
+    "model": "boots",
+    "armor_set": 18
+  },
+  {
+    "id": "expedition_helmet",
+    "kind": "armor",
+    "en": "Expedition Helmet",
+    "ru": "экспедиция: шлем",
+    "model": "helmet",
+    "armor_set": 19
+  },
+  {
+    "id": "expedition_chestplate",
+    "kind": "armor",
+    "en": "Expedition Chestplate",
+    "ru": "экспедиция: нагрудник",
+    "model": "chestplate",
+    "armor_set": 19
+  },
+  {
+    "id": "expedition_leggings",
+    "kind": "armor",
+    "en": "Expedition Leggings",
+    "ru": "экспедиция: поножи",
+    "model": "leggings",
+    "armor_set": 19
+  },
+  {
+    "id": "expedition_boots",
+    "kind": "armor",
+    "en": "Expedition Boots",
+    "ru": "экспедиция: ботинки",
+    "model": "boots",
+    "armor_set": 19
+  },
+  {
+    "id": "field_backpack",
+    "kind": "utility",
+    "en": "Field Backpack",
+    "ru": "Рюкзак — полевой"
+  },
+  {
+    "id": "field_compass",
+    "kind": "utility",
+    "en": "Field Compass",
+    "ru": "Компас — полевой"
+  },
+  {
+    "id": "field_lantern",
+    "kind": "utility",
+    "en": "Field Lantern",
+    "ru": "Фонарь — полевой"
+  },
+  {
+    "id": "field_canteen",
+    "kind": "utility",
+    "en": "Field Canteen",
+    "ru": "Фляга — полевой"
+  },
+  {
+    "id": "field_sleeping_bag",
+    "kind": "utility",
+    "en": "Field Sleeping Bag",
+    "ru": "Спальный Мешок — полевой"
+  },
+  {
+    "id": "field_fishing_kit",
+    "kind": "utility",
+    "en": "Field Fishing Kit",
+    "ru": "Набор Для Рыбалки — полевой"
+  },
+  {
+    "id": "field_sewing_kit",
+    "kind": "utility",
+    "en": "Field Sewing Kit",
+    "ru": "Набор Для Шитья — полевой"
+  },
+  {
+    "id": "field_toolbox",
+    "kind": "utility",
+    "en": "Field Toolbox",
+    "ru": "Ящик Инструментов — полевой"
+  },
+  {
+    "id": "field_radio",
+    "kind": "utility",
+    "en": "Field Radio",
+    "ru": "Радиоприёмник — полевой"
+  },
+  {
+    "id": "field_binoculars",
+    "kind": "utility",
+    "en": "Field Binoculars",
+    "ru": "Бинокль — полевой"
+  },
+  {
+    "id": "field_flare",
+    "kind": "utility",
+    "en": "Field Flare",
+    "ru": "Сигнальная Ракета — полевой"
+  },
+  {
+    "id": "field_rope",
+    "kind": "utility",
+    "en": "Field Rope",
+    "ru": "Верёвка — полевой"
+  },
+  {
+    "id": "field_snowshoes",
+    "kind": "utility",
+    "en": "Field Snowshoes",
+    "ru": "Снегоступы — полевой"
+  },
+  {
+    "id": "field_water_filter",
+    "kind": "utility",
+    "en": "Field Water Filter",
+    "ru": "Фильтр Для Воды — полевой"
+  },
+  {
+    "id": "worn_backpack",
+    "kind": "utility",
+    "en": "Worn Backpack",
+    "ru": "Рюкзак — потёртый"
+  },
+  {
+    "id": "worn_compass",
+    "kind": "utility",
+    "en": "Worn Compass",
+    "ru": "Компас — потёртый"
+  },
+  {
+    "id": "worn_lantern",
+    "kind": "utility",
+    "en": "Worn Lantern",
+    "ru": "Фонарь — потёртый"
+  },
+  {
+    "id": "worn_canteen",
+    "kind": "utility",
+    "en": "Worn Canteen",
+    "ru": "Фляга — потёртый"
+  },
+  {
+    "id": "worn_sleeping_bag",
+    "kind": "utility",
+    "en": "Worn Sleeping Bag",
+    "ru": "Спальный Мешок — потёртый"
+  },
+  {
+    "id": "worn_fishing_kit",
+    "kind": "utility",
+    "en": "Worn Fishing Kit",
+    "ru": "Набор Для Рыбалки — потёртый"
+  },
+  {
+    "id": "worn_sewing_kit",
+    "kind": "utility",
+    "en": "Worn Sewing Kit",
+    "ru": "Набор Для Шитья — потёртый"
+  },
+  {
+    "id": "worn_toolbox",
+    "kind": "utility",
+    "en": "Worn Toolbox",
+    "ru": "Ящик Инструментов — потёртый"
+  },
+  {
+    "id": "worn_radio",
+    "kind": "utility",
+    "en": "Worn Radio",
+    "ru": "Радиоприёмник — потёртый"
+  },
+  {
+    "id": "worn_binoculars",
+    "kind": "utility",
+    "en": "Worn Binoculars",
+    "ru": "Бинокль — потёртый"
+  },
+  {
+    "id": "worn_flare",
+    "kind": "utility",
+    "en": "Worn Flare",
+    "ru": "Сигнальная Ракета — потёртый"
+  },
+  {
+    "id": "worn_rope",
+    "kind": "utility",
+    "en": "Worn Rope",
+    "ru": "Верёвка — потёртый"
+  },
+  {
+    "id": "worn_snowshoes",
+    "kind": "utility",
+    "en": "Worn Snowshoes",
+    "ru": "Снегоступы — потёртый"
+  },
+  {
+    "id": "worn_water_filter",
+    "kind": "utility",
+    "en": "Worn Water Filter",
+    "ru": "Фильтр Для Воды — потёртый"
+  },
+  {
+    "id": "handmade_backpack",
+    "kind": "utility",
+    "en": "Handmade Backpack",
+    "ru": "Рюкзак — самодельный"
+  },
+  {
+    "id": "handmade_compass",
+    "kind": "utility",
+    "en": "Handmade Compass",
+    "ru": "Компас — самодельный"
+  },
+  {
+    "id": "handmade_lantern",
+    "kind": "utility",
+    "en": "Handmade Lantern",
+    "ru": "Фонарь — самодельный"
+  },
+  {
+    "id": "handmade_canteen",
+    "kind": "utility",
+    "en": "Handmade Canteen",
+    "ru": "Фляга — самодельный"
+  },
+  {
+    "id": "handmade_sleeping_bag",
+    "kind": "utility",
+    "en": "Handmade Sleeping Bag",
+    "ru": "Спальный Мешок — самодельный"
+  },
+  {
+    "id": "handmade_fishing_kit",
+    "kind": "utility",
+    "en": "Handmade Fishing Kit",
+    "ru": "Набор Для Рыбалки — самодельный"
+  },
+  {
+    "id": "handmade_sewing_kit",
+    "kind": "utility",
+    "en": "Handmade Sewing Kit",
+    "ru": "Набор Для Шитья — самодельный"
+  },
+  {
+    "id": "handmade_toolbox",
+    "kind": "utility",
+    "en": "Handmade Toolbox",
+    "ru": "Ящик Инструментов — самодельный"
+  },
+  {
+    "id": "handmade_radio",
+    "kind": "utility",
+    "en": "Handmade Radio",
+    "ru": "Радиоприёмник — самодельный"
+  },
+  {
+    "id": "handmade_binoculars",
+    "kind": "utility",
+    "en": "Handmade Binoculars",
+    "ru": "Бинокль — самодельный"
+  },
+  {
+    "id": "handmade_flare",
+    "kind": "utility",
+    "en": "Handmade Flare",
+    "ru": "Сигнальная Ракета — самодельный"
+  },
+  {
+    "id": "handmade_rope",
+    "kind": "utility",
+    "en": "Handmade Rope",
+    "ru": "Верёвка — самодельный"
+  },
+  {
+    "id": "handmade_snowshoes",
+    "kind": "utility",
+    "en": "Handmade Snowshoes",
+    "ru": "Снегоступы — самодельный"
+  },
+  {
+    "id": "handmade_water_filter",
+    "kind": "utility",
+    "en": "Handmade Water Filter",
+    "ru": "Фильтр Для Воды — самодельный"
+  },
+  {
+    "id": "reinforced_backpack",
+    "kind": "utility",
+    "en": "Reinforced Backpack",
+    "ru": "Рюкзак — усиленный"
+  },
+  {
+    "id": "reinforced_compass",
+    "kind": "utility",
+    "en": "Reinforced Compass",
+    "ru": "Компас — усиленный"
+  },
+  {
+    "id": "reinforced_lantern",
+    "kind": "utility",
+    "en": "Reinforced Lantern",
+    "ru": "Фонарь — усиленный"
+  },
+  {
+    "id": "reinforced_canteen",
+    "kind": "utility",
+    "en": "Reinforced Canteen",
+    "ru": "Фляга — усиленный"
+  },
+  {
+    "id": "reinforced_sleeping_bag",
+    "kind": "utility",
+    "en": "Reinforced Sleeping Bag",
+    "ru": "Спальный Мешок — усиленный"
+  },
+  {
+    "id": "reinforced_fishing_kit",
+    "kind": "utility",
+    "en": "Reinforced Fishing Kit",
+    "ru": "Набор Для Рыбалки — усиленный"
+  },
+  {
+    "id": "reinforced_sewing_kit",
+    "kind": "utility",
+    "en": "Reinforced Sewing Kit",
+    "ru": "Набор Для Шитья — усиленный"
+  },
+  {
+    "id": "reinforced_toolbox",
+    "kind": "utility",
+    "en": "Reinforced Toolbox",
+    "ru": "Ящик Инструментов — усиленный"
+  },
+  {
+    "id": "reinforced_radio",
+    "kind": "utility",
+    "en": "Reinforced Radio",
+    "ru": "Радиоприёмник — усиленный"
+  },
+  {
+    "id": "reinforced_binoculars",
+    "kind": "utility",
+    "en": "Reinforced Binoculars",
+    "ru": "Бинокль — усиленный"
+  },
+  {
+    "id": "reinforced_flare",
+    "kind": "utility",
+    "en": "Reinforced Flare",
+    "ru": "Сигнальная Ракета — усиленный"
+  },
+  {
+    "id": "reinforced_rope",
+    "kind": "utility",
+    "en": "Reinforced Rope",
+    "ru": "Верёвка — усиленный"
+  },
+  {
+    "id": "reinforced_snowshoes",
+    "kind": "utility",
+    "en": "Reinforced Snowshoes",
+    "ru": "Снегоступы — усиленный"
+  },
+  {
+    "id": "reinforced_water_filter",
+    "kind": "utility",
+    "en": "Reinforced Water Filter",
+    "ru": "Фильтр Для Воды — усиленный"
+  },
+  {
+    "id": "weatherproof_backpack",
+    "kind": "utility",
+    "en": "Weatherproof Backpack",
+    "ru": "Рюкзак — непромокаемый"
+  },
+  {
+    "id": "weatherproof_compass",
+    "kind": "utility",
+    "en": "Weatherproof Compass",
+    "ru": "Компас — непромокаемый"
+  },
+  {
+    "id": "weatherproof_lantern",
+    "kind": "utility",
+    "en": "Weatherproof Lantern",
+    "ru": "Фонарь — непромокаемый"
+  },
+  {
+    "id": "weatherproof_canteen",
+    "kind": "utility",
+    "en": "Weatherproof Canteen",
+    "ru": "Фляга — непромокаемый"
+  },
+  {
+    "id": "weatherproof_sleeping_bag",
+    "kind": "utility",
+    "en": "Weatherproof Sleeping Bag",
+    "ru": "Спальный Мешок — непромокаемый"
+  },
+  {
+    "id": "weatherproof_fishing_kit",
+    "kind": "utility",
+    "en": "Weatherproof Fishing Kit",
+    "ru": "Набор Для Рыбалки — непромокаемый"
+  },
+  {
+    "id": "weatherproof_sewing_kit",
+    "kind": "utility",
+    "en": "Weatherproof Sewing Kit",
+    "ru": "Набор Для Шитья — непромокаемый"
+  },
+  {
+    "id": "weatherproof_toolbox",
+    "kind": "utility",
+    "en": "Weatherproof Toolbox",
+    "ru": "Ящик Инструментов — непромокаемый"
+  },
+  {
+    "id": "weatherproof_radio",
+    "kind": "utility",
+    "en": "Weatherproof Radio",
+    "ru": "Радиоприёмник — непромокаемый"
+  },
+  {
+    "id": "weatherproof_binoculars",
+    "kind": "utility",
+    "en": "Weatherproof Binoculars",
+    "ru": "Бинокль — непромокаемый"
+  },
+  {
+    "id": "weatherproof_flare",
+    "kind": "utility",
+    "en": "Weatherproof Flare",
+    "ru": "Сигнальная Ракета — непромокаемый"
+  },
+  {
+    "id": "weatherproof_rope",
+    "kind": "utility",
+    "en": "Weatherproof Rope",
+    "ru": "Верёвка — непромокаемый"
+  },
+  {
+    "id": "weatherproof_snowshoes",
+    "kind": "utility",
+    "en": "Weatherproof Snowshoes",
+    "ru": "Снегоступы — непромокаемый"
+  },
+  {
+    "id": "weatherproof_water_filter",
+    "kind": "utility",
+    "en": "Weatherproof Water Filter",
+    "ru": "Фильтр Для Воды — непромокаемый"
+  },
+  {
+    "id": "salvaged_backpack",
+    "kind": "utility",
+    "en": "Salvaged Backpack",
+    "ru": "Рюкзак — найденный"
+  },
+  {
+    "id": "salvaged_compass",
+    "kind": "utility",
+    "en": "Salvaged Compass",
+    "ru": "Компас — найденный"
+  },
+  {
+    "id": "salvaged_lantern",
+    "kind": "utility",
+    "en": "Salvaged Lantern",
+    "ru": "Фонарь — найденный"
+  },
+  {
+    "id": "salvaged_canteen",
+    "kind": "utility",
+    "en": "Salvaged Canteen",
+    "ru": "Фляга — найденный"
+  },
+  {
+    "id": "salvaged_sleeping_bag",
+    "kind": "utility",
+    "en": "Salvaged Sleeping Bag",
+    "ru": "Спальный Мешок — найденный"
+  },
+  {
+    "id": "salvaged_fishing_kit",
+    "kind": "utility",
+    "en": "Salvaged Fishing Kit",
+    "ru": "Набор Для Рыбалки — найденный"
+  },
+  {
+    "id": "salvaged_sewing_kit",
+    "kind": "utility",
+    "en": "Salvaged Sewing Kit",
+    "ru": "Набор Для Шитья — найденный"
+  },
+  {
+    "id": "salvaged_toolbox",
+    "kind": "utility",
+    "en": "Salvaged Toolbox",
+    "ru": "Ящик Инструментов — найденный"
+  },
+  {
+    "id": "salvaged_radio",
+    "kind": "utility",
+    "en": "Salvaged Radio",
+    "ru": "Радиоприёмник — найденный"
+  },
+  {
+    "id": "salvaged_binoculars",
+    "kind": "utility",
+    "en": "Salvaged Binoculars",
+    "ru": "Бинокль — найденный"
+  },
+  {
+    "id": "salvaged_flare",
+    "kind": "utility",
+    "en": "Salvaged Flare",
+    "ru": "Сигнальная Ракета — найденный"
+  },
+  {
+    "id": "salvaged_rope",
+    "kind": "utility",
+    "en": "Salvaged Rope",
+    "ru": "Верёвка — найденный"
+  },
+  {
+    "id": "salvaged_snowshoes",
+    "kind": "utility",
+    "en": "Salvaged Snowshoes",
+    "ru": "Снегоступы — найденный"
+  },
+  {
+    "id": "salvaged_water_filter",
+    "kind": "utility",
+    "en": "Salvaged Water Filter",
+    "ru": "Фильтр Для Воды — найденный"
+  },
+  {
+    "id": "military_backpack",
+    "kind": "utility",
+    "en": "Military Backpack",
+    "ru": "Рюкзак — военный"
+  },
+  {
+    "id": "military_compass",
+    "kind": "utility",
+    "en": "Military Compass",
+    "ru": "Компас — военный"
+  },
+  {
+    "id": "military_lantern",
+    "kind": "utility",
+    "en": "Military Lantern",
+    "ru": "Фонарь — военный"
+  },
+  {
+    "id": "military_canteen",
+    "kind": "utility",
+    "en": "Military Canteen",
+    "ru": "Фляга — военный"
+  },
+  {
+    "id": "military_sleeping_bag",
+    "kind": "utility",
+    "en": "Military Sleeping Bag",
+    "ru": "Спальный Мешок — военный"
+  },
+  {
+    "id": "military_fishing_kit",
+    "kind": "utility",
+    "en": "Military Fishing Kit",
+    "ru": "Набор Для Рыбалки — военный"
+  },
+  {
+    "id": "military_sewing_kit",
+    "kind": "utility",
+    "en": "Military Sewing Kit",
+    "ru": "Набор Для Шитья — военный"
+  },
+  {
+    "id": "military_toolbox",
+    "kind": "utility",
+    "en": "Military Toolbox",
+    "ru": "Ящик Инструментов — военный"
+  },
+  {
+    "id": "military_radio",
+    "kind": "utility",
+    "en": "Military Radio",
+    "ru": "Радиоприёмник — военный"
+  },
+  {
+    "id": "military_binoculars",
+    "kind": "utility",
+    "en": "Military Binoculars",
+    "ru": "Бинокль — военный"
+  },
+  {
+    "id": "military_flare",
+    "kind": "utility",
+    "en": "Military Flare",
+    "ru": "Сигнальная Ракета — военный"
+  },
+  {
+    "id": "military_rope",
+    "kind": "utility",
+    "en": "Military Rope",
+    "ru": "Верёвка — военный"
+  },
+  {
+    "id": "military_snowshoes",
+    "kind": "utility",
+    "en": "Military Snowshoes",
+    "ru": "Снегоступы — военный"
+  },
+  {
+    "id": "military_water_filter",
+    "kind": "utility",
+    "en": "Military Water Filter",
+    "ru": "Фильтр Для Воды — военный"
+  },
+  {
+    "id": "compact_backpack",
+    "kind": "utility",
+    "en": "Compact Backpack",
+    "ru": "Рюкзак — компактный"
+  },
+  {
+    "id": "compact_compass",
+    "kind": "utility",
+    "en": "Compact Compass",
+    "ru": "Компас — компактный"
+  },
+  {
+    "id": "compact_lantern",
+    "kind": "utility",
+    "en": "Compact Lantern",
+    "ru": "Фонарь — компактный"
+  },
+  {
+    "id": "compact_canteen",
+    "kind": "utility",
+    "en": "Compact Canteen",
+    "ru": "Фляга — компактный"
+  },
+  {
+    "id": "compact_sleeping_bag",
+    "kind": "utility",
+    "en": "Compact Sleeping Bag",
+    "ru": "Спальный Мешок — компактный"
+  },
+  {
+    "id": "compact_fishing_kit",
+    "kind": "utility",
+    "en": "Compact Fishing Kit",
+    "ru": "Набор Для Рыбалки — компактный"
+  },
+  {
+    "id": "compact_sewing_kit",
+    "kind": "utility",
+    "en": "Compact Sewing Kit",
+    "ru": "Набор Для Шитья — компактный"
+  },
+  {
+    "id": "compact_toolbox",
+    "kind": "utility",
+    "en": "Compact Toolbox",
+    "ru": "Ящик Инструментов — компактный"
+  },
+  {
+    "id": "compact_radio",
+    "kind": "utility",
+    "en": "Compact Radio",
+    "ru": "Радиоприёмник — компактный"
+  },
+  {
+    "id": "compact_binoculars",
+    "kind": "utility",
+    "en": "Compact Binoculars",
+    "ru": "Бинокль — компактный"
+  },
+  {
+    "id": "compact_flare",
+    "kind": "utility",
+    "en": "Compact Flare",
+    "ru": "Сигнальная Ракета — компактный"
+  },
+  {
+    "id": "compact_rope",
+    "kind": "utility",
+    "en": "Compact Rope",
+    "ru": "Верёвка — компактный"
+  },
+  {
+    "id": "compact_snowshoes",
+    "kind": "utility",
+    "en": "Compact Snowshoes",
+    "ru": "Снегоступы — компактный"
+  },
+  {
+    "id": "compact_water_filter",
+    "kind": "utility",
+    "en": "Compact Water Filter",
+    "ru": "Фильтр Для Воды — компактный"
+  },
+  {
+    "id": "insulated_backpack",
+    "kind": "utility",
+    "en": "Insulated Backpack",
+    "ru": "Рюкзак — утеплённый"
+  },
+  {
+    "id": "insulated_compass",
+    "kind": "utility",
+    "en": "Insulated Compass",
+    "ru": "Компас — утеплённый"
+  },
+  {
+    "id": "insulated_lantern",
+    "kind": "utility",
+    "en": "Insulated Lantern",
+    "ru": "Фонарь — утеплённый"
+  },
+  {
+    "id": "insulated_canteen",
+    "kind": "utility",
+    "en": "Insulated Canteen",
+    "ru": "Фляга — утеплённый"
+  },
+  {
+    "id": "insulated_sleeping_bag",
+    "kind": "utility",
+    "en": "Insulated Sleeping Bag",
+    "ru": "Спальный Мешок — утеплённый"
+  },
+  {
+    "id": "insulated_fishing_kit",
+    "kind": "utility",
+    "en": "Insulated Fishing Kit",
+    "ru": "Набор Для Рыбалки — утеплённый"
+  },
+  {
+    "id": "insulated_sewing_kit",
+    "kind": "utility",
+    "en": "Insulated Sewing Kit",
+    "ru": "Набор Для Шитья — утеплённый"
+  },
+  {
+    "id": "insulated_toolbox",
+    "kind": "utility",
+    "en": "Insulated Toolbox",
+    "ru": "Ящик Инструментов — утеплённый"
+  },
+  {
+    "id": "insulated_radio",
+    "kind": "utility",
+    "en": "Insulated Radio",
+    "ru": "Радиоприёмник — утеплённый"
+  },
+  {
+    "id": "insulated_binoculars",
+    "kind": "utility",
+    "en": "Insulated Binoculars",
+    "ru": "Бинокль — утеплённый"
+  },
+  {
+    "id": "insulated_flare",
+    "kind": "utility",
+    "en": "Insulated Flare",
+    "ru": "Сигнальная Ракета — утеплённый"
+  },
+  {
+    "id": "insulated_rope",
+    "kind": "utility",
+    "en": "Insulated Rope",
+    "ru": "Верёвка — утеплённый"
+  },
+  {
+    "id": "insulated_snowshoes",
+    "kind": "utility",
+    "en": "Insulated Snowshoes",
+    "ru": "Снегоступы — утеплённый"
+  },
+  {
+    "id": "insulated_water_filter",
+    "kind": "utility",
+    "en": "Insulated Water Filter",
+    "ru": "Фильтр Для Воды — утеплённый"
+  },
+  {
+    "id": "folding_backpack",
+    "kind": "utility",
+    "en": "Folding Backpack",
+    "ru": "Рюкзак — складной"
+  },
+  {
+    "id": "folding_compass",
+    "kind": "utility",
+    "en": "Folding Compass",
+    "ru": "Компас — складной"
+  },
+  {
+    "id": "folding_lantern",
+    "kind": "utility",
+    "en": "Folding Lantern",
+    "ru": "Фонарь — складной"
+  },
+  {
+    "id": "folding_canteen",
+    "kind": "utility",
+    "en": "Folding Canteen",
+    "ru": "Фляга — складной"
+  },
+  {
+    "id": "folding_sleeping_bag",
+    "kind": "utility",
+    "en": "Folding Sleeping Bag",
+    "ru": "Спальный Мешок — складной"
+  },
+  {
+    "id": "folding_fishing_kit",
+    "kind": "utility",
+    "en": "Folding Fishing Kit",
+    "ru": "Набор Для Рыбалки — складной"
+  },
+  {
+    "id": "folding_sewing_kit",
+    "kind": "utility",
+    "en": "Folding Sewing Kit",
+    "ru": "Набор Для Шитья — складной"
+  },
+  {
+    "id": "folding_toolbox",
+    "kind": "utility",
+    "en": "Folding Toolbox",
+    "ru": "Ящик Инструментов — складной"
+  },
+  {
+    "id": "folding_radio",
+    "kind": "utility",
+    "en": "Folding Radio",
+    "ru": "Радиоприёмник — складной"
+  },
+  {
+    "id": "folding_binoculars",
+    "kind": "utility",
+    "en": "Folding Binoculars",
+    "ru": "Бинокль — складной"
+  },
+  {
+    "id": "folding_flare",
+    "kind": "utility",
+    "en": "Folding Flare",
+    "ru": "Сигнальная Ракета — складной"
+  },
+  {
+    "id": "folding_rope",
+    "kind": "utility",
+    "en": "Folding Rope",
+    "ru": "Верёвка — складной"
+  },
+  {
+    "id": "folding_snowshoes",
+    "kind": "utility",
+    "en": "Folding Snowshoes",
+    "ru": "Снегоступы — складной"
+  },
+  {
+    "id": "folding_water_filter",
+    "kind": "utility",
+    "en": "Folding Water Filter",
+    "ru": "Фильтр Для Воды — складной"
+  },
+  {
+    "id": "patched_backpack",
+    "kind": "utility",
+    "en": "Patched Backpack",
+    "ru": "Рюкзак — латаный"
+  },
+  {
+    "id": "patched_compass",
+    "kind": "utility",
+    "en": "Patched Compass",
+    "ru": "Компас — латаный"
+  },
+  {
+    "id": "patched_lantern",
+    "kind": "utility",
+    "en": "Patched Lantern",
+    "ru": "Фонарь — латаный"
+  },
+  {
+    "id": "patched_canteen",
+    "kind": "utility",
+    "en": "Patched Canteen",
+    "ru": "Фляга — латаный"
+  },
+  {
+    "id": "patched_sleeping_bag",
+    "kind": "utility",
+    "en": "Patched Sleeping Bag",
+    "ru": "Спальный Мешок — латаный"
+  },
+  {
+    "id": "patched_fishing_kit",
+    "kind": "utility",
+    "en": "Patched Fishing Kit",
+    "ru": "Набор Для Рыбалки — латаный"
+  },
+  {
+    "id": "patched_sewing_kit",
+    "kind": "utility",
+    "en": "Patched Sewing Kit",
+    "ru": "Набор Для Шитья — латаный"
+  },
+  {
+    "id": "patched_toolbox",
+    "kind": "utility",
+    "en": "Patched Toolbox",
+    "ru": "Ящик Инструментов — латаный"
+  },
+  {
+    "id": "patched_radio",
+    "kind": "utility",
+    "en": "Patched Radio",
+    "ru": "Радиоприёмник — латаный"
+  },
+  {
+    "id": "patched_binoculars",
+    "kind": "utility",
+    "en": "Patched Binoculars",
+    "ru": "Бинокль — латаный"
+  },
+  {
+    "id": "patched_flare",
+    "kind": "utility",
+    "en": "Patched Flare",
+    "ru": "Сигнальная Ракета — латаный"
+  },
+  {
+    "id": "patched_rope",
+    "kind": "utility",
+    "en": "Patched Rope",
+    "ru": "Верёвка — латаный"
+  },
+  {
+    "id": "patched_snowshoes",
+    "kind": "utility",
+    "en": "Patched Snowshoes",
+    "ru": "Снегоступы — латаный"
+  },
+  {
+    "id": "patched_water_filter",
+    "kind": "utility",
+    "en": "Patched Water Filter",
+    "ru": "Фильтр Для Воды — латаный"
+  },
+  {
+    "id": "reliable_backpack",
+    "kind": "utility",
+    "en": "Reliable Backpack",
+    "ru": "Рюкзак — надёжный"
+  },
+  {
+    "id": "reliable_compass",
+    "kind": "utility",
+    "en": "Reliable Compass",
+    "ru": "Компас — надёжный"
+  },
+  {
+    "id": "reliable_lantern",
+    "kind": "utility",
+    "en": "Reliable Lantern",
+    "ru": "Фонарь — надёжный"
+  },
+  {
+    "id": "reliable_canteen",
+    "kind": "utility",
+    "en": "Reliable Canteen",
+    "ru": "Фляга — надёжный"
+  },
+  {
+    "id": "reliable_sleeping_bag",
+    "kind": "utility",
+    "en": "Reliable Sleeping Bag",
+    "ru": "Спальный Мешок — надёжный"
+  },
+  {
+    "id": "reliable_fishing_kit",
+    "kind": "utility",
+    "en": "Reliable Fishing Kit",
+    "ru": "Набор Для Рыбалки — надёжный"
+  },
+  {
+    "id": "reliable_sewing_kit",
+    "kind": "utility",
+    "en": "Reliable Sewing Kit",
+    "ru": "Набор Для Шитья — надёжный"
+  },
+  {
+    "id": "reliable_toolbox",
+    "kind": "utility",
+    "en": "Reliable Toolbox",
+    "ru": "Ящик Инструментов — надёжный"
+  },
+  {
+    "id": "reliable_radio",
+    "kind": "utility",
+    "en": "Reliable Radio",
+    "ru": "Радиоприёмник — надёжный"
+  },
+  {
+    "id": "reliable_binoculars",
+    "kind": "utility",
+    "en": "Reliable Binoculars",
+    "ru": "Бинокль — надёжный"
+  },
+  {
+    "id": "reliable_flare",
+    "kind": "utility",
+    "en": "Reliable Flare",
+    "ru": "Сигнальная Ракета — надёжный"
+  },
+  {
+    "id": "reliable_rope",
+    "kind": "utility",
+    "en": "Reliable Rope",
+    "ru": "Верёвка — надёжный"
+  },
+  {
+    "id": "reliable_snowshoes",
+    "kind": "utility",
+    "en": "Reliable Snowshoes",
+    "ru": "Снегоступы — надёжный"
+  },
+  {
+    "id": "reliable_water_filter",
+    "kind": "utility",
+    "en": "Reliable Water Filter",
+    "ru": "Фильтр Для Воды — надёжный"
+  },
+  {
+    "id": "antique_backpack",
+    "kind": "utility",
+    "en": "Antique Backpack",
+    "ru": "Рюкзак — старый"
+  },
+  {
+    "id": "antique_compass",
+    "kind": "utility",
+    "en": "Antique Compass",
+    "ru": "Компас — старый"
+  },
+  {
+    "id": "antique_lantern",
+    "kind": "utility",
+    "en": "Antique Lantern",
+    "ru": "Фонарь — старый"
+  },
+  {
+    "id": "antique_canteen",
+    "kind": "utility",
+    "en": "Antique Canteen",
+    "ru": "Фляга — старый"
+  },
+  {
+    "id": "antique_sleeping_bag",
+    "kind": "utility",
+    "en": "Antique Sleeping Bag",
+    "ru": "Спальный Мешок — старый"
+  },
+  {
+    "id": "antique_fishing_kit",
+    "kind": "utility",
+    "en": "Antique Fishing Kit",
+    "ru": "Набор Для Рыбалки — старый"
+  },
+  {
+    "id": "antique_sewing_kit",
+    "kind": "utility",
+    "en": "Antique Sewing Kit",
+    "ru": "Набор Для Шитья — старый"
+  },
+  {
+    "id": "antique_toolbox",
+    "kind": "utility",
+    "en": "Antique Toolbox",
+    "ru": "Ящик Инструментов — старый"
+  },
+  {
+    "id": "antique_radio",
+    "kind": "utility",
+    "en": "Antique Radio",
+    "ru": "Радиоприёмник — старый"
+  },
+  {
+    "id": "antique_binoculars",
+    "kind": "utility",
+    "en": "Antique Binoculars",
+    "ru": "Бинокль — старый"
+  },
+  {
+    "id": "antique_flare",
+    "kind": "utility",
+    "en": "Antique Flare",
+    "ru": "Сигнальная Ракета — старый"
+  },
+  {
+    "id": "antique_rope",
+    "kind": "utility",
+    "en": "Antique Rope",
+    "ru": "Верёвка — старый"
+  },
+  {
+    "id": "antique_snowshoes",
+    "kind": "utility",
+    "en": "Antique Snowshoes",
+    "ru": "Снегоступы — старый"
+  },
+  {
+    "id": "antique_water_filter",
+    "kind": "utility",
+    "en": "Antique Water Filter",
+    "ru": "Фильтр Для Воды — старый"
+  },
+  {
+    "id": "emergency_backpack",
+    "kind": "utility",
+    "en": "Emergency Backpack",
+    "ru": "Рюкзак — аварийный"
+  },
+  {
+    "id": "emergency_compass",
+    "kind": "utility",
+    "en": "Emergency Compass",
+    "ru": "Компас — аварийный"
+  },
+  {
+    "id": "emergency_lantern",
+    "kind": "utility",
+    "en": "Emergency Lantern",
+    "ru": "Фонарь — аварийный"
+  },
+  {
+    "id": "emergency_canteen",
+    "kind": "utility",
+    "en": "Emergency Canteen",
+    "ru": "Фляга — аварийный"
+  },
+  {
+    "id": "emergency_sleeping_bag",
+    "kind": "utility",
+    "en": "Emergency Sleeping Bag",
+    "ru": "Спальный Мешок — аварийный"
+  },
+  {
+    "id": "emergency_fishing_kit",
+    "kind": "utility",
+    "en": "Emergency Fishing Kit",
+    "ru": "Набор Для Рыбалки — аварийный"
+  },
+  {
+    "id": "emergency_sewing_kit",
+    "kind": "utility",
+    "en": "Emergency Sewing Kit",
+    "ru": "Набор Для Шитья — аварийный"
+  },
+  {
+    "id": "emergency_toolbox",
+    "kind": "utility",
+    "en": "Emergency Toolbox",
+    "ru": "Ящик Инструментов — аварийный"
+  },
+  {
+    "id": "emergency_radio",
+    "kind": "utility",
+    "en": "Emergency Radio",
+    "ru": "Радиоприёмник — аварийный"
+  },
+  {
+    "id": "emergency_binoculars",
+    "kind": "utility",
+    "en": "Emergency Binoculars",
+    "ru": "Бинокль — аварийный"
+  },
+  {
+    "id": "emergency_flare",
+    "kind": "utility",
+    "en": "Emergency Flare",
+    "ru": "Сигнальная Ракета — аварийный"
+  },
+  {
+    "id": "emergency_rope",
+    "kind": "utility",
+    "en": "Emergency Rope",
+    "ru": "Верёвка — аварийный"
+  },
+  {
+    "id": "emergency_snowshoes",
+    "kind": "utility",
+    "en": "Emergency Snowshoes",
+    "ru": "Снегоступы — аварийный"
+  },
+  {
+    "id": "emergency_water_filter",
+    "kind": "utility",
+    "en": "Emergency Water Filter",
+    "ru": "Фильтр Для Воды — аварийный"
+  },
+  {
+    "id": "lightweight_backpack",
+    "kind": "utility",
+    "en": "Lightweight Backpack",
+    "ru": "Рюкзак — лёгкий"
+  },
+  {
+    "id": "lightweight_compass",
+    "kind": "utility",
+    "en": "Lightweight Compass",
+    "ru": "Компас — лёгкий"
+  },
+  {
+    "id": "lightweight_lantern",
+    "kind": "utility",
+    "en": "Lightweight Lantern",
+    "ru": "Фонарь — лёгкий"
+  },
+  {
+    "id": "lightweight_canteen",
+    "kind": "utility",
+    "en": "Lightweight Canteen",
+    "ru": "Фляга — лёгкий"
+  },
+  {
+    "id": "lightweight_sleeping_bag",
+    "kind": "utility",
+    "en": "Lightweight Sleeping Bag",
+    "ru": "Спальный Мешок — лёгкий"
+  },
+  {
+    "id": "lightweight_fishing_kit",
+    "kind": "utility",
+    "en": "Lightweight Fishing Kit",
+    "ru": "Набор Для Рыбалки — лёгкий"
+  },
+  {
+    "id": "lightweight_sewing_kit",
+    "kind": "utility",
+    "en": "Lightweight Sewing Kit",
+    "ru": "Набор Для Шитья — лёгкий"
+  },
+  {
+    "id": "lightweight_toolbox",
+    "kind": "utility",
+    "en": "Lightweight Toolbox",
+    "ru": "Ящик Инструментов — лёгкий"
+  },
+  {
+    "id": "lightweight_radio",
+    "kind": "utility",
+    "en": "Lightweight Radio",
+    "ru": "Радиоприёмник — лёгкий"
+  },
+  {
+    "id": "lightweight_binoculars",
+    "kind": "utility",
+    "en": "Lightweight Binoculars",
+    "ru": "Бинокль — лёгкий"
+  },
+  {
+    "id": "lightweight_flare",
+    "kind": "utility",
+    "en": "Lightweight Flare",
+    "ru": "Сигнальная Ракета — лёгкий"
+  },
+  {
+    "id": "lightweight_rope",
+    "kind": "utility",
+    "en": "Lightweight Rope",
+    "ru": "Верёвка — лёгкий"
+  },
+  {
+    "id": "lightweight_snowshoes",
+    "kind": "utility",
+    "en": "Lightweight Snowshoes",
+    "ru": "Снегоступы — лёгкий"
+  },
+  {
+    "id": "lightweight_water_filter",
+    "kind": "utility",
+    "en": "Lightweight Water Filter",
+    "ru": "Фильтр Для Воды — лёгкий"
+  },
+  {
+    "id": "heavy_duty_backpack",
+    "kind": "utility",
+    "en": "Heavy Duty Backpack",
+    "ru": "Рюкзак — прочный"
+  },
+  {
+    "id": "heavy_duty_compass",
+    "kind": "utility",
+    "en": "Heavy Duty Compass",
+    "ru": "Компас — прочный"
+  },
+  {
+    "id": "heavy_duty_lantern",
+    "kind": "utility",
+    "en": "Heavy Duty Lantern",
+    "ru": "Фонарь — прочный"
+  },
+  {
+    "id": "heavy_duty_canteen",
+    "kind": "utility",
+    "en": "Heavy Duty Canteen",
+    "ru": "Фляга — прочный"
+  },
+  {
+    "id": "heavy_duty_sleeping_bag",
+    "kind": "utility",
+    "en": "Heavy Duty Sleeping Bag",
+    "ru": "Спальный Мешок — прочный"
+  },
+  {
+    "id": "heavy_duty_fishing_kit",
+    "kind": "utility",
+    "en": "Heavy Duty Fishing Kit",
+    "ru": "Набор Для Рыбалки — прочный"
+  },
+  {
+    "id": "heavy_duty_sewing_kit",
+    "kind": "utility",
+    "en": "Heavy Duty Sewing Kit",
+    "ru": "Набор Для Шитья — прочный"
+  },
+  {
+    "id": "heavy_duty_toolbox",
+    "kind": "utility",
+    "en": "Heavy Duty Toolbox",
+    "ru": "Ящик Инструментов — прочный"
+  },
+  {
+    "id": "heavy_duty_radio",
+    "kind": "utility",
+    "en": "Heavy Duty Radio",
+    "ru": "Радиоприёмник — прочный"
+  },
+  {
+    "id": "heavy_duty_binoculars",
+    "kind": "utility",
+    "en": "Heavy Duty Binoculars",
+    "ru": "Бинокль — прочный"
+  },
+  {
+    "id": "heavy_duty_flare",
+    "kind": "utility",
+    "en": "Heavy Duty Flare",
+    "ru": "Сигнальная Ракета — прочный"
+  },
+  {
+    "id": "heavy_duty_rope",
+    "kind": "utility",
+    "en": "Heavy Duty Rope",
+    "ru": "Верёвка — прочный"
+  },
+  {
+    "id": "heavy_duty_snowshoes",
+    "kind": "utility",
+    "en": "Heavy Duty Snowshoes",
+    "ru": "Снегоступы — прочный"
+  },
+  {
+    "id": "heavy_duty_water_filter",
+    "kind": "utility",
+    "en": "Heavy Duty Water Filter",
+    "ru": "Фильтр Для Воды — прочный"
+  },
+  {
+    "id": "scout_backpack",
+    "kind": "utility",
+    "en": "Scout Backpack",
+    "ru": "Рюкзак — разведчика"
+  },
+  {
+    "id": "scout_compass",
+    "kind": "utility",
+    "en": "Scout Compass",
+    "ru": "Компас — разведчика"
+  },
+  {
+    "id": "scout_lantern",
+    "kind": "utility",
+    "en": "Scout Lantern",
+    "ru": "Фонарь — разведчика"
+  },
+  {
+    "id": "scout_canteen",
+    "kind": "utility",
+    "en": "Scout Canteen",
+    "ru": "Фляга — разведчика"
+  },
+  {
+    "id": "scout_sleeping_bag",
+    "kind": "utility",
+    "en": "Scout Sleeping Bag",
+    "ru": "Спальный Мешок — разведчика"
+  },
+  {
+    "id": "scout_fishing_kit",
+    "kind": "utility",
+    "en": "Scout Fishing Kit",
+    "ru": "Набор Для Рыбалки — разведчика"
+  },
+  {
+    "id": "scout_sewing_kit",
+    "kind": "utility",
+    "en": "Scout Sewing Kit",
+    "ru": "Набор Для Шитья — разведчика"
+  },
+  {
+    "id": "scout_toolbox",
+    "kind": "utility",
+    "en": "Scout Toolbox",
+    "ru": "Ящик Инструментов — разведчика"
+  },
+  {
+    "id": "scout_radio",
+    "kind": "utility",
+    "en": "Scout Radio",
+    "ru": "Радиоприёмник — разведчика"
+  },
+  {
+    "id": "scout_binoculars",
+    "kind": "utility",
+    "en": "Scout Binoculars",
+    "ru": "Бинокль — разведчика"
+  },
+  {
+    "id": "scout_flare",
+    "kind": "utility",
+    "en": "Scout Flare",
+    "ru": "Сигнальная Ракета — разведчика"
+  },
+  {
+    "id": "scout_rope",
+    "kind": "utility",
+    "en": "Scout Rope",
+    "ru": "Верёвка — разведчика"
+  },
+  {
+    "id": "scout_snowshoes",
+    "kind": "utility",
+    "en": "Scout Snowshoes",
+    "ru": "Снегоступы — разведчика"
+  },
+  {
+    "id": "scout_water_filter",
+    "kind": "utility",
+    "en": "Scout Water Filter",
+    "ru": "Фильтр Для Воды — разведчика"
+  },
+  {
+    "id": "frostbitten_backpack",
+    "kind": "utility",
+    "en": "Frostbitten Backpack",
+    "ru": "Рюкзак — обледеневший"
+  },
+  {
+    "id": "frostbitten_compass",
+    "kind": "utility",
+    "en": "Frostbitten Compass",
+    "ru": "Компас — обледеневший"
+  },
+  {
+    "id": "frostbitten_lantern",
+    "kind": "utility",
+    "en": "Frostbitten Lantern",
+    "ru": "Фонарь — обледеневший"
+  },
+  {
+    "id": "frostbitten_canteen",
+    "kind": "utility",
+    "en": "Frostbitten Canteen",
+    "ru": "Фляга — обледеневший"
+  },
+  {
+    "id": "frostbitten_sleeping_bag",
+    "kind": "utility",
+    "en": "Frostbitten Sleeping Bag",
+    "ru": "Спальный Мешок — обледеневший"
+  },
+  {
+    "id": "frostbitten_fishing_kit",
+    "kind": "utility",
+    "en": "Frostbitten Fishing Kit",
+    "ru": "Набор Для Рыбалки — обледеневший"
+  },
+  {
+    "id": "frostbitten_sewing_kit",
+    "kind": "utility",
+    "en": "Frostbitten Sewing Kit",
+    "ru": "Набор Для Шитья — обледеневший"
+  },
+  {
+    "id": "frostbitten_toolbox",
+    "kind": "utility",
+    "en": "Frostbitten Toolbox",
+    "ru": "Ящик Инструментов — обледеневший"
+  },
+  {
+    "id": "frostbitten_radio",
+    "kind": "utility",
+    "en": "Frostbitten Radio",
+    "ru": "Радиоприёмник — обледеневший"
+  },
+  {
+    "id": "frostbitten_binoculars",
+    "kind": "utility",
+    "en": "Frostbitten Binoculars",
+    "ru": "Бинокль — обледеневший"
+  },
+  {
+    "id": "frostbitten_flare",
+    "kind": "utility",
+    "en": "Frostbitten Flare",
+    "ru": "Сигнальная Ракета — обледеневший"
+  },
+  {
+    "id": "frostbitten_rope",
+    "kind": "utility",
+    "en": "Frostbitten Rope",
+    "ru": "Верёвка — обледеневший"
+  },
+  {
+    "id": "frostbitten_snowshoes",
+    "kind": "utility",
+    "en": "Frostbitten Snowshoes",
+    "ru": "Снегоступы — обледеневший"
+  },
+  {
+    "id": "frostbitten_water_filter",
+    "kind": "utility",
+    "en": "Frostbitten Water Filter",
+    "ru": "Фильтр Для Воды — обледеневший"
+  },
+  {
+    "id": "improvised_backpack",
+    "kind": "utility",
+    "en": "Improvised Backpack",
+    "ru": "Рюкзак — переделанный"
+  },
+  {
+    "id": "improvised_compass",
+    "kind": "utility",
+    "en": "Improvised Compass",
+    "ru": "Компас — переделанный"
+  },
+  {
+    "id": "improvised_lantern",
+    "kind": "utility",
+    "en": "Improvised Lantern",
+    "ru": "Фонарь — переделанный"
+  },
+  {
+    "id": "improvised_canteen",
+    "kind": "utility",
+    "en": "Improvised Canteen",
+    "ru": "Фляга — переделанный"
+  },
+  {
+    "id": "improvised_sleeping_bag",
+    "kind": "utility",
+    "en": "Improvised Sleeping Bag",
+    "ru": "Спальный Мешок — переделанный"
+  },
+  {
+    "id": "improvised_fishing_kit",
+    "kind": "utility",
+    "en": "Improvised Fishing Kit",
+    "ru": "Набор Для Рыбалки — переделанный"
+  },
+  {
+    "id": "improvised_sewing_kit",
+    "kind": "utility",
+    "en": "Improvised Sewing Kit",
+    "ru": "Набор Для Шитья — переделанный"
+  },
+  {
+    "id": "improvised_toolbox",
+    "kind": "utility",
+    "en": "Improvised Toolbox",
+    "ru": "Ящик Инструментов — переделанный"
+  },
+  {
+    "id": "improvised_radio",
+    "kind": "utility",
+    "en": "Improvised Radio",
+    "ru": "Радиоприёмник — переделанный"
+  },
+  {
+    "id": "improvised_binoculars",
+    "kind": "utility",
+    "en": "Improvised Binoculars",
+    "ru": "Бинокль — переделанный"
+  },
+  {
+    "id": "improvised_flare",
+    "kind": "utility",
+    "en": "Improvised Flare",
+    "ru": "Сигнальная Ракета — переделанный"
+  },
+  {
+    "id": "improvised_rope",
+    "kind": "utility",
+    "en": "Improvised Rope",
+    "ru": "Верёвка — переделанный"
+  },
+  {
+    "id": "improvised_snowshoes",
+    "kind": "utility",
+    "en": "Improvised Snowshoes",
+    "ru": "Снегоступы — переделанный"
+  },
+  {
+    "id": "improvised_water_filter",
+    "kind": "utility",
+    "en": "Improvised Water Filter",
+    "ru": "Фильтр Для Воды — переделанный"
+  },
+  {
+    "id": "expedition_backpack",
+    "kind": "utility",
+    "en": "Expedition Backpack",
+    "ru": "Рюкзак — экспедиционный"
+  },
+  {
+    "id": "expedition_compass",
+    "kind": "utility",
+    "en": "Expedition Compass",
+    "ru": "Компас — экспедиционный"
+  },
+  {
+    "id": "expedition_lantern",
+    "kind": "utility",
+    "en": "Expedition Lantern",
+    "ru": "Фонарь — экспедиционный"
+  },
+  {
+    "id": "expedition_canteen",
+    "kind": "utility",
+    "en": "Expedition Canteen",
+    "ru": "Фляга — экспедиционный"
+  },
+  {
+    "id": "expedition_sleeping_bag",
+    "kind": "utility",
+    "en": "Expedition Sleeping Bag",
+    "ru": "Спальный Мешок — экспедиционный"
+  },
+  {
+    "id": "expedition_fishing_kit",
+    "kind": "utility",
+    "en": "Expedition Fishing Kit",
+    "ru": "Набор Для Рыбалки — экспедиционный"
+  },
+  {
+    "id": "expedition_sewing_kit",
+    "kind": "utility",
+    "en": "Expedition Sewing Kit",
+    "ru": "Набор Для Шитья — экспедиционный"
+  },
+  {
+    "id": "expedition_toolbox",
+    "kind": "utility",
+    "en": "Expedition Toolbox",
+    "ru": "Ящик Инструментов — экспедиционный"
+  },
+  {
+    "id": "expedition_radio",
+    "kind": "utility",
+    "en": "Expedition Radio",
+    "ru": "Радиоприёмник — экспедиционный"
+  },
+  {
+    "id": "expedition_binoculars",
+    "kind": "utility",
+    "en": "Expedition Binoculars",
+    "ru": "Бинокль — экспедиционный"
+  },
+  {
+    "id": "expedition_flare",
+    "kind": "utility",
+    "en": "Expedition Flare",
+    "ru": "Сигнальная Ракета — экспедиционный"
+  },
+  {
+    "id": "expedition_rope",
+    "kind": "utility",
+    "en": "Expedition Rope",
+    "ru": "Верёвка — экспедиционный"
+  },
+  {
+    "id": "expedition_snowshoes",
+    "kind": "utility",
+    "en": "Expedition Snowshoes",
+    "ru": "Снегоступы — экспедиционный"
+  },
+  {
+    "id": "expedition_water_filter",
+    "kind": "utility",
+    "en": "Expedition Water Filter",
+    "ru": "Фильтр Для Воды — экспедиционный"
+  },
+  {
+    "id": "plain_smoked_trout",
+    "kind": "food",
+    "en": "Plain Smoked Trout",
+    "ru": "Копчёная Форель (обычный)"
+  },
+  {
+    "id": "salted_smoked_trout",
+    "kind": "food",
+    "en": "Salted Smoked Trout",
+    "ru": "Копчёная Форель (солёный)"
+  },
+  {
+    "id": "peppered_smoked_trout",
+    "kind": "food",
+    "en": "Peppered Smoked Trout",
+    "ru": "Копчёная Форель (с перцем)"
+  },
+  {
+    "id": "smoked_smoked_trout",
+    "kind": "food",
+    "en": "Smoked Smoked Trout",
+    "ru": "Копчёная Форель (копчёный)"
+  },
+  {
+    "id": "dried_smoked_trout",
+    "kind": "food",
+    "en": "Dried Smoked Trout",
+    "ru": "Копчёная Форель (сушёный)"
+  },
+  {
+    "id": "spiced_smoked_trout",
+    "kind": "food",
+    "en": "Spiced Smoked Trout",
+    "ru": "Копчёная Форель (пряный)"
+  },
+  {
+    "id": "frozen_smoked_trout",
+    "kind": "food",
+    "en": "Frozen Smoked Trout",
+    "ru": "Копчёная Форель (замороженный)"
+  },
+  {
+    "id": "cured_smoked_trout",
+    "kind": "food",
+    "en": "Cured Smoked Trout",
+    "ru": "Копчёная Форель (вяленый)"
+  },
+  {
+    "id": "herbal_smoked_trout",
+    "kind": "food",
+    "en": "Herbal Smoked Trout",
+    "ru": "Копчёная Форель (с травами)"
+  },
+  {
+    "id": "rich_smoked_trout",
+    "kind": "food",
+    "en": "Rich Smoked Trout",
+    "ru": "Копчёная Форель (сытный)"
+  },
+  {
+    "id": "small_smoked_trout",
+    "kind": "food",
+    "en": "Small Smoked Trout",
+    "ru": "Копчёная Форель (маленький)"
+  },
+  {
+    "id": "large_smoked_trout",
+    "kind": "food",
+    "en": "Large Smoked Trout",
+    "ru": "Копчёная Форель (большой)"
+  },
+  {
+    "id": "homestyle_smoked_trout",
+    "kind": "food",
+    "en": "Homestyle Smoked Trout",
+    "ru": "Копчёная Форель (домашний)"
+  },
+  {
+    "id": "winter_smoked_trout",
+    "kind": "food",
+    "en": "Winter Smoked Trout",
+    "ru": "Копчёная Форель (зимний)"
+  },
+  {
+    "id": "plain_dried_meat",
+    "kind": "food",
+    "en": "Plain Dried Meat",
+    "ru": "Вяленое Мясо (обычный)"
+  },
+  {
+    "id": "salted_dried_meat",
+    "kind": "food",
+    "en": "Salted Dried Meat",
+    "ru": "Вяленое Мясо (солёный)"
+  },
+  {
+    "id": "peppered_dried_meat",
+    "kind": "food",
+    "en": "Peppered Dried Meat",
+    "ru": "Вяленое Мясо (с перцем)"
+  },
+  {
+    "id": "smoked_dried_meat",
+    "kind": "food",
+    "en": "Smoked Dried Meat",
+    "ru": "Вяленое Мясо (копчёный)"
+  },
+  {
+    "id": "dried_dried_meat",
+    "kind": "food",
+    "en": "Dried Dried Meat",
+    "ru": "Вяленое Мясо (сушёный)"
+  },
+  {
+    "id": "spiced_dried_meat",
+    "kind": "food",
+    "en": "Spiced Dried Meat",
+    "ru": "Вяленое Мясо (пряный)"
+  },
+  {
+    "id": "frozen_dried_meat",
+    "kind": "food",
+    "en": "Frozen Dried Meat",
+    "ru": "Вяленое Мясо (замороженный)"
+  },
+  {
+    "id": "cured_dried_meat",
+    "kind": "food",
+    "en": "Cured Dried Meat",
+    "ru": "Вяленое Мясо (вяленый)"
+  },
+  {
+    "id": "herbal_dried_meat",
+    "kind": "food",
+    "en": "Herbal Dried Meat",
+    "ru": "Вяленое Мясо (с травами)"
+  },
+  {
+    "id": "rich_dried_meat",
+    "kind": "food",
+    "en": "Rich Dried Meat",
+    "ru": "Вяленое Мясо (сытный)"
+  },
+  {
+    "id": "small_dried_meat",
+    "kind": "food",
+    "en": "Small Dried Meat",
+    "ru": "Вяленое Мясо (маленький)"
+  },
+  {
+    "id": "large_dried_meat",
+    "kind": "food",
+    "en": "Large Dried Meat",
+    "ru": "Вяленое Мясо (большой)"
+  },
+  {
+    "id": "homestyle_dried_meat",
+    "kind": "food",
+    "en": "Homestyle Dried Meat",
+    "ru": "Вяленое Мясо (домашний)"
+  },
+  {
+    "id": "winter_dried_meat",
+    "kind": "food",
+    "en": "Winter Dried Meat",
+    "ru": "Вяленое Мясо (зимний)"
+  },
+  {
+    "id": "plain_bean_stew",
+    "kind": "food",
+    "en": "Plain Bean Stew",
+    "ru": "Фасолевое Рагу (обычный)"
+  },
+  {
+    "id": "salted_bean_stew",
+    "kind": "food",
+    "en": "Salted Bean Stew",
+    "ru": "Фасолевое Рагу (солёный)"
+  },
+  {
+    "id": "peppered_bean_stew",
+    "kind": "food",
+    "en": "Peppered Bean Stew",
+    "ru": "Фасолевое Рагу (с перцем)"
+  },
+  {
+    "id": "smoked_bean_stew",
+    "kind": "food",
+    "en": "Smoked Bean Stew",
+    "ru": "Фасолевое Рагу (копчёный)"
+  },
+  {
+    "id": "dried_bean_stew",
+    "kind": "food",
+    "en": "Dried Bean Stew",
+    "ru": "Фасолевое Рагу (сушёный)"
+  },
+  {
+    "id": "spiced_bean_stew",
+    "kind": "food",
+    "en": "Spiced Bean Stew",
+    "ru": "Фасолевое Рагу (пряный)"
+  },
+  {
+    "id": "frozen_bean_stew",
+    "kind": "food",
+    "en": "Frozen Bean Stew",
+    "ru": "Фасолевое Рагу (замороженный)"
+  },
+  {
+    "id": "cured_bean_stew",
+    "kind": "food",
+    "en": "Cured Bean Stew",
+    "ru": "Фасолевое Рагу (вяленый)"
+  },
+  {
+    "id": "herbal_bean_stew",
+    "kind": "food",
+    "en": "Herbal Bean Stew",
+    "ru": "Фасолевое Рагу (с травами)"
+  },
+  {
+    "id": "rich_bean_stew",
+    "kind": "food",
+    "en": "Rich Bean Stew",
+    "ru": "Фасолевое Рагу (сытный)"
+  },
+  {
+    "id": "small_bean_stew",
+    "kind": "food",
+    "en": "Small Bean Stew",
+    "ru": "Фасолевое Рагу (маленький)"
+  },
+  {
+    "id": "large_bean_stew",
+    "kind": "food",
+    "en": "Large Bean Stew",
+    "ru": "Фасолевое Рагу (большой)"
+  },
+  {
+    "id": "homestyle_bean_stew",
+    "kind": "food",
+    "en": "Homestyle Bean Stew",
+    "ru": "Фасолевое Рагу (домашний)"
+  },
+  {
+    "id": "winter_bean_stew",
+    "kind": "food",
+    "en": "Winter Bean Stew",
+    "ru": "Фасолевое Рагу (зимний)"
+  },
+  {
+    "id": "plain_root_soup",
+    "kind": "food",
+    "en": "Plain Root Soup",
+    "ru": "Суп Из Кореньев (обычный)"
+  },
+  {
+    "id": "salted_root_soup",
+    "kind": "food",
+    "en": "Salted Root Soup",
+    "ru": "Суп Из Кореньев (солёный)"
+  },
+  {
+    "id": "peppered_root_soup",
+    "kind": "food",
+    "en": "Peppered Root Soup",
+    "ru": "Суп Из Кореньев (с перцем)"
+  },
+  {
+    "id": "smoked_root_soup",
+    "kind": "food",
+    "en": "Smoked Root Soup",
+    "ru": "Суп Из Кореньев (копчёный)"
+  },
+  {
+    "id": "dried_root_soup",
+    "kind": "food",
+    "en": "Dried Root Soup",
+    "ru": "Суп Из Кореньев (сушёный)"
+  },
+  {
+    "id": "spiced_root_soup",
+    "kind": "food",
+    "en": "Spiced Root Soup",
+    "ru": "Суп Из Кореньев (пряный)"
+  },
+  {
+    "id": "frozen_root_soup",
+    "kind": "food",
+    "en": "Frozen Root Soup",
+    "ru": "Суп Из Кореньев (замороженный)"
+  },
+  {
+    "id": "cured_root_soup",
+    "kind": "food",
+    "en": "Cured Root Soup",
+    "ru": "Суп Из Кореньев (вяленый)"
+  },
+  {
+    "id": "herbal_root_soup",
+    "kind": "food",
+    "en": "Herbal Root Soup",
+    "ru": "Суп Из Кореньев (с травами)"
+  },
+  {
+    "id": "rich_root_soup",
+    "kind": "food",
+    "en": "Rich Root Soup",
+    "ru": "Суп Из Кореньев (сытный)"
+  },
+  {
+    "id": "small_root_soup",
+    "kind": "food",
+    "en": "Small Root Soup",
+    "ru": "Суп Из Кореньев (маленький)"
+  },
+  {
+    "id": "large_root_soup",
+    "kind": "food",
+    "en": "Large Root Soup",
+    "ru": "Суп Из Кореньев (большой)"
+  },
+  {
+    "id": "homestyle_root_soup",
+    "kind": "food",
+    "en": "Homestyle Root Soup",
+    "ru": "Суп Из Кореньев (домашний)"
+  },
+  {
+    "id": "winter_root_soup",
+    "kind": "food",
+    "en": "Winter Root Soup",
+    "ru": "Суп Из Кореньев (зимний)"
+  },
+  {
+    "id": "plain_berry_pie",
+    "kind": "food",
+    "en": "Plain Berry Pie",
+    "ru": "Пирог С Ягодами (обычный)"
+  },
+  {
+    "id": "salted_berry_pie",
+    "kind": "food",
+    "en": "Salted Berry Pie",
+    "ru": "Пирог С Ягодами (солёный)"
+  },
+  {
+    "id": "peppered_berry_pie",
+    "kind": "food",
+    "en": "Peppered Berry Pie",
+    "ru": "Пирог С Ягодами (с перцем)"
+  },
+  {
+    "id": "smoked_berry_pie",
+    "kind": "food",
+    "en": "Smoked Berry Pie",
+    "ru": "Пирог С Ягодами (копчёный)"
+  },
+  {
+    "id": "dried_berry_pie",
+    "kind": "food",
+    "en": "Dried Berry Pie",
+    "ru": "Пирог С Ягодами (сушёный)"
+  },
+  {
+    "id": "spiced_berry_pie",
+    "kind": "food",
+    "en": "Spiced Berry Pie",
+    "ru": "Пирог С Ягодами (пряный)"
+  },
+  {
+    "id": "frozen_berry_pie",
+    "kind": "food",
+    "en": "Frozen Berry Pie",
+    "ru": "Пирог С Ягодами (замороженный)"
+  },
+  {
+    "id": "cured_berry_pie",
+    "kind": "food",
+    "en": "Cured Berry Pie",
+    "ru": "Пирог С Ягодами (вяленый)"
+  },
+  {
+    "id": "herbal_berry_pie",
+    "kind": "food",
+    "en": "Herbal Berry Pie",
+    "ru": "Пирог С Ягодами (с травами)"
+  },
+  {
+    "id": "rich_berry_pie",
+    "kind": "food",
+    "en": "Rich Berry Pie",
+    "ru": "Пирог С Ягодами (сытный)"
+  },
+  {
+    "id": "small_berry_pie",
+    "kind": "food",
+    "en": "Small Berry Pie",
+    "ru": "Пирог С Ягодами (маленький)"
+  },
+  {
+    "id": "large_berry_pie",
+    "kind": "food",
+    "en": "Large Berry Pie",
+    "ru": "Пирог С Ягодами (большой)"
+  },
+  {
+    "id": "homestyle_berry_pie",
+    "kind": "food",
+    "en": "Homestyle Berry Pie",
+    "ru": "Пирог С Ягодами (домашний)"
+  },
+  {
+    "id": "winter_berry_pie",
+    "kind": "food",
+    "en": "Winter Berry Pie",
+    "ru": "Пирог С Ягодами (зимний)"
+  },
+  {
+    "id": "plain_oat_bread",
+    "kind": "food",
+    "en": "Plain Oat Bread",
+    "ru": "Овсяный Хлеб (обычный)"
+  },
+  {
+    "id": "salted_oat_bread",
+    "kind": "food",
+    "en": "Salted Oat Bread",
+    "ru": "Овсяный Хлеб (солёный)"
+  },
+  {
+    "id": "peppered_oat_bread",
+    "kind": "food",
+    "en": "Peppered Oat Bread",
+    "ru": "Овсяный Хлеб (с перцем)"
+  },
+  {
+    "id": "smoked_oat_bread",
+    "kind": "food",
+    "en": "Smoked Oat Bread",
+    "ru": "Овсяный Хлеб (копчёный)"
+  },
+  {
+    "id": "dried_oat_bread",
+    "kind": "food",
+    "en": "Dried Oat Bread",
+    "ru": "Овсяный Хлеб (сушёный)"
+  },
+  {
+    "id": "spiced_oat_bread",
+    "kind": "food",
+    "en": "Spiced Oat Bread",
+    "ru": "Овсяный Хлеб (пряный)"
+  },
+  {
+    "id": "frozen_oat_bread",
+    "kind": "food",
+    "en": "Frozen Oat Bread",
+    "ru": "Овсяный Хлеб (замороженный)"
+  },
+  {
+    "id": "cured_oat_bread",
+    "kind": "food",
+    "en": "Cured Oat Bread",
+    "ru": "Овсяный Хлеб (вяленый)"
+  },
+  {
+    "id": "herbal_oat_bread",
+    "kind": "food",
+    "en": "Herbal Oat Bread",
+    "ru": "Овсяный Хлеб (с травами)"
+  },
+  {
+    "id": "rich_oat_bread",
+    "kind": "food",
+    "en": "Rich Oat Bread",
+    "ru": "Овсяный Хлеб (сытный)"
+  },
+  {
+    "id": "small_oat_bread",
+    "kind": "food",
+    "en": "Small Oat Bread",
+    "ru": "Овсяный Хлеб (маленький)"
+  },
+  {
+    "id": "large_oat_bread",
+    "kind": "food",
+    "en": "Large Oat Bread",
+    "ru": "Овсяный Хлеб (большой)"
+  },
+  {
+    "id": "homestyle_oat_bread",
+    "kind": "food",
+    "en": "Homestyle Oat Bread",
+    "ru": "Овсяный Хлеб (домашний)"
+  },
+  {
+    "id": "winter_oat_bread",
+    "kind": "food",
+    "en": "Winter Oat Bread",
+    "ru": "Овсяный Хлеб (зимний)"
+  },
+  {
+    "id": "plain_mushroom_porridge",
+    "kind": "food",
+    "en": "Plain Mushroom Porridge",
+    "ru": "Грибная Каша (обычный)"
+  },
+  {
+    "id": "salted_mushroom_porridge",
+    "kind": "food",
+    "en": "Salted Mushroom Porridge",
+    "ru": "Грибная Каша (солёный)"
+  },
+  {
+    "id": "peppered_mushroom_porridge",
+    "kind": "food",
+    "en": "Peppered Mushroom Porridge",
+    "ru": "Грибная Каша (с перцем)"
+  },
+  {
+    "id": "smoked_mushroom_porridge",
+    "kind": "food",
+    "en": "Smoked Mushroom Porridge",
+    "ru": "Грибная Каша (копчёный)"
+  },
+  {
+    "id": "dried_mushroom_porridge",
+    "kind": "food",
+    "en": "Dried Mushroom Porridge",
+    "ru": "Грибная Каша (сушёный)"
+  },
+  {
+    "id": "spiced_mushroom_porridge",
+    "kind": "food",
+    "en": "Spiced Mushroom Porridge",
+    "ru": "Грибная Каша (пряный)"
+  },
+  {
+    "id": "frozen_mushroom_porridge",
+    "kind": "food",
+    "en": "Frozen Mushroom Porridge",
+    "ru": "Грибная Каша (замороженный)"
+  },
+  {
+    "id": "cured_mushroom_porridge",
+    "kind": "food",
+    "en": "Cured Mushroom Porridge",
+    "ru": "Грибная Каша (вяленый)"
+  },
+  {
+    "id": "herbal_mushroom_porridge",
+    "kind": "food",
+    "en": "Herbal Mushroom Porridge",
+    "ru": "Грибная Каша (с травами)"
+  },
+  {
+    "id": "rich_mushroom_porridge",
+    "kind": "food",
+    "en": "Rich Mushroom Porridge",
+    "ru": "Грибная Каша (сытный)"
+  },
+  {
+    "id": "small_mushroom_porridge",
+    "kind": "food",
+    "en": "Small Mushroom Porridge",
+    "ru": "Грибная Каша (маленький)"
+  },
+  {
+    "id": "large_mushroom_porridge",
+    "kind": "food",
+    "en": "Large Mushroom Porridge",
+    "ru": "Грибная Каша (большой)"
+  },
+  {
+    "id": "homestyle_mushroom_porridge",
+    "kind": "food",
+    "en": "Homestyle Mushroom Porridge",
+    "ru": "Грибная Каша (домашний)"
+  },
+  {
+    "id": "winter_mushroom_porridge",
+    "kind": "food",
+    "en": "Winter Mushroom Porridge",
+    "ru": "Грибная Каша (зимний)"
+  },
+  {
+    "id": "plain_fish_chowder",
+    "kind": "food",
+    "en": "Plain Fish Chowder",
+    "ru": "Рыбная Похлёбка (обычный)"
+  },
+  {
+    "id": "salted_fish_chowder",
+    "kind": "food",
+    "en": "Salted Fish Chowder",
+    "ru": "Рыбная Похлёбка (солёный)"
+  },
+  {
+    "id": "peppered_fish_chowder",
+    "kind": "food",
+    "en": "Peppered Fish Chowder",
+    "ru": "Рыбная Похлёбка (с перцем)"
+  },
+  {
+    "id": "smoked_fish_chowder",
+    "kind": "food",
+    "en": "Smoked Fish Chowder",
+    "ru": "Рыбная Похлёбка (копчёный)"
+  },
+  {
+    "id": "dried_fish_chowder",
+    "kind": "food",
+    "en": "Dried Fish Chowder",
+    "ru": "Рыбная Похлёбка (сушёный)"
+  },
+  {
+    "id": "spiced_fish_chowder",
+    "kind": "food",
+    "en": "Spiced Fish Chowder",
+    "ru": "Рыбная Похлёбка (пряный)"
+  },
+  {
+    "id": "frozen_fish_chowder",
+    "kind": "food",
+    "en": "Frozen Fish Chowder",
+    "ru": "Рыбная Похлёбка (замороженный)"
+  },
+  {
+    "id": "cured_fish_chowder",
+    "kind": "food",
+    "en": "Cured Fish Chowder",
+    "ru": "Рыбная Похлёбка (вяленый)"
+  },
+  {
+    "id": "herbal_fish_chowder",
+    "kind": "food",
+    "en": "Herbal Fish Chowder",
+    "ru": "Рыбная Похлёбка (с травами)"
+  },
+  {
+    "id": "rich_fish_chowder",
+    "kind": "food",
+    "en": "Rich Fish Chowder",
+    "ru": "Рыбная Похлёбка (сытный)"
+  },
+  {
+    "id": "small_fish_chowder",
+    "kind": "food",
+    "en": "Small Fish Chowder",
+    "ru": "Рыбная Похлёбка (маленький)"
+  },
+  {
+    "id": "large_fish_chowder",
+    "kind": "food",
+    "en": "Large Fish Chowder",
+    "ru": "Рыбная Похлёбка (большой)"
+  },
+  {
+    "id": "homestyle_fish_chowder",
+    "kind": "food",
+    "en": "Homestyle Fish Chowder",
+    "ru": "Рыбная Похлёбка (домашний)"
+  },
+  {
+    "id": "winter_fish_chowder",
+    "kind": "food",
+    "en": "Winter Fish Chowder",
+    "ru": "Рыбная Похлёбка (зимний)"
+  },
+  {
+    "id": "plain_venison_roast",
+    "kind": "food",
+    "en": "Plain Venison Roast",
+    "ru": "Жаркое Из Оленины (обычный)"
+  },
+  {
+    "id": "salted_venison_roast",
+    "kind": "food",
+    "en": "Salted Venison Roast",
+    "ru": "Жаркое Из Оленины (солёный)"
+  },
+  {
+    "id": "peppered_venison_roast",
+    "kind": "food",
+    "en": "Peppered Venison Roast",
+    "ru": "Жаркое Из Оленины (с перцем)"
+  },
+  {
+    "id": "smoked_venison_roast",
+    "kind": "food",
+    "en": "Smoked Venison Roast",
+    "ru": "Жаркое Из Оленины (копчёный)"
+  },
+  {
+    "id": "dried_venison_roast",
+    "kind": "food",
+    "en": "Dried Venison Roast",
+    "ru": "Жаркое Из Оленины (сушёный)"
+  },
+  {
+    "id": "spiced_venison_roast",
+    "kind": "food",
+    "en": "Spiced Venison Roast",
+    "ru": "Жаркое Из Оленины (пряный)"
+  },
+  {
+    "id": "frozen_venison_roast",
+    "kind": "food",
+    "en": "Frozen Venison Roast",
+    "ru": "Жаркое Из Оленины (замороженный)"
+  },
+  {
+    "id": "cured_venison_roast",
+    "kind": "food",
+    "en": "Cured Venison Roast",
+    "ru": "Жаркое Из Оленины (вяленый)"
+  },
+  {
+    "id": "herbal_venison_roast",
+    "kind": "food",
+    "en": "Herbal Venison Roast",
+    "ru": "Жаркое Из Оленины (с травами)"
+  },
+  {
+    "id": "rich_venison_roast",
+    "kind": "food",
+    "en": "Rich Venison Roast",
+    "ru": "Жаркое Из Оленины (сытный)"
+  },
+  {
+    "id": "small_venison_roast",
+    "kind": "food",
+    "en": "Small Venison Roast",
+    "ru": "Жаркое Из Оленины (маленький)"
+  },
+  {
+    "id": "large_venison_roast",
+    "kind": "food",
+    "en": "Large Venison Roast",
+    "ru": "Жаркое Из Оленины (большой)"
+  },
+  {
+    "id": "homestyle_venison_roast",
+    "kind": "food",
+    "en": "Homestyle Venison Roast",
+    "ru": "Жаркое Из Оленины (домашний)"
+  },
+  {
+    "id": "winter_venison_roast",
+    "kind": "food",
+    "en": "Winter Venison Roast",
+    "ru": "Жаркое Из Оленины (зимний)"
+  },
+  {
+    "id": "plain_potato_hash",
+    "kind": "food",
+    "en": "Plain Potato Hash",
+    "ru": "Картофельная Запеканка (обычный)"
+  },
+  {
+    "id": "salted_potato_hash",
+    "kind": "food",
+    "en": "Salted Potato Hash",
+    "ru": "Картофельная Запеканка (солёный)"
+  },
+  {
+    "id": "peppered_potato_hash",
+    "kind": "food",
+    "en": "Peppered Potato Hash",
+    "ru": "Картофельная Запеканка (с перцем)"
+  },
+  {
+    "id": "smoked_potato_hash",
+    "kind": "food",
+    "en": "Smoked Potato Hash",
+    "ru": "Картофельная Запеканка (копчёный)"
+  },
+  {
+    "id": "dried_potato_hash",
+    "kind": "food",
+    "en": "Dried Potato Hash",
+    "ru": "Картофельная Запеканка (сушёный)"
+  },
+  {
+    "id": "spiced_potato_hash",
+    "kind": "food",
+    "en": "Spiced Potato Hash",
+    "ru": "Картофельная Запеканка (пряный)"
+  },
+  {
+    "id": "frozen_potato_hash",
+    "kind": "food",
+    "en": "Frozen Potato Hash",
+    "ru": "Картофельная Запеканка (замороженный)"
+  },
+  {
+    "id": "cured_potato_hash",
+    "kind": "food",
+    "en": "Cured Potato Hash",
+    "ru": "Картофельная Запеканка (вяленый)"
+  },
+  {
+    "id": "herbal_potato_hash",
+    "kind": "food",
+    "en": "Herbal Potato Hash",
+    "ru": "Картофельная Запеканка (с травами)"
+  },
+  {
+    "id": "rich_potato_hash",
+    "kind": "food",
+    "en": "Rich Potato Hash",
+    "ru": "Картофельная Запеканка (сытный)"
+  },
+  {
+    "id": "small_potato_hash",
+    "kind": "food",
+    "en": "Small Potato Hash",
+    "ru": "Картофельная Запеканка (маленький)"
+  },
+  {
+    "id": "large_potato_hash",
+    "kind": "food",
+    "en": "Large Potato Hash",
+    "ru": "Картофельная Запеканка (большой)"
+  },
+  {
+    "id": "homestyle_potato_hash",
+    "kind": "food",
+    "en": "Homestyle Potato Hash",
+    "ru": "Картофельная Запеканка (домашний)"
+  },
+  {
+    "id": "winter_potato_hash",
+    "kind": "food",
+    "en": "Winter Potato Hash",
+    "ru": "Картофельная Запеканка (зимний)"
+  },
+  {
+    "id": "plain_herbal_biscuit",
+    "kind": "food",
+    "en": "Plain Herbal Biscuit",
+    "ru": "Травяное Печенье (обычный)"
+  },
+  {
+    "id": "salted_herbal_biscuit",
+    "kind": "food",
+    "en": "Salted Herbal Biscuit",
+    "ru": "Травяное Печенье (солёный)"
+  },
+  {
+    "id": "peppered_herbal_biscuit",
+    "kind": "food",
+    "en": "Peppered Herbal Biscuit",
+    "ru": "Травяное Печенье (с перцем)"
+  },
+  {
+    "id": "smoked_herbal_biscuit",
+    "kind": "food",
+    "en": "Smoked Herbal Biscuit",
+    "ru": "Травяное Печенье (копчёный)"
+  },
+  {
+    "id": "dried_herbal_biscuit",
+    "kind": "food",
+    "en": "Dried Herbal Biscuit",
+    "ru": "Травяное Печенье (сушёный)"
+  },
+  {
+    "id": "spiced_herbal_biscuit",
+    "kind": "food",
+    "en": "Spiced Herbal Biscuit",
+    "ru": "Травяное Печенье (пряный)"
+  },
+  {
+    "id": "frozen_herbal_biscuit",
+    "kind": "food",
+    "en": "Frozen Herbal Biscuit",
+    "ru": "Травяное Печенье (замороженный)"
+  },
+  {
+    "id": "cured_herbal_biscuit",
+    "kind": "food",
+    "en": "Cured Herbal Biscuit",
+    "ru": "Травяное Печенье (вяленый)"
+  },
+  {
+    "id": "herbal_herbal_biscuit",
+    "kind": "food",
+    "en": "Herbal Herbal Biscuit",
+    "ru": "Травяное Печенье (с травами)"
+  },
+  {
+    "id": "rich_herbal_biscuit",
+    "kind": "food",
+    "en": "Rich Herbal Biscuit",
+    "ru": "Травяное Печенье (сытный)"
+  },
+  {
+    "id": "small_herbal_biscuit",
+    "kind": "food",
+    "en": "Small Herbal Biscuit",
+    "ru": "Травяное Печенье (маленький)"
+  },
+  {
+    "id": "large_herbal_biscuit",
+    "kind": "food",
+    "en": "Large Herbal Biscuit",
+    "ru": "Травяное Печенье (большой)"
+  },
+  {
+    "id": "homestyle_herbal_biscuit",
+    "kind": "food",
+    "en": "Homestyle Herbal Biscuit",
+    "ru": "Травяное Печенье (домашний)"
+  },
+  {
+    "id": "winter_herbal_biscuit",
+    "kind": "food",
+    "en": "Winter Herbal Biscuit",
+    "ru": "Травяное Печенье (зимний)"
+  },
+  {
+    "id": "plain_canned_sardines",
+    "kind": "food",
+    "en": "Plain Canned Sardines",
+    "ru": "Сардины (обычный)"
+  },
+  {
+    "id": "salted_canned_sardines",
+    "kind": "food",
+    "en": "Salted Canned Sardines",
+    "ru": "Сардины (солёный)"
+  },
+  {
+    "id": "peppered_canned_sardines",
+    "kind": "food",
+    "en": "Peppered Canned Sardines",
+    "ru": "Сардины (с перцем)"
+  },
+  {
+    "id": "smoked_canned_sardines",
+    "kind": "food",
+    "en": "Smoked Canned Sardines",
+    "ru": "Сардины (копчёный)"
+  },
+  {
+    "id": "dried_canned_sardines",
+    "kind": "food",
+    "en": "Dried Canned Sardines",
+    "ru": "Сардины (сушёный)"
+  },
+  {
+    "id": "spiced_canned_sardines",
+    "kind": "food",
+    "en": "Spiced Canned Sardines",
+    "ru": "Сардины (пряный)"
+  },
+  {
+    "id": "frozen_canned_sardines",
+    "kind": "food",
+    "en": "Frozen Canned Sardines",
+    "ru": "Сардины (замороженный)"
+  },
+  {
+    "id": "cured_canned_sardines",
+    "kind": "food",
+    "en": "Cured Canned Sardines",
+    "ru": "Сардины (вяленый)"
+  },
+  {
+    "id": "herbal_canned_sardines",
+    "kind": "food",
+    "en": "Herbal Canned Sardines",
+    "ru": "Сардины (с травами)"
+  },
+  {
+    "id": "rich_canned_sardines",
+    "kind": "food",
+    "en": "Rich Canned Sardines",
+    "ru": "Сардины (сытный)"
+  },
+  {
+    "id": "small_canned_sardines",
+    "kind": "food",
+    "en": "Small Canned Sardines",
+    "ru": "Сардины (маленький)"
+  },
+  {
+    "id": "large_canned_sardines",
+    "kind": "food",
+    "en": "Large Canned Sardines",
+    "ru": "Сардины (большой)"
+  },
+  {
+    "id": "homestyle_canned_sardines",
+    "kind": "food",
+    "en": "Homestyle Canned Sardines",
+    "ru": "Сардины (домашний)"
+  },
+  {
+    "id": "winter_canned_sardines",
+    "kind": "food",
+    "en": "Winter Canned Sardines",
+    "ru": "Сардины (зимний)"
+  },
+  {
+    "id": "plain_snowberry_jam",
+    "kind": "food",
+    "en": "Plain Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (обычный)"
+  },
+  {
+    "id": "salted_snowberry_jam",
+    "kind": "food",
+    "en": "Salted Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (солёный)"
+  },
+  {
+    "id": "peppered_snowberry_jam",
+    "kind": "food",
+    "en": "Peppered Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (с перцем)"
+  },
+  {
+    "id": "smoked_snowberry_jam",
+    "kind": "food",
+    "en": "Smoked Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (копчёный)"
+  },
+  {
+    "id": "dried_snowberry_jam",
+    "kind": "food",
+    "en": "Dried Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (сушёный)"
+  },
+  {
+    "id": "spiced_snowberry_jam",
+    "kind": "food",
+    "en": "Spiced Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (пряный)"
+  },
+  {
+    "id": "frozen_snowberry_jam",
+    "kind": "food",
+    "en": "Frozen Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (замороженный)"
+  },
+  {
+    "id": "cured_snowberry_jam",
+    "kind": "food",
+    "en": "Cured Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (вяленый)"
+  },
+  {
+    "id": "herbal_snowberry_jam",
+    "kind": "food",
+    "en": "Herbal Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (с травами)"
+  },
+  {
+    "id": "rich_snowberry_jam",
+    "kind": "food",
+    "en": "Rich Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (сытный)"
+  },
+  {
+    "id": "small_snowberry_jam",
+    "kind": "food",
+    "en": "Small Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (маленький)"
+  },
+  {
+    "id": "large_snowberry_jam",
+    "kind": "food",
+    "en": "Large Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (большой)"
+  },
+  {
+    "id": "homestyle_snowberry_jam",
+    "kind": "food",
+    "en": "Homestyle Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (домашний)"
+  },
+  {
+    "id": "winter_snowberry_jam",
+    "kind": "food",
+    "en": "Winter Snowberry Jam",
+    "ru": "Варенье Из Снежных Ягод (зимний)"
+  },
+  {
+    "id": "plain_pine_needle_tea",
+    "kind": "food",
+    "en": "Plain Pine Needle Tea",
+    "ru": "Чай Из Хвои (обычный)"
+  },
+  {
+    "id": "salted_pine_needle_tea",
+    "kind": "food",
+    "en": "Salted Pine Needle Tea",
+    "ru": "Чай Из Хвои (солёный)"
+  },
+  {
+    "id": "peppered_pine_needle_tea",
+    "kind": "food",
+    "en": "Peppered Pine Needle Tea",
+    "ru": "Чай Из Хвои (с перцем)"
+  },
+  {
+    "id": "smoked_pine_needle_tea",
+    "kind": "food",
+    "en": "Smoked Pine Needle Tea",
+    "ru": "Чай Из Хвои (копчёный)"
+  },
+  {
+    "id": "dried_pine_needle_tea",
+    "kind": "food",
+    "en": "Dried Pine Needle Tea",
+    "ru": "Чай Из Хвои (сушёный)"
+  },
+  {
+    "id": "spiced_pine_needle_tea",
+    "kind": "food",
+    "en": "Spiced Pine Needle Tea",
+    "ru": "Чай Из Хвои (пряный)"
+  },
+  {
+    "id": "frozen_pine_needle_tea",
+    "kind": "food",
+    "en": "Frozen Pine Needle Tea",
+    "ru": "Чай Из Хвои (замороженный)"
+  },
+  {
+    "id": "cured_pine_needle_tea",
+    "kind": "food",
+    "en": "Cured Pine Needle Tea",
+    "ru": "Чай Из Хвои (вяленый)"
+  },
+  {
+    "id": "herbal_pine_needle_tea",
+    "kind": "food",
+    "en": "Herbal Pine Needle Tea",
+    "ru": "Чай Из Хвои (с травами)"
+  },
+  {
+    "id": "rich_pine_needle_tea",
+    "kind": "food",
+    "en": "Rich Pine Needle Tea",
+    "ru": "Чай Из Хвои (сытный)"
+  },
+  {
+    "id": "small_pine_needle_tea",
+    "kind": "food",
+    "en": "Small Pine Needle Tea",
+    "ru": "Чай Из Хвои (маленький)"
+  },
+  {
+    "id": "large_pine_needle_tea",
+    "kind": "food",
+    "en": "Large Pine Needle Tea",
+    "ru": "Чай Из Хвои (большой)"
+  },
+  {
+    "id": "homestyle_pine_needle_tea",
+    "kind": "food",
+    "en": "Homestyle Pine Needle Tea",
+    "ru": "Чай Из Хвои (домашний)"
+  },
+  {
+    "id": "winter_pine_needle_tea",
+    "kind": "food",
+    "en": "Winter Pine Needle Tea",
+    "ru": "Чай Из Хвои (зимний)"
+  },
+  {
+    "id": "plain_salted_pork",
+    "kind": "food",
+    "en": "Plain Salted Pork",
+    "ru": "Солёная Свинина (обычный)"
+  },
+  {
+    "id": "salted_salted_pork",
+    "kind": "food",
+    "en": "Salted Salted Pork",
+    "ru": "Солёная Свинина (солёный)"
+  },
+  {
+    "id": "peppered_salted_pork",
+    "kind": "food",
+    "en": "Peppered Salted Pork",
+    "ru": "Солёная Свинина (с перцем)"
+  },
+  {
+    "id": "smoked_salted_pork",
+    "kind": "food",
+    "en": "Smoked Salted Pork",
+    "ru": "Солёная Свинина (копчёный)"
+  },
+  {
+    "id": "dried_salted_pork",
+    "kind": "food",
+    "en": "Dried Salted Pork",
+    "ru": "Солёная Свинина (сушёный)"
+  },
+  {
+    "id": "spiced_salted_pork",
+    "kind": "food",
+    "en": "Spiced Salted Pork",
+    "ru": "Солёная Свинина (пряный)"
+  },
+  {
+    "id": "frozen_salted_pork",
+    "kind": "food",
+    "en": "Frozen Salted Pork",
+    "ru": "Солёная Свинина (замороженный)"
+  },
+  {
+    "id": "cured_salted_pork",
+    "kind": "food",
+    "en": "Cured Salted Pork",
+    "ru": "Солёная Свинина (вяленый)"
+  },
+  {
+    "id": "herbal_salted_pork",
+    "kind": "food",
+    "en": "Herbal Salted Pork",
+    "ru": "Солёная Свинина (с травами)"
+  },
+  {
+    "id": "rich_salted_pork",
+    "kind": "food",
+    "en": "Rich Salted Pork",
+    "ru": "Солёная Свинина (сытный)"
+  },
+  {
+    "id": "small_salted_pork",
+    "kind": "food",
+    "en": "Small Salted Pork",
+    "ru": "Солёная Свинина (маленький)"
+  },
+  {
+    "id": "large_salted_pork",
+    "kind": "food",
+    "en": "Large Salted Pork",
+    "ru": "Солёная Свинина (большой)"
+  },
+  {
+    "id": "homestyle_salted_pork",
+    "kind": "food",
+    "en": "Homestyle Salted Pork",
+    "ru": "Солёная Свинина (домашний)"
+  },
+  {
+    "id": "winter_salted_pork",
+    "kind": "food",
+    "en": "Winter Salted Pork",
+    "ru": "Солёная Свинина (зимний)"
+  },
+  {
+    "id": "plain_wild_greens_salad",
+    "kind": "food",
+    "en": "Plain Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (обычный)"
+  },
+  {
+    "id": "salted_wild_greens_salad",
+    "kind": "food",
+    "en": "Salted Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (солёный)"
+  },
+  {
+    "id": "peppered_wild_greens_salad",
+    "kind": "food",
+    "en": "Peppered Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (с перцем)"
+  },
+  {
+    "id": "smoked_wild_greens_salad",
+    "kind": "food",
+    "en": "Smoked Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (копчёный)"
+  },
+  {
+    "id": "dried_wild_greens_salad",
+    "kind": "food",
+    "en": "Dried Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (сушёный)"
+  },
+  {
+    "id": "spiced_wild_greens_salad",
+    "kind": "food",
+    "en": "Spiced Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (пряный)"
+  },
+  {
+    "id": "frozen_wild_greens_salad",
+    "kind": "food",
+    "en": "Frozen Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (замороженный)"
+  },
+  {
+    "id": "cured_wild_greens_salad",
+    "kind": "food",
+    "en": "Cured Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (вяленый)"
+  },
+  {
+    "id": "herbal_wild_greens_salad",
+    "kind": "food",
+    "en": "Herbal Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (с травами)"
+  },
+  {
+    "id": "rich_wild_greens_salad",
+    "kind": "food",
+    "en": "Rich Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (сытный)"
+  },
+  {
+    "id": "small_wild_greens_salad",
+    "kind": "food",
+    "en": "Small Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (маленький)"
+  },
+  {
+    "id": "large_wild_greens_salad",
+    "kind": "food",
+    "en": "Large Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (большой)"
+  },
+  {
+    "id": "homestyle_wild_greens_salad",
+    "kind": "food",
+    "en": "Homestyle Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (домашний)"
+  },
+  {
+    "id": "winter_wild_greens_salad",
+    "kind": "food",
+    "en": "Winter Wild Greens Salad",
+    "ru": "Салат Из Дикоросов (зимний)"
+  },
+  {
+    "id": "plain_hard_cheese",
+    "kind": "food",
+    "en": "Plain Hard Cheese",
+    "ru": "Твёрдый Сыр (обычный)"
+  },
+  {
+    "id": "salted_hard_cheese",
+    "kind": "food",
+    "en": "Salted Hard Cheese",
+    "ru": "Твёрдый Сыр (солёный)"
+  },
+  {
+    "id": "peppered_hard_cheese",
+    "kind": "food",
+    "en": "Peppered Hard Cheese",
+    "ru": "Твёрдый Сыр (с перцем)"
+  },
+  {
+    "id": "smoked_hard_cheese",
+    "kind": "food",
+    "en": "Smoked Hard Cheese",
+    "ru": "Твёрдый Сыр (копчёный)"
+  },
+  {
+    "id": "dried_hard_cheese",
+    "kind": "food",
+    "en": "Dried Hard Cheese",
+    "ru": "Твёрдый Сыр (сушёный)"
+  },
+  {
+    "id": "spiced_hard_cheese",
+    "kind": "food",
+    "en": "Spiced Hard Cheese",
+    "ru": "Твёрдый Сыр (пряный)"
+  },
+  {
+    "id": "frozen_hard_cheese",
+    "kind": "food",
+    "en": "Frozen Hard Cheese",
+    "ru": "Твёрдый Сыр (замороженный)"
+  },
+  {
+    "id": "cured_hard_cheese",
+    "kind": "food",
+    "en": "Cured Hard Cheese",
+    "ru": "Твёрдый Сыр (вяленый)"
+  },
+  {
+    "id": "herbal_hard_cheese",
+    "kind": "food",
+    "en": "Herbal Hard Cheese",
+    "ru": "Твёрдый Сыр (с травами)"
+  },
+  {
+    "id": "rich_hard_cheese",
+    "kind": "food",
+    "en": "Rich Hard Cheese",
+    "ru": "Твёрдый Сыр (сытный)"
+  },
+  {
+    "id": "small_hard_cheese",
+    "kind": "food",
+    "en": "Small Hard Cheese",
+    "ru": "Твёрдый Сыр (маленький)"
+  },
+  {
+    "id": "large_hard_cheese",
+    "kind": "food",
+    "en": "Large Hard Cheese",
+    "ru": "Твёрдый Сыр (большой)"
+  },
+  {
+    "id": "homestyle_hard_cheese",
+    "kind": "food",
+    "en": "Homestyle Hard Cheese",
+    "ru": "Твёрдый Сыр (домашний)"
+  },
+  {
+    "id": "winter_hard_cheese",
+    "kind": "food",
+    "en": "Winter Hard Cheese",
+    "ru": "Твёрдый Сыр (зимний)"
+  },
+  {
+    "id": "plain_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Plain Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (обычный)"
+  },
+  {
+    "id": "salted_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Salted Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (солёный)"
+  },
+  {
+    "id": "peppered_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Peppered Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (с перцем)"
+  },
+  {
+    "id": "smoked_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Smoked Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (копчёный)"
+  },
+  {
+    "id": "dried_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Dried Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (сушёный)"
+  },
+  {
+    "id": "spiced_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Spiced Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (пряный)"
+  },
+  {
+    "id": "frozen_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Frozen Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (замороженный)"
+  },
+  {
+    "id": "cured_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Cured Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (вяленый)"
+  },
+  {
+    "id": "herbal_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Herbal Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (с травами)"
+  },
+  {
+    "id": "rich_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Rich Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (сытный)"
+  },
+  {
+    "id": "small_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Small Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (маленький)"
+  },
+  {
+    "id": "large_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Large Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (большой)"
+  },
+  {
+    "id": "homestyle_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Homestyle Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (домашний)"
+  },
+  {
+    "id": "winter_sweet_condensed_milk",
+    "kind": "food",
+    "en": "Winter Sweet Condensed Milk",
+    "ru": "Сгущённое Молоко (зимний)"
+  },
+  {
+    "id": "plain_campfire_skewer",
+    "kind": "food",
+    "en": "Plain Campfire Skewer",
+    "ru": "Шашлык На Костре (обычный)"
+  },
+  {
+    "id": "salted_campfire_skewer",
+    "kind": "food",
+    "en": "Salted Campfire Skewer",
+    "ru": "Шашлык На Костре (солёный)"
+  },
+  {
+    "id": "peppered_campfire_skewer",
+    "kind": "food",
+    "en": "Peppered Campfire Skewer",
+    "ru": "Шашлык На Костре (с перцем)"
+  },
+  {
+    "id": "smoked_campfire_skewer",
+    "kind": "food",
+    "en": "Smoked Campfire Skewer",
+    "ru": "Шашлык На Костре (копчёный)"
+  },
+  {
+    "id": "dried_campfire_skewer",
+    "kind": "food",
+    "en": "Dried Campfire Skewer",
+    "ru": "Шашлык На Костре (сушёный)"
+  },
+  {
+    "id": "spiced_campfire_skewer",
+    "kind": "food",
+    "en": "Spiced Campfire Skewer",
+    "ru": "Шашлык На Костре (пряный)"
+  },
+  {
+    "id": "frozen_campfire_skewer",
+    "kind": "food",
+    "en": "Frozen Campfire Skewer",
+    "ru": "Шашлык На Костре (замороженный)"
+  },
+  {
+    "id": "cured_campfire_skewer",
+    "kind": "food",
+    "en": "Cured Campfire Skewer",
+    "ru": "Шашлык На Костре (вяленый)"
+  },
+  {
+    "id": "herbal_campfire_skewer",
+    "kind": "food",
+    "en": "Herbal Campfire Skewer",
+    "ru": "Шашлык На Костре (с травами)"
+  },
+  {
+    "id": "rich_campfire_skewer",
+    "kind": "food",
+    "en": "Rich Campfire Skewer",
+    "ru": "Шашлык На Костре (сытный)"
+  },
+  {
+    "id": "small_campfire_skewer",
+    "kind": "food",
+    "en": "Small Campfire Skewer",
+    "ru": "Шашлык На Костре (маленький)"
+  },
+  {
+    "id": "large_campfire_skewer",
+    "kind": "food",
+    "en": "Large Campfire Skewer",
+    "ru": "Шашлык На Костре (большой)"
+  },
+  {
+    "id": "homestyle_campfire_skewer",
+    "kind": "food",
+    "en": "Homestyle Campfire Skewer",
+    "ru": "Шашлык На Костре (домашний)"
+  },
+  {
+    "id": "winter_campfire_skewer",
+    "kind": "food",
+    "en": "Winter Campfire Skewer",
+    "ru": "Шашлык На Костре (зимний)"
+  },
+  {
+    "id": "plain_emergency_ration",
+    "kind": "food",
+    "en": "Plain Emergency Ration",
+    "ru": "Аварийный Паёк (обычный)"
+  },
+  {
+    "id": "salted_emergency_ration",
+    "kind": "food",
+    "en": "Salted Emergency Ration",
+    "ru": "Аварийный Паёк (солёный)"
+  },
+  {
+    "id": "peppered_emergency_ration",
+    "kind": "food",
+    "en": "Peppered Emergency Ration",
+    "ru": "Аварийный Паёк (с перцем)"
+  },
+  {
+    "id": "smoked_emergency_ration",
+    "kind": "food",
+    "en": "Smoked Emergency Ration",
+    "ru": "Аварийный Паёк (копчёный)"
+  },
+  {
+    "id": "dried_emergency_ration",
+    "kind": "food",
+    "en": "Dried Emergency Ration",
+    "ru": "Аварийный Паёк (сушёный)"
+  },
+  {
+    "id": "spiced_emergency_ration",
+    "kind": "food",
+    "en": "Spiced Emergency Ration",
+    "ru": "Аварийный Паёк (пряный)"
+  },
+  {
+    "id": "frozen_emergency_ration",
+    "kind": "food",
+    "en": "Frozen Emergency Ration",
+    "ru": "Аварийный Паёк (замороженный)"
+  },
+  {
+    "id": "cured_emergency_ration",
+    "kind": "food",
+    "en": "Cured Emergency Ration",
+    "ru": "Аварийный Паёк (вяленый)"
+  },
+  {
+    "id": "herbal_emergency_ration",
+    "kind": "food",
+    "en": "Herbal Emergency Ration",
+    "ru": "Аварийный Паёк (с травами)"
+  },
+  {
+    "id": "rich_emergency_ration",
+    "kind": "food",
+    "en": "Rich Emergency Ration",
+    "ru": "Аварийный Паёк (сытный)"
+  },
+  {
+    "id": "small_emergency_ration",
+    "kind": "food",
+    "en": "Small Emergency Ration",
+    "ru": "Аварийный Паёк (маленький)"
+  },
+  {
+    "id": "large_emergency_ration",
+    "kind": "food",
+    "en": "Large Emergency Ration",
+    "ru": "Аварийный Паёк (большой)"
+  },
+  {
+    "id": "homestyle_emergency_ration",
+    "kind": "food",
+    "en": "Homestyle Emergency Ration",
+    "ru": "Аварийный Паёк (домашний)"
+  },
+  {
+    "id": "winter_emergency_ration",
+    "kind": "food",
+    "en": "Winter Emergency Ration",
+    "ru": "Аварийный Паёк (зимний)"
+  }
+]
