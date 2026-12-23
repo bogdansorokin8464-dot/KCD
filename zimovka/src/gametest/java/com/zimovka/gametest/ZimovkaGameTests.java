@@ -87,6 +87,16 @@ import java.util.UUID;
 public class ZimovkaGameTests {
     private static final String EMPTY = "empty";
 
+    @GameTest(template = EMPTY)
+    public void generatedStructuresAreRegistered(GameTestHelper helper) {
+        var structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        helper.assertTrue(structures.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "farm")),
+                "Zimovka farm structure was not loaded; /locate cannot find it");
+        helper.assertTrue(structures.containsKey(new ResourceLocation(ZimovkaMod.MOD_ID, "house")),
+                "Zimovka house structure was not loaded; /locate cannot find it");
+        helper.succeed();
+    }
+
     private static ServerPlayer survivor(GameTestHelper helper) {
         ServerPlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "survivor"));
         player.setGameMode(GameType.SURVIVAL);
