@@ -1,8 +1,8 @@
 package com.zimovka.world;
 
 import com.zimovka.ZimovkaMod;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -18,19 +18,20 @@ import java.util.Set;
  */
 @Mod.EventBusSubscriber(modid = ZimovkaMod.MOD_ID)
 public final class SpawnFilter {
-    /** Hostile beasts: more animal than monster, so they stay. Everything else hostile goes. */
-    private static final Set<EntityType<?>> BEASTS = Set.of(
-            EntityTypes.HOGLIN, EntityTypes.ZOGLIN, EntityTypes.RAVAGER,
-            EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER, EntityTypes.SILVERFISH, EntityTypes.ENDERMITE,
-            EntityTypes.GUARDIAN, EntityTypes.ELDER_GUARDIAN, EntityTypes.SLIME, EntityTypes.MAGMA_CUBE,
-            EntityTypes.PHANTOM, EntityTypes.SHULKER);
+    /** Hostile beasts, by registry id: more animal than monster, so they stay. */
+    private static final Set<String> BEASTS = Set.of(
+            "minecraft:hoglin", "minecraft:zoglin", "minecraft:ravager",
+            "minecraft:spider", "minecraft:cave_spider", "minecraft:silverfish", "minecraft:endermite",
+            "minecraft:guardian", "minecraft:elder_guardian", "minecraft:slime", "minecraft:magma_cube",
+            "minecraft:phantom", "minecraft:shulker");
 
     private SpawnFilter() {
     }
 
     /** Whether a creature of this kind may exist in the world at all. */
     public static boolean isBlocked(EntityType<?> type) {
-        return type.getCategory() == MobCategory.MONSTER && !BEASTS.contains(type);
+        return type.getCategory() == MobCategory.MONSTER
+                && !BEASTS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
     }
 
     @SubscribeEvent

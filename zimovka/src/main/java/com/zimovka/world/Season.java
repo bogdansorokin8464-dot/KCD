@@ -3,6 +3,7 @@ package com.zimovka.world;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.config.ZimovkaConfig;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,7 +67,19 @@ public final class Season {
         boolean announced;
 
         static Data of(ServerLevel level) {
-            return level.getDataStorage().computeIfAbsent(Data::new, ZimovkaMod.MOD_ID + "_season");
+            return level.getDataStorage().computeIfAbsent(Data::new, Data::load, ZimovkaMod.MOD_ID + "_season");
+        }
+
+        private static Data load(CompoundTag tag) {
+            Data data = new Data();
+            data.announced = tag.getBoolean("announced");
+            return data;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag) {
+            tag.putBoolean("announced", announced);
+            return tag;
         }
     }
 

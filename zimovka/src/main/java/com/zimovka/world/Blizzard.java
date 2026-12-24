@@ -3,6 +3,7 @@ package com.zimovka.world;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.network.ZimovkaNetwork;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +32,21 @@ public final class Blizzard {
         long next;
 
         static Data of(ServerLevel level) {
-            return level.getDataStorage().computeIfAbsent(Data::new, ZimovkaMod.MOD_ID + "_blizzard");
+            return level.getDataStorage().computeIfAbsent(Data::new, Data::load, ZimovkaMod.MOD_ID + "_blizzard");
+        }
+
+        private static Data load(CompoundTag tag) {
+            Data data = new Data();
+            data.until = tag.getLong("until");
+            data.next = tag.getLong("next");
+            return data;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag) {
+            tag.putLong("until", until);
+            tag.putLong("next", next);
+            return tag;
         }
     }
 

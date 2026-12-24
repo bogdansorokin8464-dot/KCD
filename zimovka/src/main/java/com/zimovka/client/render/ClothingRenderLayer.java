@@ -69,7 +69,7 @@ class ClothingRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         if (part == null) {
             return;
         }
-        HumanoidModel<AbstractClientPlayer> base = pose(armors.get(slot), part);
+        HumanoidModel<AbstractClientPlayer> base = pose(armors.get(slot), slot.part());
         base.hat.visible = part == EquipmentSlot.HEAD;
         // Other mods may shape their armor; the hook copies the pose onto their models.
         Model model = ColdSweatBridge.hidesArmorModel(stack) ? base

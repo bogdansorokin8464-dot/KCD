@@ -112,7 +112,8 @@ public final class ScreenEffectsOverlay implements IGuiOverlay {
         }
         var hit = player.level().clip(new ClipContext(player.getEyePosition(), player.getEyePosition().add(look.scale(8)),
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-        return hit.getBlockState().is(Blocks.SNOW_BLOCK);
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                && player.level().getBlockState(hit.getBlockPos()).is(Blocks.SNOW_BLOCK);
     }
 
     private static void draw(ForgeGui gui, GuiGraphics graphics, ResourceLocation texture, int width, int height,
