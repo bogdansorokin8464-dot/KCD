@@ -12,7 +12,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import java.util.*;
 
-/** Additional survival catalog: exactly 80 weapons, 80 armor pieces, 280 utility items and 280 foods. */
+/** Additional survival catalog generated from item_catalog.json. */
 public final class SurvivalItems {
     public enum Kind { WEAPON, ARMOR, UTILITY, FOOD }
     public record Entry(String id, Kind kind, int armorSet, int index, RegistryObject<Item> item) { }
@@ -22,11 +22,7 @@ public final class SurvivalItems {
     public static List<Entry> register(DeferredRegister<Item> items) {
         if (!ENTRIES.isEmpty()) return Collections.unmodifiableList(ENTRIES);
         for (int i=0;i<ARMOR.length;i++) ARMOR[i]=new SurvivalArmorMaterial(i);
-        register(items, "weathered_hand_axe", Kind.WEAPON, -1, 0);
-        register(items, "field_hand_axe", Kind.WEAPON, -1, 1);
-        register(items, "scout_hand_axe", Kind.WEAPON, -1, 2);
-        register(items, "frostbitten_hand_axe", Kind.WEAPON, -1, 3);
-        register(items, "salvaged_hand_axe", Kind.WEAPON, -1, 4);
+
         return Collections.unmodifiableList(ENTRIES);
     }
     private static void register(DeferredRegister<Item> register, String id, Kind kind, int armorSet, int index) {

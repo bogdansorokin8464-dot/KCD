@@ -351,10 +351,5 @@
   "perk.zimovka.hot_blooded.title": "Hot-blooded",
   "perk.zimovka.hot_blooded.description": "Heat resistance reduced.",
   "perk.zimovka.shaky.title": "Shaky",
-  "perk.zimovka.shaky.description": "Reduced attack speed and mining speed.",
-  "item.zimovka.weathered_hand_axe": "Weathered Hand Axe",
-  "item.zimovka.field_hand_axe": "Field Hand Axe",
-  "item.zimovka.scout_hand_axe": "Scout Hand Axe",
-  "item.zimovka.frostbitten_hand_axe": "Frostbitten Hand Axe",
-  "item.zimovka.salvaged_hand_axe": "Salvaged Hand Axe"
+  "perk.zimovka.shaky.description": "Reduced attack speed and mining speed."
 }

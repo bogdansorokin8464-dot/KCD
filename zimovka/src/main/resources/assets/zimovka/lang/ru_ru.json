@@ -351,10 +351,5 @@
   "perk.zimovka.hot_blooded.title": "Жаркая кровь",
   "perk.zimovka.hot_blooded.description": "Сопротивление жаре снижено.",
   "perk.zimovka.shaky.title": "Дрожащие руки",
-  "perk.zimovka.shaky.description": "Атакуй и добывай блоки медленнее.",
-  "item.zimovka.weathered_hand_axe": "Обветшалый ручной топор",
-  "item.zimovka.field_hand_axe": "Полевой ручной топор",
-  "item.zimovka.scout_hand_axe": "Разведчика ручной топор",
-  "item.zimovka.frostbitten_hand_axe": "Обледеневший ручной топор",
-  "item.zimovka.salvaged_hand_axe": "Собранный из обломков ручной топор"
+  "perk.zimovka.shaky.description": "Атакуй и добывай блоки медленнее."
 }

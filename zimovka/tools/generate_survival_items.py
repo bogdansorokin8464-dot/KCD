@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the 720-item survival catalog, item models, translations, and 16x16 pixel icons."""
+"""Generate survival item registrations, models, translations, and icons from item_catalog.json."""
 from pathlib import Path
 import json, math, random, struct, zlib
 
@@ -177,7 +177,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import java.util.*;
 
-/** Additional survival catalog: exactly 80 weapons, 80 armor pieces, 280 utility items and 280 foods. */
+/** Additional survival catalog generated from item_catalog.json. */
 public final class SurvivalItems {
     public enum Kind { WEAPON, ARMOR, UTILITY, FOOD }
     public record Entry(String id, Kind kind, int armorSet, int index, RegistryObject<Item> item) { }

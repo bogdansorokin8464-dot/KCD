@@ -122,11 +122,9 @@ public class ZimovkaGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public void survivalItemCatalogHasFiveSelectedAxes(GameTestHelper helper) {
-        var entries = com.zimovka.registry.SurvivalItems.entries();
-        helper.assertTrue(entries.size() == 5, "Expected exactly five selected axes");
-        helper.assertTrue(entries.stream().allMatch(entry -> entry.kind() == com.zimovka.registry.SurvivalItems.Kind.WEAPON),
-                "The retained survival catalog should contain axes only");
+    public void survivalItemCatalogIsEmpty(GameTestHelper helper) {
+        helper.assertTrue(com.zimovka.registry.SurvivalItems.entries().isEmpty(),
+                "The removed extra survival items must not be registered");
         helper.succeed();
     }
 
