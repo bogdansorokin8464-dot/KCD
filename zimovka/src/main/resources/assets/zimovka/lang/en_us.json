@@ -416,5 +416,6 @@
   "item.zimovka.fur_mittens": "Fur mittens",
   "item.zimovka.shepherd_mittens": "Shepherd mittens",
   "item.zimovka.hunter_gloves": "Hunter gloves",
-  "clothing.zimovka.slot.hands": "Hands"
+  "clothing.zimovka.slot.hands": "Hands",
+  "message.zimovka.winter_arrived": "Winter has come. Each day will grow colder, down to the deepest frosts. Prepare for the cold."
 }

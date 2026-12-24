@@ -416,5 +416,6 @@
   "item.zimovka.fur_mittens": "Меховые варежки",
   "item.zimovka.shepherd_mittens": "Пастушьи рукавицы",
   "item.zimovka.hunter_gloves": "Охотничьи перчатки",
-  "clothing.zimovka.slot.hands": "Руки"
+  "clothing.zimovka.slot.hands": "Руки",
+  "message.zimovka.winter_arrived": "Наступила зима. С каждым днём будет всё холоднее — до самых лютых морозов. Готовьтесь к холоду."
 }

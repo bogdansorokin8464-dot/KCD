@@ -18,6 +18,7 @@ public final class ZimovkaConfig {
     public static final ForgeConfigSpec.BooleanValue DISASSEMBLY;
     public static final ForgeConfigSpec.IntValue DISASSEMBLY_SECONDS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISASSEMBLY_RECIPE_TYPES;
+    public static final ForgeConfigSpec.BooleanValue WINTER;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -48,6 +49,11 @@ public final class ZimovkaConfig {
                         "Machines that crush or grind make poor disassembly, so add only ones that assemble.")
                 .defineListAllowEmpty(List.of("recipeTypes"), () -> List.of("create:mechanical_crafting"),
                         value -> value instanceof String);
+        builder.pop();
+        builder.push("seasons");
+        WINTER = builder.comment("The year turns: winter comes in on the third day and deepens with every day after.",
+                        "When off, the weather stays as the biomes made it.")
+                .define("winter", true);
         builder.pop();
         SPEC = builder.build();
     }

@@ -24,6 +24,7 @@ import com.zimovka.health.PlayerHealth;
 import com.zimovka.health.Surroundings;
 import com.zimovka.item.ClothingItem;
 import com.zimovka.registry.ModItems;
+import com.zimovka.world.Season;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -228,9 +229,12 @@ public final class ColdSweatBridge {
         return insulation <= 0 ? 0 : 1 - Math.pow(0.1, insulation * strength / 40);
     }
 
-    /** Body temperature: below zero is cold, above is hot, 100 either way hurts. */
+    /**
+     * Body temperature: below zero is cold, above is hot, 100 either way hurts. Winter lowers
+     * it below what Cold Sweat counts from the weather alone, more with every day that passes.
+     */
     public static double bodyTemp(Player player) {
-        return Temperature.get(player, Temperature.Trait.BODY);
+        return Temperature.get(player, Temperature.Trait.BODY) - Season.drop(player.level());
     }
 
     /** Body temperature without the fever this mod adds, so that a fever never counts as heat outside. */
@@ -258,9 +262,9 @@ public final class ColdSweatBridge {
         }
     }
 
-    /** Temperature of the air around the player, in Cold Sweat's Minecraft units. */
+    /** Temperature of the air around the player, in Cold Sweat's Minecraft units, winter included. */
     public static double worldTemp(Player player) {
-        return Temperature.get(player, Temperature.Trait.WORLD);
+        return Temperature.get(player, Temperature.Trait.WORLD) - Season.drop(player.level());
     }
 
     public static double freezingPoint(Player player) {
