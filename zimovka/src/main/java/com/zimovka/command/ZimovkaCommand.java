@@ -12,6 +12,7 @@ import com.zimovka.health.HealthEvents;
 import com.zimovka.health.PlayerHealth;
 import com.zimovka.health.SymptomProfile;
 import com.zimovka.health.Symptoms;
+import com.zimovka.network.ZimovkaNetwork;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
