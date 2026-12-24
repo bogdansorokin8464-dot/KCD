@@ -578,8 +578,11 @@ public class ZimovkaGameTests {
                         garment + " in the slot of " + slot);
             }
             EquipmentSlot armorSlot = garment.part().slot();
+            // Hands have no armor slot over them; vanilla lets any item into the hands,
+            // so for gloves the point is that no armor slot takes them.
             helper.assertTrue(armorSlot == null
-                    ? !stack.canEquip(EquipmentSlot.MAINHAND, player) && !stack.canEquip(EquipmentSlot.OFFHAND, player)
+                    ? !stack.canEquip(EquipmentSlot.HEAD, player) && !stack.canEquip(EquipmentSlot.CHEST, player)
+                            && !stack.canEquip(EquipmentSlot.LEGS, player) && !stack.canEquip(EquipmentSlot.FEET, player)
                     : !stack.canEquip(armorSlot, player), garment + " goes into the armor slot");
             helper.assertTrue(Wardrobe.index(garment.layer(), garment.part()) == garment.slotIndex(), "order of " + garment);
             Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager()
@@ -722,7 +725,7 @@ public class ZimovkaGameTests {
         helper.assertTrue(inventory.getItem(9).isEmpty() && inventory.getItem(10).isEmpty()
                 && inventory.items.stream().anyMatch(stack -> stack.is(Items.STICK) && stack.getCount() == 5),
                 "moved " + inventory.items);
-        menu.quickMoveStack(player, Garment.USHANKA.ordinal());
+        menu.quickMoveStack(player, Garment.USHANKA.slotIndex());
         menu.quickMoveStack(player, ClothingMenu.ARMOR + Wardrobe.row(BodyPart.CHEST));
         helper.assertTrue(worn(wardrobe) == 0 && player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
                 && inventory.countItem(ModItems.of(Garment.USHANKA)) == 1
