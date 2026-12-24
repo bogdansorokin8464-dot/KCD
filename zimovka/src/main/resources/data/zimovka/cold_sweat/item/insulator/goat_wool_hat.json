@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:goat_wool_hat"
+    ]
+  },
+  "insulation": {
+    "cold": 4,
+    "heat": 0
+  }
+}

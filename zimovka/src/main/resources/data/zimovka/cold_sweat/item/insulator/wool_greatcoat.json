@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:wool_greatcoat"
+    ]
+  },
+  "insulation": {
+    "cold": 8,
+    "heat": 0
+  }
+}

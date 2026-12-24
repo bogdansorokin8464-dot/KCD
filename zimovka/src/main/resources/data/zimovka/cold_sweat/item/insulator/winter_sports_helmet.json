@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:winter_sports_helmet"
+    ]
+  },
+  "insulation": {
+    "cold": 3,
+    "heat": 0
+  }
+}

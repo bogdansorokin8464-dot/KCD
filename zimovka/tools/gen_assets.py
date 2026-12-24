@@ -5,6 +5,7 @@ All art is generated here, so nothing is taken from other mods or games.
 Run from the mod folder:  python3 tools/gen_assets.py
 Needs pillow, numpy and soundfile.
 """
+import json
 import math
 import os
 import random
@@ -68,6 +69,8 @@ P = {
     "N": (110, 76, 46, 255),     # fur dark
     "T": (98, 104, 76, 255),     # quilting
     "d": (66, 72, 52, 255),      # quilting seam
+    "1": (30, 44, 82, 255),      # snow pants navy dark
+    "2": (74, 98, 148, 255),     # snow pants navy light
 }
 
 
@@ -570,6 +573,38 @@ CLOTHES = {
         "...HHH....HHH...", "...III....III...", "...III....III...", "...IIH....IIH...",
         "...III....III...", "...III....III...", "..IIII...IIII...", ".IIIII..IIIII...",
         ".IIIII..IIIII...", ".kkkkk..kkkkk...", "................", "................"],
+    # Second wave of clothes: a knit cap and a flannel shirt under, a fur hood, a long coat,
+    # snow pants and tall boots over them. Same cells of the wardrobe as the first set.
+    "knit_cap": [
+        "................", ".......ee.......", "......eWWe......", ".....AAAAAA.....",
+        "....AaAaAaAa....", "....AaAaAaAa....", "....AaAaAaAa....", "....AaAaAaAa....",
+        "...bbbbbbbbbb...", "...aaaaaaaaaa...", "...bbbbbbbbbb...", "....bbbbbbbb....",
+        "................", "................", "................", "................"],
+    "flannel_shirt": [
+        "................", "................", ".....kkkkkk.....", "....kRrrRrrk....",
+        "..RrRqRrRqRrRq..", ".RqRrRqRrRqRrRq.", ".RqR.rRYRrq.qRr.", ".qRr.qRrRqR.rRq.",
+        ".rRq.RqYrRq.qRr.", ".Rrq.rRqRrR.qRr.", ".qRr.RrRYRq.rRq.", "..RR.RRRRRR.RR..",
+        ".....kkkkkk.....", "................", "................", "................"],
+    "fur_hood": [
+        "................", "................", ".....NNNNNN.....", "....NNJJJJNN....",
+        "...NJNNNNNNJN...", "...JNNWWWWNNJ...", "..JNWWKKKKWWNJ..", "..JNWeKKKKeWNJ..",
+        "..JNWWKKKKWWNJ..", "..JNWWKKKKWWNJ..", "..JNNWWKKWWNNJ..", ".JNNNNNNNNNNJ...",
+        "................", "................", "................", "................"],
+    "winter_coat": [
+        "................", "................", "....JJNNNNJJ....", "...JNNCCCCNNJ...",
+        "..CCCCCCCCCCCC..", ".CCvCCCCCCCCvCC.", ".CcC.CCCCCC.CcC.", ".CCC.CCYCCC.CCC.",
+        ".CcC.cCCCCc.CcC.", ".CCC.ccYYcc.CCC.", ".EEE.CCCCCC.EEE.", ".....ccCCcc.....",
+        ".....CCYCCC.....", ".....EEEEEE.....", ".....EEkEEE.....", "................"],
+    "snow_pants": [
+        "................", "................", "....11111111....", "....111YY111....",
+        "....VVVVVVVV....", "....V2VVVV2V....", "....VVV..VVV....", "....2VV..VV2....",
+        "....2V1..1V2....", "....111..111....", "....2VV..VV2....", "....VVV..VVV....",
+        "....222..222....", "....111..111....", "................", "................"],
+    "winter_boots": [
+        "................", "................", "...WWW....WWW...", "...MMM....MMM...",
+        "...MLM....MLM...", "...MSM....MSM...", "...SMS....SMS...", "...MSM....MSM...",
+        "...MMM....MMM...", "...MMM....MMM...", "..MMMM...MMMM...", ".MMMMM..MMMMM...",
+        ".DDDDD..DDDDD...", ".kkkkk..kkkkk...", "................", "................"],
 }
 
 
@@ -591,10 +626,12 @@ def silhouette(source, color=(104, 108, 116, 255)):
 def items():
     for name, rows in ITEMS.items():
         save(outline(art(rows)), "textures", "item", name + ".png")
+    slots = ("balaclava", "striped_shirt", "long_johns", "wool_socks", "ushanka", "sweater", "padded_trousers", "felt_boots")
     for name, rows in CLOTHES.items():
         assert len(rows) == 16 and all(len(row) == 16 for row in rows), name
         save(outline(art(rows)), "textures", "item", name + ".png")
-        save(silhouette(art(rows)), "textures", "item", "empty_slot_" + name + ".png")
+        if name in slots:
+            save(silhouette(art(rows)), "textures", "item", "empty_slot_" + name + ".png")
 
 
 # --------------------------------------------------------------------------- worn clothes
@@ -728,6 +765,123 @@ def worn_felt_boots(out, rng):
     cloth(out, LEG["bottom"], [P["H"], P["k"]], rng)
 
 
+def worn_knit_cap(out, rng):
+    # Ochre wool with a ribbed crown; the darker brim band sits across the forehead,
+    # and the face below it stays open.
+    wool = [P["A"], shade(P["a"], 0.92), shade(P["A"], 1.08)]
+    cloth(out, HEAD["top"], wool, rng)
+    cloth(out, HEAD["sides"], wool, rng, rows=set(range(6)))
+    brim = [P["b"], shade(P["b"], 0.85), P["a"]]
+    cloth(out, HEAD["sides"], brim, rng, rows={6, 7})
+    band(out, HEAD["sides"], 6, shade(P["b"], 0.65))
+    fx, fy, _, _ = HEAD["front"]
+    rect(out, fx, fy + 4, fx + 7, fy + 7, (0, 0, 0, 0))
+    cloth(out, HEAD["front"], brim, rng, rows={3})
+    # A cream pom-pom is only a few pixels on the crown.
+    rect(out, 11, 3, 13, 5, P["E"])
+    out.putpixel((12, 4), P["W"])
+
+
+def worn_flannel_shirt(out, rng):
+    # Two-row checks of bright and dark red, crossed by softer shaded columns; brass buttons.
+    for y in range(11):
+        dark = (y // 2) % 2 == 1
+        colors = [P["q"], shade(P["q"], 1.25)] if dark else [P["r"], shade(P["r"], 0.92)]
+        cloth(out, BODY["sides"], colors, rng, rows={y})
+        cloth(out, ARM["sides"], colors, rng, rows={y})
+    for area in (BODY["sides"], ARM["sides"]):
+        x0, y0, w, _ = area
+        for gx in range(3, w, 6):
+            for gy in range(11):
+                px = out.getpixel((x0 + gx, y0 + gy))
+                if px[3] > 0:
+                    out.putpixel((x0 + gx, y0 + gy), shade(px, 0.72))
+    cloth(out, BODY["sides"], [P["q"], shade(P["q"], 1.2)], rng, rows={11})
+    band(out, BODY["sides"], 0, P["k"])
+    band(out, ARM["sides"], 10, P["k"])
+    cloth(out, BODY["top"], [P["q"]], rng)
+    cloth(out, ARM["top"], [P["q"]], rng)
+    cloth(out, BODY["bottom"], [P["q"]], rng)
+    fx, fy, _, _ = BODY["front"]
+    for row in (2, 5, 8):
+        out.putpixel((fx + 4, fy + row), P["Y"])
+
+
+def worn_fur_hood(out, rng):
+    # Fur over the crown and ears; the face opening is ringed with pale trim.
+    fur = [P["J"], P["N"], shade(P["J"], 1.12)]
+    cloth(out, HEAD["top"], [P["N"], P["J"]], rng)
+    cloth(out, HEAD["sides"], fur, rng, rows=set(range(7)))
+    band(out, HEAD["sides"], 6, P["N"])
+    fx, fy, _, _ = HEAD["front"]
+    rect(out, fx + 2, fy + 3, fx + 5, fy + 7, (0, 0, 0, 0))
+    # Pale trim around the opening: the inner columns of the front, and a band above the eyes.
+    for gy in range(2, 8):
+        for gx in (0, 1, 6, 7):
+            out.putpixel((fx + gx, fy + gy), P["W"] if gy % 2 else P["E"])
+    band(out, HEAD["front"], 2, P["W"])
+    # Chin fur below the opening, and the brass tips of the drawstrings on the back.
+    band(out, HEAD["front"], 7, P["J"])
+
+
+def worn_winter_coat(out, rng):
+    # Long olive coat: fur collar and hem, a belt with a brass buckle, buttons and pockets.
+    olive = [P["C"], shade(P["C"], 0.9), shade(P["C"], 1.08), shade(P["C"], 0.82)]
+    cloth(out, BODY["sides"], olive, rng, rows=set(range(10)))
+    cloth(out, ARM["sides"], olive, rng, rows=set(range(10)))
+    fur = [P["J"], P["N"], shade(P["J"], 0.88)]
+    cloth(out, BODY["sides"], fur, rng, rows={0, 1})
+    cloth(out, BODY["sides"], [P["E"], P["W"], shade(P["E"], 1.1)], rng, rows={10, 11})
+    cloth(out, ARM["sides"], [P["E"], P["W"]], rng, rows={9})
+    band(out, BODY["sides"], 2, shade(P["C"], 0.7))
+    band(out, BODY["sides"], 7, shade(P["C"], 0.65))
+    band(out, ARM["sides"], 9, shade(P["E"], 0.8))
+    cloth(out, BODY["top"], olive, rng)
+    cloth(out, ARM["top"], olive, rng)
+    cloth(out, BODY["bottom"], [P["E"]], rng)
+    fx, fy, _, _ = BODY["front"]
+    for row in (3, 5, 8, 9):
+        out.putpixel((fx + 4, fy + row), P["Y"])
+    # The buckle of the belt, and the two lower pockets.
+    out.putpixel((fx + 3, fy + 7), P["Y"])
+    out.putpixel((fx + 4, fy + 7), P["Z"])
+    rect(out, fx + 1, fy + 9, fx + 2, fy + 10, shade(P["C"], 0.72))
+    rect(out, fx + 5, fy + 9, fx + 6, fy + 10, shade(P["C"], 0.72))
+
+
+def worn_snow_pants(out, rng):
+    # Dark navy shell trousers: a pale stripe down each face, a knee seam and dark cuffs.
+    navy = [P["V"], P["1"], shade(P["V"], 1.18)]
+    cloth(out, LEG["sides"], navy, rng, rows=set(range(10)))
+    cloth(out, LEG["sides"], [P["1"], P["V"]], rng, rows={10, 11})
+    band(out, LEG["sides"], 6, P["1"])
+    # The pale stripe runs down two faces only; the front face stays clean navy.
+    x0, y0, _, _ = LEG["sides"]
+    for gx in (0, 8):
+        for gy in range(1, 9):
+            out.putpixel((x0 + gx, y0 + gy), P["e"])
+    cloth(out, BODY["sides"], [P["1"], P["V"]], rng, rows={9, 10, 11})
+    band(out, BODY["sides"], 9, shade(P["V"], 0.7))
+    cloth(out, BODY["bottom"], [P["1"]], rng)
+
+
+def worn_winter_boots(out, rng):
+    # Tall leather boots: a fur cuff at the top, laces up the front, a thick dark sole.
+    leather = [P["M"], P["D"], shade(P["M"], 1.12), shade(P["M"], 0.88)]
+    cloth(out, LEG["sides"], leather, rng, rows=set(range(3, 12)))
+    cloth(out, LEG["sides"], [P["W"], P["E"]], rng, rows={3})
+    band(out, LEG["sides"], 4, P["E"])
+    band(out, LEG["sides"], 11, P["k"])
+    cloth(out, LEG["bottom"], [P["k"], P["D"]], rng)
+    # A zigzag of laces on the front face.
+    fx, fy, _, _ = LEG["sides"]
+    fx += 4
+    for row in range(5, 10):
+        out.putpixel((fx + 1 + row % 2, fy + row), P["e"])
+    # Darker toe caps.
+    rect(out, fx + 1, fy + 10, fx + 2, fy + 11, P["D"])
+
+
 def slim_sleeve(out):
     """The sleeve again for slim arms: the same cloth, a column less on the front and the back."""
     out.paste(out.crop((44, 16, 47, 20)), (36, 0))
@@ -739,14 +893,14 @@ def clothes():
     for index, (name, paint) in enumerate((
             ("balaclava", worn_balaclava), ("striped_shirt", worn_striped_shirt), ("long_johns", worn_long_johns),
             ("wool_socks", worn_wool_socks), ("ushanka", worn_ushanka), ("sweater", worn_sweater),
-            ("padded_trousers", worn_padded_trousers), ("felt_boots", worn_felt_boots))):
+            ("padded_trousers", worn_padded_trousers), ("felt_boots", worn_felt_boots),
+            ("knit_cap", worn_knit_cap), ("flannel_shirt", worn_flannel_shirt), ("fur_hood", worn_fur_hood),
+            ("winter_coat", worn_winter_coat), ("snow_pants", worn_snow_pants), ("winter_boots", worn_winter_boots))):
         out = img(64, 32)
         paint(out, random.Random(80 + index))
         slim_sleeve(out)
         save(out, "textures", "models", "clothing", name + ".png")
 
-
-# --------------------------------------------------------------------------- logo
 
 def logo():
     rng = random.Random(4)

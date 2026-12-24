@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M A"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:black_wool"
+    },
+    "A": {
+      "item": "minecraft:red_wool"
+    }
+  },
+  "result": {
+    "item": "zimovka:bicycle_shorts_thermal"
+  }
+}

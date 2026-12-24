@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:bicycle_shorts_thermal"
+    ]
+  },
+  "insulation": {
+    "cold": 1,
+    "heat": 0
+  }
+}

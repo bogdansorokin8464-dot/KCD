@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:warm_slippers"
+    ]
+  },
+  "insulation": {
+    "cold": 1,
+    "heat": 0
+  }
+}

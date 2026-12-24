@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:fisherman_beanie"
+    ]
+  },
+  "insulation": {
+    "cold": 2,
+    "heat": 0
+  }
+}

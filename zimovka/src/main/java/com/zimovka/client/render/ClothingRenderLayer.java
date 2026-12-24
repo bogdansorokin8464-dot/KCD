@@ -33,8 +33,11 @@ class ClothingRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
 
     ClothingRenderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
         super(parent);
-        for (Garment slot : Garment.values()) {
-            garments.put(slot, ClothingModels.garment(slot, slim));
+        // Garments are baked by the thing worn; armor shapes are per wardrobe cell.
+        for (Garment garment : Garment.values()) {
+            garments.put(garment, ClothingModels.garment(garment, slim));
+        }
+        for (Garment slot : Garment.SLOTS) {
             armors.put(slot, ClothingModels.armor(slot));
         }
     }
@@ -47,10 +50,10 @@ class ClothingRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         if (wardrobe == null || player.isSpectator()) {
             return;
         }
-        for (Garment slot : Garment.values()) {
+        for (Garment slot : Garment.SLOTS) {
             ItemStack stack = wardrobe.get(slot.layer(), slot.part());
             if (stack.getItem() instanceof ClothingItem clothing) {
-                HumanoidModel<AbstractClientPlayer> model = pose(garments.get(slot), slot.part());
+                HumanoidModel<AbstractClientPlayer> model = pose(garments.get(clothing.garment()), slot.part());
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(
                         ClothingModels.texture(clothing.garment()))), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             } else if (stack.getItem() instanceof ArmorItem armor) {

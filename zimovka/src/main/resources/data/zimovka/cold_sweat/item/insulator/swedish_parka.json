@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:swedish_parka"
+    ]
+  },
+  "insulation": {
+    "cold": 8,
+    "heat": 0
+  }
+}

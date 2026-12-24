@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:flannel_shirt"
+    ]
+  },
+  "insulation": {
+    "cold": 4,
+    "heat": 0
+  }
+}

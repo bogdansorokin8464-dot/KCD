@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:sheepskin_coat"
+    ]
+  },
+  "insulation": {
+    "cold": 9,
+    "heat": 0
+  }
+}

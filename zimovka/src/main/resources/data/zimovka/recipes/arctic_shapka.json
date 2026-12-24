@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "A M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "A": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "result": {
+    "item": "zimovka:arctic_shapka"
+  }
+}

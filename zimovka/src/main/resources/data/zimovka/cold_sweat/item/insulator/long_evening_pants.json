@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:long_evening_pants"
+    ]
+  },
+  "insulation": {
+    "cold": 2,
+    "heat": 0
+  }
+}

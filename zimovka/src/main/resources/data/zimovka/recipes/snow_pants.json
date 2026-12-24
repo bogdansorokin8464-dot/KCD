@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NNN",
+    "N N",
+    "N N"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:blue_wool"
+    }
+  },
+  "result": {
+    "item": "zimovka:snow_pants"
+  }
+}

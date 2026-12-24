@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:thermal_undershirt"
+    ]
+  },
+  "insulation": {
+    "cold": 4,
+    "heat": 0
+  }
+}

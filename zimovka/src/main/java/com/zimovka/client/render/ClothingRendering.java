@@ -58,7 +58,7 @@ public final class ClothingRendering {
             if (wardrobe == null) {
                 return;
             }
-            for (Garment slot : Garment.values()) {
+            for (Garment slot : Garment.SLOTS) {
                 ItemStack stack = wardrobe.get(slot.layer(), slot.part());
                 if (slot.part() == EquipmentSlot.CHEST && !stack.isEmpty()) {
                     sleeve(event, player, slot, stack);
@@ -74,8 +74,10 @@ public final class ClothingRendering {
         }
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         boolean slim = player.getModelName().equals("slim");
-        HumanoidModel<AbstractClientPlayer> model = SLEEVES.computeIfAbsent(slot.id() + slim + garment,
-                key -> garment ? ClothingModels.<AbstractClientPlayer>garment(slot, slim)
+        String worn = stack.getItem() instanceof ClothingItem clothing ? clothing.garment().id() : slot.id();
+        HumanoidModel<AbstractClientPlayer> model = SLEEVES.computeIfAbsent(worn + slim + garment,
+                key -> garment ? ClothingModels.<AbstractClientPlayer>garment(
+                                ((ClothingItem) stack.getItem()).garment(), slim)
                         : ClothingModels.<AbstractClientPlayer>armor(slot));
         // Pose the skin's arm as the game is about to, and lay the sleeve on it.
         PlayerModel<AbstractClientPlayer> skin = renderer.getModel();

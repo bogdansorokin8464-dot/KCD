@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:train_conductor_cap"
+    ]
+  },
+  "insulation": {
+    "cold": 2,
+    "heat": 0
+  }
+}

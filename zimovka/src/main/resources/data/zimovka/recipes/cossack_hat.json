@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MAM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "A": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "zimovka:cossack_hat"
+  }
+}

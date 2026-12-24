@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:hare_fur_earflaps"
+    ]
+  },
+  "insulation": {
+    "cold": 4,
+    "heat": 0
+  }
+}

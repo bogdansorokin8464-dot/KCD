@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:shepherd_felt_pants"
+    ]
+  },
+  "insulation": {
+    "cold": 6,
+    "heat": 0
+  }
+}

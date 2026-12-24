@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MAM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:gray_wool"
+    },
+    "A": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "zimovka:baklava_light"
+  }
+}

@@ -50,7 +50,7 @@ public class ClothingMenu extends AbstractContainerMenu implements InventoryTab 
         owner = inventory.player;
         Wardrobe wardrobe = ClothingCapability.of(owner);
         IItemHandler items = wardrobe == null ? new ItemStackHandler(Wardrobe.SIZE) : wardrobe.items();
-        for (Garment garment : Garment.values()) {
+        for (Garment garment : Garment.SLOTS) {
             addSlot(new GarmentSlot(items, garment, slotX(garment.layer().ordinal()), slotY(Wardrobe.row(garment.part()))));
         }
         for (int row = 0; row < 4; row++) {
@@ -168,7 +168,7 @@ public class ClothingMenu extends AbstractContainerMenu implements InventoryTab 
         private final Pair<ResourceLocation, ResourceLocation> silhouette;
 
         GarmentSlot(IItemHandler items, Garment garment, int x, int y) {
-            super(items, garment.ordinal(), x, y);
+            super(items, garment.slotIndex(), x, y);
             silhouette = Pair.of(InventoryMenu.BLOCK_ATLAS,
                     new ResourceLocation(ZimovkaMod.MOD_ID, "item/empty_slot_" + garment.id()));
         }

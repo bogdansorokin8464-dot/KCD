@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:hunter_leather_pants"
+    ]
+  },
+  "insulation": {
+    "cold": 7,
+    "heat": 0
+  }
+}

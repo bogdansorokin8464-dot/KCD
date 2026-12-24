@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M A"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:leather"
+    },
+    "A": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "zimovka:leather_flight_helmet"
+  }
+}

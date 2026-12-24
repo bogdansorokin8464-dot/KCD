@@ -14,7 +14,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ZimovkaNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ZimovkaMod.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -47,24 +47,9 @@ public final class ZimovkaNetwork {
                 .decoder(ClothingSyncPacket::decode)
                 .consumerMainThread(ClothingSyncPacket::handle)
                 .add();
-        CHANNEL.messageBuilder(OpenCharacterScreenPacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(OpenCharacterScreenPacket::encode).decoder(OpenCharacterScreenPacket::decode)
-                .consumerMainThread(OpenCharacterScreenPacket::handle).add();
-        CHANNEL.messageBuilder(ChooseCharacterPerksPacket.class, 6, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(ChooseCharacterPerksPacket::encode).decoder(ChooseCharacterPerksPacket::decode)
-                .consumerMainThread(ChooseCharacterPerksPacket::handle).add();
     }
 
     /** Asks the server, from the client, to switch the inventory to the disassembly tab. */
-    public static void openCharacterCreation(ServerPlayer player) {
-        if (!(player instanceof FakePlayer) && player.connection != null)
-            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenCharacterScreenPacket());
-    }
-
-    public static void choosePerks(java.util.Collection<com.zimovka.character.CharacterPerk> perks) {
-        CHANNEL.sendToServer(new ChooseCharacterPerksPacket(perks.stream().map(Enum::name).toList()));
-    }
-
     public static void openDisassembly() {
         CHANNEL.sendToServer(new OpenDisassemblyPacket());
     }

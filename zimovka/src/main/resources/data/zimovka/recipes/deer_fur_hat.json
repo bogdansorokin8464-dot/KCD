@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M A"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "A": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "zimovka:deer_fur_hat"
+  }
+}

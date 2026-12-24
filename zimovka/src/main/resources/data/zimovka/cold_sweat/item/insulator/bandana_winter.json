@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:bandana_winter"
+    ]
+  },
+  "insulation": {
+    "cold": 1,
+    "heat": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:arctic_shell_jacket"
+    ]
+  },
+  "insulation": {
+    "cold": 8,
+    "heat": 0
+  }
+}

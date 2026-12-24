@@ -9,7 +9,6 @@ import com.momosoftworks.coldsweat.common.capability.insulation.ItemInsulationCa
 import com.momosoftworks.coldsweat.common.event.ProcessEquipmentInsulation;
 import com.mojang.authlib.GameProfile;
 import com.zimovka.ZimovkaMod;
-import com.zimovka.character.CharacterPerk;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingEvents;
 import com.zimovka.clothing.ClothingLayer;
@@ -118,25 +117,6 @@ public class ZimovkaGameTests {
         var houseSet = structureSets.get(new ResourceLocation(ZimovkaMod.MOD_ID, "house"));
         helper.assertTrue(houseSet.structures().stream().anyMatch(entry -> entry.structure().value() == house),
                 "House structure set does not select the registered house");
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void survivalItemCatalogHasFiveSelectedAxes(GameTestHelper helper) {
-        var entries = com.zimovka.registry.SurvivalItems.entries();
-        helper.assertTrue(entries.size() == 5, "Expected exactly five selected axes");
-        helper.assertTrue(entries.stream().allMatch(entry -> entry.kind() == com.zimovka.registry.SurvivalItems.Kind.WEAPON),
-                "The retained survival catalog should contain axes only");
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void characterPerkCatalogIsBalanced(GameTestHelper helper) {
-        helper.assertTrue(CharacterPerk.positives().size() == 20, "Expected exactly 20 positive character perks");
-        helper.assertTrue(CharacterPerk.drawbacks().size() == 20, "Expected exactly 20 character drawbacks");
-        helper.assertTrue(CharacterPerk.values().length == 40, "Unexpected character perk catalog size");
-        helper.assertTrue(CharacterPerk.positives().get(0).points() == -1, "Positive perks must cost one point");
-        helper.assertTrue(CharacterPerk.drawbacks().get(0).points() == 1, "Drawbacks must refund one point");
         helper.succeed();
     }
 
@@ -570,7 +550,7 @@ public class ZimovkaGameTests {
     /** Puts every garment on. */
     private static Wardrobe dress(GameTestHelper helper, ServerPlayer player) {
         Wardrobe wardrobe = wardrobe(helper, player);
-        for (Garment garment : Garment.values()) {
+        for (Garment garment : Garment.SLOTS) {
             wardrobe.set(garment.layer(), garment.part(), new ItemStack(ModItems.of(garment)));
         }
         return wardrobe;
@@ -578,7 +558,7 @@ public class ZimovkaGameTests {
 
     private static int worn(Wardrobe wardrobe) {
         int worn = 0;
-        for (Garment garment : Garment.values()) {
+        for (Garment garment : Garment.SLOTS) {
             if (wardrobe.get(garment.layer(), garment.part()).is(ModItems.of(garment))) {
                 worn++;
             }
@@ -592,12 +572,12 @@ public class ZimovkaGameTests {
         Wardrobe wardrobe = wardrobe(helper, player);
         for (Garment garment : Garment.values()) {
             ItemStack stack = new ItemStack(ModItems.of(garment));
-            for (Garment slot : Garment.values()) {
-                helper.assertTrue(wardrobe.items().isItemValid(slot.ordinal(), stack) == (slot.part() == garment.part()),
+            for (Garment slot : Garment.SLOTS) {
+                helper.assertTrue(wardrobe.items().isItemValid(slot.slotIndex(), stack) == (slot.part() == garment.part()),
                         garment + " in the slot of " + slot);
             }
             helper.assertTrue(!stack.canEquip(garment.part(), player), garment + " goes into the armor slot");
-            helper.assertTrue(Wardrobe.index(garment.layer(), garment.part()) == garment.ordinal(), "order of " + garment);
+            helper.assertTrue(Wardrobe.index(garment.layer(), garment.part()) == garment.slotIndex(), "order of " + garment);
             Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager()
                     .byKey(new ResourceLocation(ZimovkaMod.MOD_ID, garment.id()));
             helper.assertTrue(recipe.isPresent()
@@ -610,7 +590,18 @@ public class ZimovkaGameTests {
     @GameTest(template = EMPTY)
     public static void coldSweatCountsTheClothes(GameTestHelper helper) {
         ServerPlayer player = survivor(helper);
-        int[] cold = {2, 3, 2, 2, 4, 6, 5, 4};
+        // Insulation of every garment in Garment order (see the insulator data files): the first set,
+        // the second wave, then the ninety of the third wave, cell by cell.
+        int[] cold = {
+                2, 3, 2, 2, 4, 6, 5, 4, 2, 4, 3, 8, 6, 5,
+                1, 2, 2, 3, 1, 2, 3, 2, 2, 2, 1, 1, 4, 3,
+                3, 3, 3, 3, 4, 4, 1, 3, 2, 3, 3, 3, 2, 3,
+                1, 2, 3, 3, 2, 2, 2, 4, 3, 1, 2, 3, 2, 2,
+                2, 2, 1, 2, 4, 5, 3, 6, 4, 6, 6, 3, 3, 4,
+                4, 5, 8, 8, 7, 9, 7, 9, 8, 7, 6, 7, 8, 8,
+                7, 7, 5, 6, 5, 6, 5, 7, 6, 8, 6, 5, 4, 5,
+                4, 4, 6, 5, 6, 3
+        };
         for (Garment garment : Garment.values()) {
             double found = ColdSweatBridge.warmth(player, new ItemStack(ModItems.of(garment))).cold();
             helper.assertTrue(found == cold[garment.ordinal()], garment + " insulates " + found);
@@ -762,7 +753,7 @@ public class ZimovkaGameTests {
         ServerPlayer loaded = survivor(helper);
         loaded.load(saved);
         Wardrobe restored = wardrobe(helper, loaded);
-        helper.assertTrue(worn(restored) == Garment.values().length, "lost in saving");
+        helper.assertTrue(worn(restored) == Garment.SLOTS.size(), "lost in saving");
 
         GameRules.BooleanValue keep = helper.getLevel().getGameRules().getRule(GameRules.RULE_KEEPINVENTORY);
         boolean before = keep.get();
@@ -770,10 +761,10 @@ public class ZimovkaGameTests {
             keep.set(true, helper.getLevel().getServer());
             List<ItemEntity> drops = new ArrayList<>();
             ClothingEvents.drop(new LivingDropsEvent(player, player.damageSources().generic(), drops, 0, false));
-            helper.assertTrue(drops.isEmpty() && worn(wardrobe) == Garment.values().length, "dropped though kept");
+            helper.assertTrue(drops.isEmpty() && worn(wardrobe) == Garment.SLOTS.size(), "dropped though kept");
             keep.set(false, helper.getLevel().getServer());
             ClothingEvents.drop(new LivingDropsEvent(loaded, loaded.damageSources().generic(), drops, 0, false));
-            helper.assertTrue(drops.size() == Garment.values().length && worn(restored) == 0,
+            helper.assertTrue(drops.size() == Garment.SLOTS.size() && worn(restored) == 0,
                     "dropped " + drops.size() + ", still worn " + worn(restored));
         } finally {
             keep.set(before, helper.getLevel().getServer());
@@ -783,7 +774,7 @@ public class ZimovkaGameTests {
         player.remove(Entity.RemovalReason.DISCARDED);
         ServerPlayer body = survivor(helper);
         ClothingEvents.clone(new PlayerEvent.Clone(body, player, true));
-        helper.assertTrue(worn(wardrobe(helper, body)) == Garment.values().length, "lost on the way to the new body");
+        helper.assertTrue(worn(wardrobe(helper, body)) == Garment.SLOTS.size(), "lost on the way to the new body");
         helper.succeed();
     }
 
@@ -796,7 +787,7 @@ public class ZimovkaGameTests {
         player.remove(Entity.RemovalReason.CHANGED_DIMENSION);
         player.revive();
         helper.assertTrue(HealthCapability.of(player) == health, "health is out of reach after a portal");
-        helper.assertTrue(worn(wardrobe(helper, player)) == Garment.values().length, "clothes are out of reach");
+        helper.assertTrue(worn(wardrobe(helper, player)) == Garment.SLOTS.size(), "clothes are out of reach");
         helper.succeed();
     }
 

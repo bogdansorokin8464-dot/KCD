@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "M A"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:leather"
+    },
+    "A": {
+      "item": "minecraft:rabbit_hide"
+    }
+  },
+  "result": {
+    "item": "zimovka:hunting_boots_warm"
+  }
+}

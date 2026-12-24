@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:quilted_jacket"
+    ]
+  },
+  "insulation": {
+    "cold": 7,
+    "heat": 0
+  }
+}
