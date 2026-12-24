@@ -895,7 +895,7 @@ def generate():
     garment_java = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                      "..", "src", "main", "java", "com", "zimovka", "clothing", "Garment.java")).read()
     for gid in ids:
-        assert f'"{gid}"' in garment_java, gid
+        assert gid.upper() + "(" in garment_java, gid
 
     keys = {}
     for index, spec in enumerate(SPECS):
