@@ -5,6 +5,7 @@ import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.zimovka.client.ClientHealth;
 import com.zimovka.client.hud.ThoughtOverlay;
 import com.zimovka.client.screen.JournalScreen;
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingLayer;
 import com.zimovka.clothing.ClothingMenu;
@@ -378,14 +379,14 @@ public final class ScreenshotTour {
         server(20, "armor as clothes", player -> {
             wear(player, Garment.STRIPED_SHIRT, Garment.LONG_JOHNS, Garment.WOOL_SOCKS);
             Wardrobe wardrobe = ClothingCapability.of(player);
-            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, 0x3B5B92));
-            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x8B2A1E));
-            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.LEGS, coldSweat("goat_fur_leggings"));
-            wardrobe.set(ClothingLayer.CLOTHING, EquipmentSlot.FEET, coldSweat("goat_fur_boots"));
+            wardrobe.set(ClothingLayer.CLOTHING, BodyPart.HEAD, dyed(Items.LEATHER_HELMET, 0x3B5B92));
+            wardrobe.set(ClothingLayer.CLOTHING, BodyPart.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x8B2A1E));
+            wardrobe.set(ClothingLayer.CLOTHING, BodyPart.LEGS, coldSweat("goat_fur_leggings"));
+            wardrobe.set(ClothingLayer.CLOTHING, BodyPart.FEET, coldSweat("goat_fur_boots"));
         });
         shot("21b_armor_as_clothes");
         server(20, "furs under iron", player -> {
-            ClothingCapability.of(player).set(ClothingLayer.CLOTHING, EquipmentSlot.CHEST,
+            ClothingCapability.of(player).set(ClothingLayer.CLOTHING, BodyPart.CHEST,
                     coldSweat("goat_fur_chestplate"));
             armor(player, ItemStack.EMPTY, new ItemStack(Items.IRON_CHESTPLATE), ItemStack.EMPTY,
                     new ItemStack(Items.IRON_BOOTS));
