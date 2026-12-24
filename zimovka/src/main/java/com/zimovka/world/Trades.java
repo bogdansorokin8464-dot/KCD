@@ -3,7 +3,6 @@ package com.zimovka.world;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.health.Medicine;
 import com.zimovka.registry.ModItems;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,10 +25,7 @@ public final class Trades {
 
     @SubscribeEvent
     public static void villagers(VillagerTradesEvent event) {
-        if (!(event.getVillager() instanceof Villager villager)) {
-            return;
-        }
-        VillagerProfession profession = villager.getVillagerData().getProfession();
+        VillagerProfession profession = event.getType();
         var trades = event.getTrades();
         // The event hands over the trades of this villager's own profession, by level.
         if (profession == VillagerProfession.LIBRARIAN) {
