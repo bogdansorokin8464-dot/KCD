@@ -403,5 +403,18 @@
   "voice.zimovka.aftermath.2": "No strength at all. The illness wore me out worse than frost.",
   "voice.zimovka.aftermath.3": "A day or two of lying down… Warmth, food and sleep.",
   "screen.zimovka.chronicle": "Illnesses survived",
-  "screen.zimovka.chronicle.line": "%s ×%s"
+  "screen.zimovka.chronicle.line": "%s ×%s",
+  "item.zimovka.knitted_mittens": "Knitted mittens",
+  "item.zimovka.wool_gloves": "Wool gloves",
+  "item.zimovka.fleece_gloves": "Fleece gloves",
+  "item.zimovka.thermal_gloves": "Thermal gloves",
+  "item.zimovka.silk_gloves": "Silk gloves",
+  "item.zimovka.cotton_gloves": "Cotton gloves",
+  "item.zimovka.leather_gloves": "Leather gloves",
+  "item.zimovka.winter_gloves": "Winter gloves",
+  "item.zimovka.ski_gloves": "Ski gloves",
+  "item.zimovka.fur_mittens": "Fur mittens",
+  "item.zimovka.shepherd_mittens": "Shepherd mittens",
+  "item.zimovka.hunter_gloves": "Hunter gloves",
+  "clothing.zimovka.slot.hands": "Hands"
 }

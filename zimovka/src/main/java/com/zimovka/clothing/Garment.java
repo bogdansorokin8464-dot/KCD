@@ -1,140 +1,151 @@
 package com.zimovka.clothing;
 
-import net.minecraft.world.entity.EquipmentSlot;
-
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Everything that is worn under the armor. The first eight are the usual garment of each
+ * Everything that is worn under the armor. {@link #SLOTS} holds the usual garment of each
  * wardrobe cell, in the order of {@link Wardrobe} slots; the rest share those cells, so a
  * cell holds one garment at a time, whichever it was dressed with.
  */
 public enum Garment {
-    BALACLAVA(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    STRIPED_SHIRT(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    LONG_JOHNS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    WOOL_SOCKS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    USHANKA(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    SWEATER(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    PADDED_TROUSERS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    FELT_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    SUN_GLASS(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    FILTER_MASK(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    WATERPROOF_CLOAK(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    KNIT_CAP(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    FLANNEL_SHIRT(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    FUR_HOOD(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    WINTER_COAT(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    SNOW_PANTS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    WINTER_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
+    BALACLAVA(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    STRIPED_SHIRT(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    LONG_JOHNS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    WOOL_SOCKS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    USHANKA(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    SWEATER(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    PADDED_TROUSERS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    FELT_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    SUN_GLASS(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    FILTER_MASK(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    WATERPROOF_CLOAK(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    KNIT_CAP(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    FLANNEL_SHIRT(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    FUR_HOOD(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    WINTER_COAT(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    SNOW_PANTS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    WINTER_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
     // Underwear wave 2: head
-    NIGHTCAP(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    FISHERMAN_BEANIE(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    TRAIN_CONDUCTOR_CAP(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    COSSACK_HAT(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    SAILOR_CAP(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    BAKLAVA_LIGHT(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    FUR_TRAPPER_HAT(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    WOOL_HELMET_LINER(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    SKI_MASK_KNIT(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    PILOT_CAP(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    FLAT_CAP_WARM(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
-    BANDANA_WINTER(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD),
+    NIGHTCAP(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    FISHERMAN_BEANIE(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    TRAIN_CONDUCTOR_CAP(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    COSSACK_HAT(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    SAILOR_CAP(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    BAKLAVA_LIGHT(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    FUR_TRAPPER_HAT(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    WOOL_HELMET_LINER(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    SKI_MASK_KNIT(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    PILOT_CAP(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    FLAT_CAP_WARM(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
+    BANDANA_WINTER(ClothingLayer.UNDERWEAR, BodyPart.HEAD),
     // Underwear wave 2: chest
-    THERMAL_UNDERSHIRT(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    HENLEY_SHIRT(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    WOOL_VEST(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    BATHROBE(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    TOWEL_ROBE(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    FLANNEL_VEST(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    QUILTED_VEST_LINER(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    COTTON_TURTLENECK(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    SUMMER_UNDERSHIRT(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    FISHNET_THERMAL(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    LONG_SLEEVE_TEE(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
-    WOOL_CARDIGAN_LIGHT(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST),
+    THERMAL_UNDERSHIRT(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    HENLEY_SHIRT(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    WOOL_VEST(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    BATHROBE(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    TOWEL_ROBE(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    FLANNEL_VEST(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    QUILTED_VEST_LINER(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    COTTON_TURTLENECK(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    SUMMER_UNDERSHIRT(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    FISHNET_THERMAL(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    LONG_SLEEVE_TEE(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
+    WOOL_CARDIGAN_LIGHT(ClothingLayer.UNDERWEAR, BodyPart.CHEST),
     // Underwear wave 2: legs
-    THERMAL_LEGGINGS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    FLEECE_PANTS_LINER(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    SILK_LONG_JOHNS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    WOOL_TIGHTS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    BICYCLE_SHORTS_THERMAL(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    LONG_EVENING_PANTS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    FISHERMAN_WADERS_LINER(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    KNITTED_LEGGINGS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    WINTER_PAJAMA_PANTS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    SHEPHERD_WRAP_LEGS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    OVERSIZED_SWEATPANTS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
-    HUNTING_THERMAL_PANTS(ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS),
+    THERMAL_LEGGINGS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    FLEECE_PANTS_LINER(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    SILK_LONG_JOHNS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    WOOL_TIGHTS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    BICYCLE_SHORTS_THERMAL(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    LONG_EVENING_PANTS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    FISHERMAN_WADERS_LINER(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    KNITTED_LEGGINGS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    WINTER_PAJAMA_PANTS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    SHEPHERD_WRAP_LEGS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    OVERSIZED_SWEATPANTS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
+    HUNTING_THERMAL_PANTS(ClothingLayer.UNDERWEAR, BodyPart.LEGS),
     // Underwear wave 2: feet
-    WOOL_SOCKS_LONG(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    SILK_SOCKS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    THICK_SOCKS_LINER(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    SHEEP_WOOL_STOCKINGS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    KNITTED_SOCKS_PINK(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    FELT_INSOLES_SOCKS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    TERRY_SOCKS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    TIGHT_SOCKS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    WARM_SLIPPERS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
-    THERMAL_BOOT_COVERS(ClothingLayer.UNDERWEAR, EquipmentSlot.FEET),
+    WOOL_SOCKS_LONG(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    SILK_SOCKS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    THICK_SOCKS_LINER(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    SHEEP_WOOL_STOCKINGS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    KNITTED_SOCKS_PINK(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    FELT_INSOLES_SOCKS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    TERRY_SOCKS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    TIGHT_SOCKS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    WARM_SLIPPERS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
+    THERMAL_BOOT_COVERS(ClothingLayer.UNDERWEAR, BodyPart.FEET),
     // Clothing wave 2: head
-    CANADIAN_HAT(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    DEER_FUR_HAT(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    MOUNTAINEER_HELMET_LINER(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    SIBERIAN_FUR_HAT(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    LEATHER_FLIGHT_HELMET(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    ARCTIC_SHAPKA(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    WOLF_FUR_USHANKA(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    DUCK_HUNTER_CAP(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    WINTER_SPORTS_HELMET(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    HARE_FUR_EARFLAPS(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    GOAT_WOOL_HAT(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
-    SHEEP_FUR_BALACLAVA(ClothingLayer.CLOTHING, EquipmentSlot.HEAD),
+    CANADIAN_HAT(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    DEER_FUR_HAT(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    MOUNTAINEER_HELMET_LINER(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    SIBERIAN_FUR_HAT(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    LEATHER_FLIGHT_HELMET(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    ARCTIC_SHAPKA(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    WOLF_FUR_USHANKA(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    DUCK_HUNTER_CAP(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    WINTER_SPORTS_HELMET(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    HARE_FUR_EARFLAPS(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    GOAT_WOOL_HAT(ClothingLayer.CLOTHING, BodyPart.HEAD),
+    SHEEP_FUR_BALACLAVA(ClothingLayer.CLOTHING, BodyPart.HEAD),
     // Clothing wave 2: chest
-    PARKA(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    DOWN_JACKET(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    LEATHER_COAT(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    SHEEPSKIN_COAT(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    QUILTED_JACKET(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    FUR_COAT(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    WOOL_GREATCOAT(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    MOUNTAIN_JACKET(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    FISHERMAN_JACKET(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    HUNTING_JACKET(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    SWEDISH_PARKA(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
-    ARCTIC_SHELL_JACKET(ClothingLayer.CLOTHING, EquipmentSlot.CHEST),
+    PARKA(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    DOWN_JACKET(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    LEATHER_COAT(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    SHEEPSKIN_COAT(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    QUILTED_JACKET(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    FUR_COAT(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    WOOL_GREATCOAT(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    MOUNTAIN_JACKET(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    FISHERMAN_JACKET(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    HUNTING_JACKET(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    SWEDISH_PARKA(ClothingLayer.CLOTHING, BodyPart.CHEST),
+    ARCTIC_SHELL_JACKET(ClothingLayer.CLOTHING, BodyPart.CHEST),
     // Clothing wave 2: legs
-    FUR_TROUSERS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    LEATHER_TROUSERS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    WINTER_JEANS_LINED(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    MOUNTAIN_PANTS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    FISHERMAN_WADERS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    SKI_PANTS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    SAILOR_TROUSERS_WARM(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    HUNTER_LEATHER_PANTS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    SHEPHERD_FELT_PANTS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
-    ARCTIC_BIB_OVERALLS(ClothingLayer.CLOTHING, EquipmentSlot.LEGS),
+    FUR_TROUSERS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    LEATHER_TROUSERS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    WINTER_JEANS_LINED(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    MOUNTAIN_PANTS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    FISHERMAN_WADERS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    SKI_PANTS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    SAILOR_TROUSERS_WARM(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    HUNTER_LEATHER_PANTS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    SHEPHERD_FELT_PANTS(ClothingLayer.CLOTHING, BodyPart.LEGS),
+    ARCTIC_BIB_OVERALLS(ClothingLayer.CLOTHING, BodyPart.LEGS),
     // Clothing wave 2: feet
-    ARCTIC_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    DEER_LEATHER_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    RUBBER_WINTER_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    MOUNTAIN_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    FISHERMAN_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    SKI_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    FUR_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    HUNTING_BOOTS_WARM(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    SHEEPSKIN_BOOTS(ClothingLayer.CLOTHING, EquipmentSlot.FEET),
-    WINTER_SNEAKERS(ClothingLayer.CLOTHING, EquipmentSlot.FEET);
+    ARCTIC_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    DEER_LEATHER_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    RUBBER_WINTER_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    MOUNTAIN_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    FISHERMAN_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    SKI_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    FUR_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    HUNTING_BOOTS_WARM(ClothingLayer.CLOTHING, BodyPart.FEET),
+    SHEEPSKIN_BOOTS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    WINTER_SNEAKERS(ClothingLayer.CLOTHING, BodyPart.FEET),
+    // Hands: mittens and gloves of both layers.
+    KNITTED_MITTENS(ClothingLayer.UNDERWEAR, BodyPart.HANDS),
+    WOOL_GLOVES(ClothingLayer.UNDERWEAR, BodyPart.HANDS),
+    FLEECE_GLOVES(ClothingLayer.UNDERWEAR, BodyPart.HANDS),
+    THERMAL_GLOVES(ClothingLayer.UNDERWEAR, BodyPart.HANDS),
+    SILK_GLOVES(ClothingLayer.UNDERWEAR, BodyPart.HANDS),
+    COTTON_GLOVES(ClothingLayer.UNDERWEAR, BodyPart.HANDS),
+    LEATHER_GLOVES(ClothingLayer.CLOTHING, BodyPart.HANDS),
+    WINTER_GLOVES(ClothingLayer.CLOTHING, BodyPart.HANDS),
+    SKI_GLOVES(ClothingLayer.CLOTHING, BodyPart.HANDS),
+    FUR_MITTENS(ClothingLayer.CLOTHING, BodyPart.HANDS),
+    SHEPHERD_MITTENS(ClothingLayer.CLOTHING, BodyPart.HANDS),
+    HUNTER_GLOVES(ClothingLayer.CLOTHING, BodyPart.HANDS);
 
-    /** The eight cells of the wardrobe, in slot order; every garment belongs to one of them. */
-    public static final List<Garment> SLOTS = List.of(BALACLAVA, STRIPED_SHIRT, LONG_JOHNS, WOOL_SOCKS,
-            USHANKA, SWEATER, PADDED_TROUSERS, FELT_BOOTS);
+    /** The ten cells of the wardrobe, in slot order; every garment belongs to one of them. */
+    public static final List<Garment> SLOTS = List.of(BALACLAVA, STRIPED_SHIRT, LONG_JOHNS, WOOL_SOCKS, KNITTED_MITTENS,
+            USHANKA, SWEATER, PADDED_TROUSERS, FELT_BOOTS, LEATHER_GLOVES);
 
     private final ClothingLayer layer;
-    private final EquipmentSlot part;
+    private final BodyPart part;
 
-    Garment(ClothingLayer layer, EquipmentSlot part) {
+    Garment(ClothingLayer layer, BodyPart part) {
         this.layer = layer;
         this.part = part;
     }
@@ -143,8 +154,8 @@ public enum Garment {
         return layer;
     }
 
-    /** The part of the body it covers, named after the armor worn there. */
-    public EquipmentSlot part() {
+    /** The part of the body it covers. */
+    public BodyPart part() {
         return part;
     }
 
@@ -158,7 +169,7 @@ public enum Garment {
     }
 
     /** The usual garment of a wardrobe cell, whose silhouette the empty slot shows. */
-    public static Garment slot(ClothingLayer layer, EquipmentSlot part) {
+    public static Garment slot(ClothingLayer layer, BodyPart part) {
         for (Garment garment : SLOTS) {
             if (garment.layer == layer && garment.part == part) {
                 return garment;

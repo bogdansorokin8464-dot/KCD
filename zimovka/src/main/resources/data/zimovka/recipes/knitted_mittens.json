@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "RRR",
+    "R R",
+    "R R"
+  ],
+  "key": {
+    "R": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "item": "zimovka:knitted_mittens"
+  }
+}

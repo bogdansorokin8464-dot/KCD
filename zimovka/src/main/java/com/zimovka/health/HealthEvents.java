@@ -1,6 +1,7 @@
 package com.zimovka.health;
 
 import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingLayer;
 import com.zimovka.clothing.Wardrobe;
@@ -161,8 +162,7 @@ public final class HealthEvents {
         }
         // A part with nothing on it freezes first, whatever the rest is wearing.
         if (temp <= -60 && !ColdSweatBridge.coldProof(player)) {
-            for (int row = 0; row < 4; row++) {
-                EquipmentSlot part = Wardrobe.part(row);
+            for (BodyPart part : BodyPart.values()) {
                 if (wardrobe.get(ClothingLayer.UNDERWEAR, part).isEmpty()
                         && wardrobe.get(ClothingLayer.CLOTHING, part).isEmpty()) {
                     health.setFrost(health.frost() + 0.4F);
@@ -173,8 +173,8 @@ public final class HealthEvents {
         if ((!health.cases().isEmpty() || temp <= -50) && player.tickCount % 200 == 0) {
             boolean worn = false;
             for (ClothingLayer layer : ClothingLayer.values()) {
-                for (int row = 0; row < 4; row++) {
-                    ItemStack stack = wardrobe.get(layer, Wardrobe.part(row));
+                for (BodyPart part : BodyPart.values()) {
+                    ItemStack stack = wardrobe.get(layer, part);
                     if (stack.getItem() instanceof ClothingItem) {
                         worn |= ClothingItem.addWear(stack, 1);
                     }

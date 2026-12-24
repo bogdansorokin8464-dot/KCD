@@ -1,5 +1,6 @@
 package com.zimovka.health;
 
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingLayer;
 import com.zimovka.clothing.Garment;
@@ -10,7 +11,6 @@ import com.zimovka.registry.ModTags;
 import com.zimovka.world.Blizzard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -51,8 +51,8 @@ public final class EnvironmentSensor {
     private static boolean wearingCloak(ServerPlayer player) {
         Wardrobe wardrobe = ClothingCapability.of(player);
         return wardrobe != null
-                && (wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST).is(ModItems.of(Garment.WATERPROOF_CLOAK))
-                || wardrobe.get(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST).is(ModItems.of(Garment.WATERPROOF_CLOAK)));
+                && (wardrobe.get(ClothingLayer.CLOTHING, BodyPart.CHEST).is(ModItems.of(Garment.WATERPROOF_CLOAK))
+                || wardrobe.get(ClothingLayer.UNDERWEAR, BodyPart.CHEST).is(ModItems.of(Garment.WATERPROOF_CLOAK)));
     }
 
     public static boolean isNearHeat(ServerPlayer player) {

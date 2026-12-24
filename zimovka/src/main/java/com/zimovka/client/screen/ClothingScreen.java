@@ -33,6 +33,8 @@ public class ClothingScreen extends TabScreen<ClothingMenu> {
 
     public ClothingScreen(ClothingMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, Tabs.Tab.CLOTHING);
+        // One row of slots more than the vanilla inventory: the hands.
+        imageHeight = 184;
     }
 
     @Override
@@ -88,8 +90,8 @@ public class ClothingScreen extends TabScreen<ClothingMenu> {
     @Nullable
     private List<Component> hint(int mouseX, int mouseY) {
         if (hoveredSlot != null && hoveredSlot.index < ClothingMenu.ARMOR) {
-            ClothingLayer layer = ClothingLayer.values()[hoveredSlot.index / 4];
-            String part = Wardrobe.partOf(hoveredSlot.index).getName().toLowerCase(Locale.ROOT);
+            ClothingLayer layer = ClothingLayer.values()[hoveredSlot.index / Wardrobe.PARTS_PER_LAYER];
+            String part = Wardrobe.partOf(hoveredSlot.index).name().toLowerCase(Locale.ROOT);
             return List.of(Component.translatable(layer.translationKey()),
                     Component.translatable("clothing.zimovka.slot." + part).withStyle(style -> style.withColor(Hud.GRAY)));
         }

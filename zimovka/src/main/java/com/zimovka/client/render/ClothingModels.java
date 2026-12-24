@@ -1,6 +1,7 @@
 package com.zimovka.client.render;
 
 import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.Garment;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.PartPose;
@@ -46,6 +47,9 @@ final class ClothingModels {
             case SWEATER -> 0.42F;
             case PADDED_TROUSERS -> 0.34F;
             case FELT_BOOTS -> 0.38F;
+            case SUN_GLASS -> 0.02F;
+            case FILTER_MASK -> 0.05F;
+            case WATERPROOF_CLOAK -> 0.05F;
             case KNIT_CAP -> 0.58F;
             case FLANNEL_SHIRT -> 0.33F;
             case FUR_HOOD -> 0.66F;
@@ -142,6 +146,18 @@ final class ClothingModels {
             case HUNTING_BOOTS_WARM -> 0.40F;
             case SHEEPSKIN_BOOTS -> 0.38F;
             case WINTER_SNEAKERS -> 0.36F;
+            case KNITTED_MITTENS -> 0.30F;
+            case WOOL_GLOVES -> 0.28F;
+            case FLEECE_GLOVES -> 0.29F;
+            case THERMAL_GLOVES -> 0.31F;
+            case SILK_GLOVES -> 0.24F;
+            case COTTON_GLOVES -> 0.25F;
+            case LEATHER_GLOVES -> 0.33F;
+            case WINTER_GLOVES -> 0.34F;
+            case SKI_GLOVES -> 0.32F;
+            case FUR_MITTENS -> 0.38F;
+            case SHEPHERD_MITTENS -> 0.37F;
+            case HUNTER_GLOVES -> 0.36F;
         };
     }
 
@@ -175,7 +191,7 @@ final class ClothingModels {
     }
 
     /** Shows the parts of the model that something worn there covers. */
-    static void show(HumanoidModel<?> model, EquipmentSlot part) {
+    static void show(HumanoidModel<?> model, BodyPart part) {
         model.setAllVisible(false);
         switch (part) {
             case HEAD -> model.head.visible = true;
@@ -189,7 +205,12 @@ final class ClothingModels {
                 model.rightLeg.visible = true;
                 model.leftLeg.visible = true;
             }
-            default -> {
+            case HANDS -> {
+                // Only the hands are painted on the arm texture; the rest stays see-through.
+                model.rightArm.visible = true;
+                model.leftArm.visible = true;
+            }
+            case FEET -> {
                 model.rightLeg.visible = true;
                 model.leftLeg.visible = true;
             }

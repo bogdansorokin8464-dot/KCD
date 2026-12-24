@@ -1,6 +1,7 @@
 package com.zimovka.client.render;
 
 import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.Garment;
 import com.zimovka.clothing.Wardrobe;
@@ -60,7 +61,8 @@ public final class ClothingRendering {
             }
             for (Garment slot : Garment.SLOTS) {
                 ItemStack stack = wardrobe.get(slot.layer(), slot.part());
-                if (slot.part() == EquipmentSlot.CHEST && !stack.isEmpty()) {
+                // The sleeves of what covers the chest, and the gloves over the hands.
+                if ((slot.part() == BodyPart.CHEST || slot.part() == BodyPart.HANDS) && !stack.isEmpty()) {
                     sleeve(event, player, slot, stack);
                 }
             }

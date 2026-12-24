@@ -9,6 +9,7 @@ import com.momosoftworks.coldsweat.common.capability.insulation.ItemInsulationCa
 import com.momosoftworks.coldsweat.common.event.ProcessEquipmentInsulation;
 import com.mojang.authlib.GameProfile;
 import com.zimovka.ZimovkaMod;
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingEvents;
 import com.zimovka.clothing.ClothingLayer;
@@ -576,7 +577,10 @@ public class ZimovkaGameTests {
                 helper.assertTrue(wardrobe.items().isItemValid(slot.slotIndex(), stack) == (slot.part() == garment.part()),
                         garment + " in the slot of " + slot);
             }
-            helper.assertTrue(!stack.canEquip(garment.part(), player), garment + " goes into the armor slot");
+            EquipmentSlot armorSlot = garment.part().slot();
+            helper.assertTrue(armorSlot == null
+                    ? !stack.canEquip(EquipmentSlot.MAINHAND, player) && !stack.canEquip(EquipmentSlot.OFFHAND, player)
+                    : !stack.canEquip(armorSlot, player), garment + " goes into the armor slot");
             helper.assertTrue(Wardrobe.index(garment.layer(), garment.part()) == garment.slotIndex(), "order of " + garment);
             Optional<? extends Recipe<?>> recipe = helper.getLevel().getRecipeManager()
                     .byKey(new ResourceLocation(ZimovkaMod.MOD_ID, garment.id()));
@@ -600,7 +604,9 @@ public class ZimovkaGameTests {
                 2, 2, 1, 2, 4, 5, 3, 6, 4, 6, 6, 3, 3, 4,
                 4, 5, 8, 8, 7, 9, 7, 9, 8, 7, 6, 7, 8, 8,
                 7, 7, 5, 6, 5, 6, 5, 7, 6, 8, 6, 5, 4, 5,
-                4, 4, 6, 5, 6, 3
+                4, 4, 6, 5, 6, 3,
+                // Gloves and mittens of both layers, hands last in each.
+                2, 2, 2, 3, 1, 1, 3, 3, 3, 4, 4, 4
         };
         for (Garment garment : Garment.values()) {
             double found = ColdSweatBridge.warmth(player, new ItemStack(ModItems.of(garment))).cold();
@@ -616,20 +622,20 @@ public class ZimovkaGameTests {
         armor.put("cold_armor", 7.0);
         InsulationTickEvent dressed = new InsulationTickEvent(player, armor);
         MinecraftForge.EVENT_BUS.post(dressed);
-        helper.assertTrue(dressed.getProperty("cold") == 35 && dressed.getProperty("heat") == 0,
+        helper.assertTrue(dressed.getProperty("cold") == 40 && dressed.getProperty("heat") == 0,
                 "insulation " + dressed.getProperty("cold") + " and " + dressed.getProperty("heat"));
-        helper.assertTrue(wardrobe.insulation() == 35 && wardrobe.otherInsulation() == 7,
+        helper.assertTrue(wardrobe.insulation() == 40 && wardrobe.otherInsulation() == 7,
                 "counted " + wardrobe.insulation() + " with " + wardrobe.otherInsulation() + " of armor");
-        helper.assertTrue(ColdSweatBridge.coldInsulation(player, wardrobe, ClothingLayer.UNDERWEAR) == 9
-                && ColdSweatBridge.coldInsulation(player, wardrobe, ClothingLayer.CLOTHING) == 19, "layers");
+        helper.assertTrue(ColdSweatBridge.coldInsulation(player, wardrobe, ClothingLayer.UNDERWEAR) == 11
+                && ColdSweatBridge.coldInsulation(player, wardrobe, ClothingLayer.CLOTHING) == 22, "layers");
 
         ClothingMenu menu = new ClothingMenu(1, player.getInventory());
         menu.broadcastChanges();
-        helper.assertTrue(menu.warmth(ClothingMenu.UNDERWEAR_WARMTH) == 90
-                && menu.warmth(ClothingMenu.CLOTHING_WARMTH) == 190
+        helper.assertTrue(menu.warmth(ClothingMenu.UNDERWEAR_WARMTH) == 110
+                && menu.warmth(ClothingMenu.CLOTHING_WARMTH) == 220
                 && menu.warmth(ClothingMenu.ARMOR_WARMTH) == 70, "the tab tells other numbers");
         int blocked = menu.warmth(ClothingMenu.BLOCKED);
-        helper.assertTrue(blocked == Math.round(ColdSweatBridge.coldBlocked(35) * 100) && blocked > 50 && blocked < 100,
+        helper.assertTrue(blocked == Math.round(ColdSweatBridge.coldBlocked(40) * 100) && blocked > 50 && blocked < 100,
                 "holds back " + blocked + "%");
         helper.succeed();
     }
@@ -639,8 +645,8 @@ public class ZimovkaGameTests {
         ServerPlayer player = survivor(helper);
         Wardrobe wardrobe = wardrobe(helper, player);
         for (ClothingLayer layer : ClothingLayer.values()) {
-            int chest = Wardrobe.index(layer, EquipmentSlot.CHEST);
-            int head = Wardrobe.index(layer, EquipmentSlot.HEAD);
+            int chest = Wardrobe.index(layer, BodyPart.CHEST);
+            int head = Wardrobe.index(layer, BodyPart.HEAD);
             for (Item item : new Item[]{Items.LEATHER_CHESTPLATE, Items.DIAMOND_CHESTPLATE, ModItems.of(Garment.SWEATER)}) {
                 helper.assertTrue(wardrobe.items().isItemValid(chest, new ItemStack(item))
                         && !wardrobe.items().isItemValid(head, new ItemStack(item)), item + " in " + layer);
@@ -662,11 +668,11 @@ public class ZimovkaGameTests {
             menu.quickMoveStack(player, first + i);
         }
         helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
-                && wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE)
-                && wardrobe.get(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST).is(ModItems.of(Garment.SWEATER)),
+                && wardrobe.get(ClothingLayer.CLOTHING, BodyPart.CHEST).is(Items.LEATHER_CHESTPLATE)
+                && wardrobe.get(ClothingLayer.UNDERWEAR, BodyPart.CHEST).is(ModItems.of(Garment.SWEATER)),
                 "put on " + player.getItemBySlot(EquipmentSlot.CHEST) + " over "
-                        + wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST) + " over "
-                        + wardrobe.get(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST));
+                        + wardrobe.get(ClothingLayer.CLOTHING, BodyPart.CHEST) + " over "
+                        + wardrobe.get(ClothingLayer.UNDERWEAR, BodyPart.CHEST));
         helper.succeed();
     }
 
@@ -689,7 +695,7 @@ public class ZimovkaGameTests {
         helper.assertTrue(worn > 6, "iron with wool sewn in gives " + worn);
 
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-        wardrobe.set(ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST, chestplate);
+        wardrobe.set(ClothingLayer.UNDERWEAR, BodyPart.CHEST, chestplate);
         countInsulation(player);
         helper.assertTrue(wardrobe.insulation() == worn && wardrobe.otherInsulation() == 0,
                 "under the armor " + wardrobe.insulation() + " instead of " + worn);
@@ -709,7 +715,7 @@ public class ZimovkaGameTests {
         menu.quickMoveStack(player, first);
         menu.quickMoveStack(player, first + 1);
         menu.quickMoveStack(player, first + 2);
-        helper.assertTrue(wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.HEAD).is(ModItems.of(Garment.USHANKA)),
+        helper.assertTrue(wardrobe.get(ClothingLayer.CLOTHING, BodyPart.HEAD).is(ModItems.of(Garment.USHANKA)),
                 "the ushanka did not go onto the head");
         helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE),
                 "the chestplate did not go onto the chest");
@@ -717,7 +723,7 @@ public class ZimovkaGameTests {
                 && inventory.items.stream().anyMatch(stack -> stack.is(Items.STICK) && stack.getCount() == 5),
                 "moved " + inventory.items);
         menu.quickMoveStack(player, Garment.USHANKA.ordinal());
-        menu.quickMoveStack(player, ClothingMenu.ARMOR + Wardrobe.row(EquipmentSlot.CHEST));
+        menu.quickMoveStack(player, ClothingMenu.ARMOR + Wardrobe.row(BodyPart.CHEST));
         helper.assertTrue(worn(wardrobe) == 0 && player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
                 && inventory.countItem(ModItems.of(Garment.USHANKA)) == 1
                 && inventory.countItem(Items.LEATHER_CHESTPLATE) == 1, "taken off " + inventory.items);
@@ -731,7 +737,7 @@ public class ZimovkaGameTests {
         ItemStack sweater = new ItemStack(ModItems.of(Garment.SWEATER));
         player.setItemInHand(InteractionHand.MAIN_HAND, sweater);
         ItemStack left = sweater.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getObject();
-        helper.assertTrue(left.isEmpty() && wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST)
+        helper.assertTrue(left.isEmpty() && wardrobe.get(ClothingLayer.CLOTHING, BodyPart.CHEST)
                 .is(ModItems.of(Garment.SWEATER)), "not put on");
 
         ItemStack mine = new ItemStack(ModItems.of(Garment.SWEATER));
@@ -739,7 +745,7 @@ public class ZimovkaGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, mine);
         ItemStack back = mine.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getObject();
         helper.assertTrue(back.is(ModItems.of(Garment.SWEATER)) && !back.hasTag()
-                && wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.CHEST).hasTag(), "not swapped");
+                && wardrobe.get(ClothingLayer.CLOTHING, BodyPart.CHEST).hasTag(), "not swapped");
         helper.succeed();
     }
 

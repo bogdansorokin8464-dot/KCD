@@ -11,10 +11,9 @@ import org.jetbrains.annotations.NotNull;
 
 /** What a player wears under the armor: underwear and clothing for each part of the body. */
 public class Wardrobe {
-    /** The parts of the body from the head down. */
-    private static final EquipmentSlot[] PARTS = {
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    public static final int SIZE = ClothingLayer.values().length * PARTS.length;
+    /** How many parts of the body there are: head, chest, legs, feet and hands. */
+    public static final int PARTS_PER_LAYER = BodyPart.values().length;
+    public static final int SIZE = ClothingLayer.values().length * PARTS_PER_LAYER;
 
     private final Slots items = new Slots();
     /** Whether the clients are yet to hear of a change. */
@@ -23,44 +22,48 @@ public class Wardrobe {
     private double insulation;
     private double ownInsulation;
 
-    /** Rows of the parts of the body, from the head down. */
-    public static int row(EquipmentSlot part) {
-        return 3 - part.getIndex();
+    /** Rows of the parts of the body, from the head down; the hands come last. */
+    public static int row(BodyPart part) {
+        return part.ordinal();
     }
 
-    public static EquipmentSlot part(int row) {
-        return PARTS[row];
+    public static BodyPart part(int row) {
+        return BodyPart.values()[row];
     }
 
-    public static int index(ClothingLayer layer, EquipmentSlot part) {
-        return layer.ordinal() * PARTS.length + row(part);
+    public static int index(ClothingLayer layer, BodyPart part) {
+        return layer.ordinal() * PARTS_PER_LAYER + row(part);
     }
 
     /** The part of the body of a slot of the wardrobe. */
-    public static EquipmentSlot partOf(int slot) {
-        return PARTS[slot % PARTS.length];
+    public static BodyPart partOf(int slot) {
+        return BodyPart.values()[slot % PARTS_PER_LAYER];
     }
 
     /**
      * Whether this can be worn under the armor on that part of the body: the clothes of this mod, any
-     * armor, and what other mods declare as worn there. Not elytra, pumpkins or heads.
+     * armor, and what other mods declare as worn there. Not elytra, pumpkins or heads. The hands take
+     * only this mod's gloves and mittens: no vanilla slot of armor reaches them.
      */
-    public static boolean fits(ItemStack stack, EquipmentSlot part) {
+    public static boolean fits(ItemStack stack, BodyPart part) {
         if (stack.getItem() instanceof ClothingItem clothing) {
             return clothing.garment().part() == part;
         }
+        if (part == BodyPart.HANDS) {
+            return false;
+        }
         EquipmentSlot declared = stack.getEquipmentSlot();
         if (declared != null) {
-            return declared == part;
+            return BodyPart.of(declared) == part;
         }
-        return stack.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == part;
+        return stack.getItem() instanceof ArmorItem armor && BodyPart.of(armor.getEquipmentSlot()) == part;
     }
 
-    public ItemStack get(ClothingLayer layer, EquipmentSlot part) {
+    public ItemStack get(ClothingLayer layer, BodyPart part) {
         return items.getStackInSlot(index(layer, part));
     }
 
-    public void set(ClothingLayer layer, EquipmentSlot part, ItemStack stack) {
+    public void set(ClothingLayer layer, BodyPart part, ItemStack stack) {
         items.setStackInSlot(index(layer, part), stack);
     }
 
@@ -101,7 +104,19 @@ public class Wardrobe {
     }
 
     public void load(CompoundTag tag) {
-        items.deserializeNBT(tag);
+        if (tag.getInt("Size") == 8) {
+            // Before the hands: two layers of four parts. The underwear keeps its cells;
+            // the clothing layer moves up by one, leaving the new hands cells empty.
+            ItemStackHandler old = new ItemStackHandler(8);
+            old.deserializeNBT(tag);
+            for (int slot = 0; slot < 8; slot++) {
+                int layer = slot / 4;
+                int row = slot % 4;
+                items.setStackInSlot(layer * PARTS_PER_LAYER + row, old.getStackInSlot(slot));
+            }
+        } else {
+            items.deserializeNBT(tag);
+        }
         changed = true;
     }
 

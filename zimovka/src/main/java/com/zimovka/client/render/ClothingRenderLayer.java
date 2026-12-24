@@ -1,6 +1,7 @@
 package com.zimovka.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.Garment;
 import com.zimovka.clothing.Wardrobe;
@@ -64,7 +65,10 @@ class ClothingRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
 
     private void armor(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ItemStack stack,
                        ArmorItem armor, Garment slot) {
-        EquipmentSlot part = slot.part();
+        EquipmentSlot part = slot.part().slot();
+        if (part == null) {
+            return;
+        }
         HumanoidModel<AbstractClientPlayer> base = pose(armors.get(slot), part);
         base.hat.visible = part == EquipmentSlot.HEAD;
         // Other mods may shape their armor; the hook copies the pose onto their models.
@@ -77,7 +81,7 @@ class ClothingRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         ArmorPieces.draw(player, stack, armor, part, pose, buffers, light, model);
     }
 
-    private HumanoidModel<AbstractClientPlayer> pose(HumanoidModel<AbstractClientPlayer> model, EquipmentSlot part) {
+    private HumanoidModel<AbstractClientPlayer> pose(HumanoidModel<AbstractClientPlayer> model, BodyPart part) {
         getParentModel().copyPropertiesTo(model);
         ClothingModels.show(model, part);
         return model;

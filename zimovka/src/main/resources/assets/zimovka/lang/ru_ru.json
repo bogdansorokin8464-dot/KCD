@@ -403,5 +403,18 @@
   "voice.zimovka.aftermath.2": "Сил нет совсем. Болезнь вымотала хуже мороза.",
   "voice.zimovka.aftermath.3": "Отлежаться бы денёк-другой… Тепло, еда и сон.",
   "screen.zimovka.chronicle": "Перенесено болезней",
-  "screen.zimovka.chronicle.line": "%s ×%s"
+  "screen.zimovka.chronicle.line": "%s ×%s",
+  "item.zimovka.knitted_mittens": "Вязаные варежки",
+  "item.zimovka.wool_gloves": "Шерстяные перчатки",
+  "item.zimovka.fleece_gloves": "Флисовые перчатки",
+  "item.zimovka.thermal_gloves": "Термоперчатки",
+  "item.zimovka.silk_gloves": "Шёлковые перчатки",
+  "item.zimovka.cotton_gloves": "Хлопковые перчатки",
+  "item.zimovka.leather_gloves": "Кожаные перчатки",
+  "item.zimovka.winter_gloves": "Зимние перчатки",
+  "item.zimovka.ski_gloves": "Лыжные перчатки",
+  "item.zimovka.fur_mittens": "Меховые варежки",
+  "item.zimovka.shepherd_mittens": "Пастушьи рукавицы",
+  "item.zimovka.hunter_gloves": "Охотничьи перчатки",
+  "clothing.zimovka.slot.hands": "Руки"
 }

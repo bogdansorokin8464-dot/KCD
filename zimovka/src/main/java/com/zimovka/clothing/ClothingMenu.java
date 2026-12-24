@@ -53,16 +53,18 @@ public class ClothingMenu extends AbstractContainerMenu implements InventoryTab 
         for (Garment garment : Garment.SLOTS) {
             addSlot(new GarmentSlot(items, garment, slotX(garment.layer().ordinal()), slotY(Wardrobe.row(garment.part()))));
         }
-        for (int row = 0; row < 4; row++) {
-            addSlot(new ArmorSlot(inventory, Wardrobe.part(row), slotX(2), slotY(row)));
+        for (BodyPart part : BodyPart.values()) {
+            if (part.slot() != null) {
+                addSlot(new ArmorSlot(inventory, part.slot(), slotX(2), slotY(part.ordinal())));
+            }
         }
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 8 + 18 * column, 84 + 18 * row));
+                addSlot(new Slot(inventory, column + row * 9 + 9, 8 + 18 * column, 102 + 18 * row));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 8 + 18 * column, 142));
+            addSlot(new Slot(inventory, column, 8 + 18 * column, 160));
         }
         addDataSlots(warmth);
     }
@@ -153,9 +155,13 @@ public class ClothingMenu extends AbstractContainerMenu implements InventoryTab 
         if (part.getType() != EquipmentSlot.Type.ARMOR) {
             return false;
         }
-        return into(stack, ARMOR + Wardrobe.row(part))
-                || into(stack, Wardrobe.index(ClothingLayer.CLOTHING, part))
-                || into(stack, Wardrobe.index(ClothingLayer.UNDERWEAR, part));
+        BodyPart worn = BodyPart.of(part);
+        if (worn == null) {
+            return false;
+        }
+        return into(stack, ARMOR + worn.ordinal())
+                || into(stack, Wardrobe.index(ClothingLayer.CLOTHING, worn))
+                || into(stack, Wardrobe.index(ClothingLayer.UNDERWEAR, worn));
     }
 
     private boolean into(ItemStack stack, int index) {

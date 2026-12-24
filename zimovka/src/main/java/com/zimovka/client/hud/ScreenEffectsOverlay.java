@@ -2,6 +2,7 @@ package com.zimovka.client.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.zimovka.client.ClientHealth;
+import com.zimovka.clothing.BodyPart;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingLayer;
 import com.zimovka.clothing.Garment;
@@ -86,8 +87,7 @@ public final class ScreenEffectsOverlay implements IGuiOverlay {
             return 0;
         }
         float amount = 0.25F + health.frost() / 100 * 0.5F;
-        for (int row = 0; row < 4; row++) {
-            EquipmentSlot part = Wardrobe.part(row);
+        for (BodyPart part : BodyPart.values()) {
             if (wardrobe.get(ClothingLayer.UNDERWEAR, part).isEmpty()
                     && wardrobe.get(ClothingLayer.CLOTHING, part).isEmpty()) {
                 amount = Math.max(amount, 0.6F);
@@ -102,8 +102,8 @@ public final class ScreenEffectsOverlay implements IGuiOverlay {
         if (wardrobe == null || !player.level().isDay()) {
             return false;
         }
-        if (wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.HEAD).is(ModItems.of(Garment.SUN_GLASS))
-                || wardrobe.get(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD).is(ModItems.of(Garment.SUN_GLASS))) {
+        if (wardrobe.get(ClothingLayer.CLOTHING, BodyPart.HEAD).is(ModItems.of(Garment.SUN_GLASS))
+                || wardrobe.get(ClothingLayer.UNDERWEAR, BodyPart.HEAD).is(ModItems.of(Garment.SUN_GLASS))) {
             return false;
         }
         var look = player.getViewVector(1.0F);
