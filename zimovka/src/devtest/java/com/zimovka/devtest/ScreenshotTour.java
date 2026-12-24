@@ -416,7 +416,7 @@ public final class ScreenshotTour {
         });
         shot("23_sleeve");
         server(20, "a leather sleeve", player -> ClothingCapability.of(player)
-                .set(ClothingLayer.CLOTHING, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x8B2A1E)));
+                .set(ClothingLayer.CLOTHING, BodyPart.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x8B2A1E)));
         shot("23b_leather_sleeve");
         server(10, "the sweater again", player -> wear(player, dressed));
         step(20, "look from the front", () -> {
