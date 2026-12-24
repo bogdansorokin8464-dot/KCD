@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:filter_mask"
+    ]
+  },
+  "insulation": {
+    "cold": 1,
+    "heat": 0
+  }
+}

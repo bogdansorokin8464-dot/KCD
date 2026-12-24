@@ -29,7 +29,7 @@ public final class ModItems {
         for (Medicine medicine : Medicine.values()) {
             Item container = switch (medicine) {
                 case ANTISEPTIC, ANTIBIOTICS -> Items.GLASS_BOTTLE;
-                case HERBAL_TEA -> Items.BOWL;
+                case HERBAL_TEA, HONEY_TEA -> Items.BOWL;
                 default -> null;
             };
             MEDICINES.put(medicine, ITEMS.register(medicine.id(),

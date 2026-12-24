@@ -12,6 +12,9 @@ public final class HealthLogic {
     public static final int RESISTANCE_AFTER_RECOVERY = 300;
     public static final int BANDAGE_PROTECTION = 600;
     public static final int ANTISEPTIC_PROTECTION = 120;
+    public static final int COMPRESS_PROTECTION = 300;
+    /** Seconds of flu immunity a vaccine gives. */
+    public static final int VACCINE_PROTECTION = 3600;
     public static final int REST_SECONDS = 600;
 
     /** Settings of the server that change the rules. */
@@ -96,7 +99,7 @@ public final class HealthLogic {
         } else if (wet > 0.5F && temp <= 0) {
             gain = 0.15;
         }
-        gain *= (1 + wet) * (env.nearHeat() ? 0.25 : 1);
+        gain *= (1 + wet) * (env.nearHeat() ? 0.25 : 1) * (1 - 0.5F * health.acclimation());
         if (env.coldProof()) {
             gain = 0;
         }
@@ -110,7 +113,7 @@ public final class HealthLogic {
         // Freezing of hands and feet.
         double freezing = 0;
         if (temp <= -75) {
-            freezing += (0.5 + (-temp - 75) / 75 * 2) * (1 + wet * 0.5);
+            freezing += (0.5 + (-temp - 75) / 75 * 2) * (1 + wet * 0.5) * (1 - 0.4F * health.acclimation());
         }
         if (env.powderSnow()) {
             freezing += 2;
@@ -212,15 +215,36 @@ public final class HealthLogic {
         return catchDisease(health, Disease.POISONING, listener);
     }
 
-    /** A cough of a sick player nearby. */
+    /**
+     * A cough of a sick player nearby. A cold or the flu first hides: the case is there and
+     * already catching, but the symptoms and the message wait until the incubation is over.
+     */
     public static boolean tryCatch(PlayerHealth health, Disease disease, float chance, RandomSource random, Listener listener) {
-        return random.nextFloat() < chance * susceptibility(health) && catchDisease(health, disease, listener);
+        if (random.nextFloat() >= chance * susceptibility(health) || health.has(disease)
+                || health.resistanceSeconds(disease) > 0) {
+            return false;
+        }
+        health.setSeverity(disease, disease.onset());
+        if (disease == Disease.COLD || disease == Disease.FLU) {
+            health.get(disease).setIncubation(60 + random.nextInt(121));
+        } else {
+            listener.contracted(disease);
+        }
+        return true;
     }
 
     private static void progressDiseases(PlayerHealth health, Environment env, Rules rules, Listener listener) {
         for (Disease disease : Disease.values()) {
             PlayerHealth.Case active = health.get(disease);
             if (active == null) {
+                continue;
+            }
+            if (active.incubation() > 0) {
+                active.setIncubation(active.incubation() - 1);
+                health.setTrend(disease, 0);
+                if (active.incubation() == 0) {
+                    listener.contracted(disease);
+                }
                 continue;
             }
             float severity = active.severity();
@@ -247,6 +271,9 @@ public final class HealthLogic {
             } else {
                 health.setResistance(disease, RESISTANCE_AFTER_RECOVERY);
                 health.setImmunity(health.immunity() + 5);
+                health.recordSurvived(disease);
+                int aftermath = active.worstStage() >= 3 ? 600 : active.worstStage() == 2 ? 300 : 90;
+                health.setAftermath(Math.max(health.aftermathSeconds(), aftermath));
                 listener.recovered(disease);
             }
         }
@@ -288,6 +315,9 @@ public final class HealthLogic {
         }
         health.setProtection(health.protectionSeconds() - 1);
         health.setRested(health.restedSeconds() - 1);
+        health.setBleeding(health.bleedingSeconds() - 1);
+        health.setAftermath(health.aftermathSeconds() - 1);
+        health.setFracture(health.fractureSeconds() - 1);
     }
 
     private static void driftImmunity(PlayerHealth health, Environment env) {
@@ -315,6 +345,8 @@ public final class HealthLogic {
         switch (remedy) {
             case BANDAGE -> {
                 health.setProtection(Math.max(health.protectionSeconds(), BANDAGE_PROTECTION));
+                health.setBleeding(0);
+                health.setFracture(health.fractureSeconds() - 30);
                 if (health.stage(Disease.INFECTION) == 1) {
                     health.setSeverity(Disease.INFECTION, health.get(Disease.INFECTION).severity() - 10);
                     if (!health.has(Disease.INFECTION)) {
@@ -322,8 +354,24 @@ public final class HealthLogic {
                     }
                 }
             }
+            case PLANTAIN_COMPRESS -> {
+                health.setProtection(Math.max(health.protectionSeconds(), COMPRESS_PROTECTION));
+                health.setBleeding(0);
+                if (health.stage(Disease.INFECTION) == 1) {
+                    health.setSeverity(Disease.INFECTION, health.get(Disease.INFECTION).severity() - 5);
+                    if (!health.has(Disease.INFECTION)) {
+                        listener.recovered(Disease.INFECTION);
+                    }
+                }
+            }
             case ANTISEPTIC -> health.setProtection(Math.max(health.protectionSeconds(), ANTISEPTIC_PROTECTION));
             case HERBAL_TEA -> health.setImmunity(health.immunity() + 5);
+            case HONEY_TEA -> {
+                health.setImmunity(health.immunity() + 5);
+                health.setChill(health.chill() * 0.6F);
+            }
+            case VITAMINS -> health.setImmunity(health.immunity() + 15);
+            case FLU_VACCINE -> health.setResistance(Disease.FLU, VACCINE_PROTECTION);
             case ANTIBIOTICS -> health.setImmunity(health.immunity() - 10);
             default -> {
             }

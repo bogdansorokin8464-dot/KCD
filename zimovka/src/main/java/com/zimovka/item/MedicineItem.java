@@ -53,15 +53,16 @@ public class MedicineItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack stack) {
-        return medicine == Medicine.BANDAGE || medicine == Medicine.FROSTBITE_SALVE ? 40 : 32;
+        return medicine == Medicine.BANDAGE || medicine == Medicine.FROSTBITE_SALVE
+                || medicine == Medicine.PLANTAIN_COMPRESS || medicine == Medicine.COOLING_GEL ? 40 : 32;
     }
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
         return switch (medicine) {
-            case BANDAGE, FROSTBITE_SALVE -> UseAnim.BRUSH;
-            case FEVER_PILLS, ACTIVATED_CHARCOAL -> UseAnim.EAT;
-            case ANTISEPTIC, HERBAL_TEA, ANTIBIOTICS -> UseAnim.DRINK;
+            case BANDAGE, FROSTBITE_SALVE, PLANTAIN_COMPRESS, COOLING_GEL -> UseAnim.BRUSH;
+            case FEVER_PILLS, ACTIVATED_CHARCOAL, COUGH_DROPS, VITAMINS, PAINKILLERS, FLU_VACCINE -> UseAnim.EAT;
+            case ANTISEPTIC, HERBAL_TEA, ANTIBIOTICS, HONEY_TEA -> UseAnim.DRINK;
         };
     }
 

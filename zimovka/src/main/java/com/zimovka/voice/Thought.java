@@ -29,6 +29,11 @@ public enum Thought {
     ILL_INFECTION(Tone.PAIN, 3),
     WORSE(Tone.SICK, 4),
     RECOVERED(Tone.RELIEF, 4),
+    BLIZZARD(Tone.COLD, 3),
+    SNOW_EYES(Tone.PAIN, 3),
+    BLEEDING(Tone.PAIN, 3),
+    BROKEN(Tone.PAIN, 3),
+    AFTERMATH(Tone.SICK, 3),
     MEDICINE(Tone.CALM, 3),
     WARMED(Tone.RELIEF, 3),
     COOLED(Tone.RELIEF, 3),
@@ -58,7 +63,8 @@ public enum Thought {
 
     /** Urgent thoughts interrupt whatever is being said. */
     public boolean urgent() {
-        return this == DROWNING || this == CRITICAL || this == FREEZING || this == OVERHEATED || name().startsWith("ILL_");
+        return this == DROWNING || this == CRITICAL || this == FREEZING || this == OVERHEATED || this == BLIZZARD
+                || this == BLEEDING || name().startsWith("ILL_");
     }
 
     /** What is said when a disease is caught. */

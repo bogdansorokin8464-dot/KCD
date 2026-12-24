@@ -23,6 +23,9 @@ import java.util.List;
  * insulator data, which also puts it into the tooltip.
  */
 public class ClothingItem extends Item {
+    /** How worn the garment is, 0 (new) to 100 (threadbare), kept on the stack itself. */
+    public static final String WEAR_TAG = "zimovka_wear";
+
     private final Garment garment;
 
     public ClothingItem(Garment garment, Properties properties) {
@@ -32,6 +35,23 @@ public class ClothingItem extends Item {
 
     public Garment garment() {
         return garment;
+    }
+
+    /** The wear of a stack: years of cold and sickness eat the insulation down. */
+    public static int wearOf(ItemStack stack) {
+        var tag = stack.getTag();
+        return tag == null ? 0 : Math.min(100, Math.max(0, tag.getInt(WEAR_TAG)));
+    }
+
+    /** Adds wear; true when it grew. Repair is a crafting recipe with wool or leather. */
+    public static boolean addWear(ItemStack stack, int amount) {
+        int wear = wearOf(stack);
+        int next = Math.min(100, wear + amount);
+        if (next == wear) {
+            return false;
+        }
+        stack.getOrCreateTag().putInt(WEAR_TAG, next);
+        return true;
     }
 
     /** Puts the garment on; what was worn in its place comes into the hand. */
@@ -59,5 +79,9 @@ public class ClothingItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.zimovka.worn_as", Component.translatable(garment.layer().translationKey()))
                 .withStyle(ChatFormatting.GRAY));
+        int wear = wearOf(stack);
+        if (wear > 0) {
+            tooltip.add(Component.translatable("tooltip.zimovka.wear", wear).withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }

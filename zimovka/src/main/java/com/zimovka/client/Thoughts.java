@@ -8,6 +8,7 @@ import com.zimovka.health.PlayerHealth;
 import com.zimovka.voice.Condition;
 import com.zimovka.voice.Narrator;
 import com.zimovka.voice.Thought;
+import com.zimovka.world.Blizzard;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.RandomSource;
@@ -97,8 +98,12 @@ final class Thoughts {
             medicated |= health.isActive(medicine);
         }
         boolean drowning = player.isUnderWater() && player.getAirSupply() <= player.getMaxAirSupply() / 4;
+        boolean snowEyes = !player.level().isRainingAt(player.blockPosition()) && player.level().isDay()
+                && ClientHealth.bodyTemp() < 0 && player.getViewVector(1.0F).y < -0.05;
         return new Condition(ClientHealth.bodyTemp(), player.getHealth() / Math.max(1, player.getMaxHealth()),
                 player.getFoodData().getFoodLevel(), health.wetness(), drowning, ClientHealth.nearHeat(),
-                health.restedSeconds() > 0, medicated, illness);
+                health.restedSeconds() > 0, medicated, illness,
+                Blizzard.clientActive, health.bleedingSeconds() > 0, health.fractureSeconds() > 0,
+                health.aftermathSeconds() > 0);
     }
 }

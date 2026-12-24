@@ -25,7 +25,7 @@ public record SymptomProfile(float fever, float speed, float attackDamage, float
     public static final SymptomProfile HEALTHY = new SymptomProfile(0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, false, 0);
 
     public static SymptomProfile of(PlayerHealth health) {
-        if (health.cases().isEmpty()) {
+        if (health.cases().isEmpty() && health.aftermathSeconds() <= 0) {
             return HEALTHY;
         }
         float fever = 0;
@@ -44,6 +44,13 @@ public record SymptomProfile(float fever, float speed, float attackDamage, float
         float nausea = 0;
 
         for (var entry : health.cases().entrySet()) {
+            if (entry.getValue().incubation() > 0) {
+                // Nothing shows yet, except an occasional cough that can still pass it on.
+                if (entry.getKey() == Disease.COLD || entry.getKey() == Disease.FLU) {
+                    cough = shortest(cough, 90);
+                }
+                continue;
+            }
             int n = entry.getValue().stage();
             switch (entry.getKey()) {
                 case COLD -> {
@@ -101,6 +108,18 @@ public record SymptomProfile(float fever, float speed, float attackDamage, float
         }
         if (health.isActive(Medicine.FEVER_PILLS)) {
             fever = 0;
+        }
+        if (health.isActive(Medicine.COUGH_DROPS)) {
+            cough = 0;
+        }
+        if (health.isActive(Medicine.PAINKILLERS)) {
+            // The illness is still there; it only stops getting in the way quite so much.
+            speed = 1 - (1 - speed) * 0.4F;
+            mining = 1 - (1 - mining) * 0.4F;
+            attackSpeed = 1 - (1 - attackSpeed) * 0.4F;
+        }
+        if (health.aftermathSeconds() > 0) {
+            cough = cough == 0 ? 45 : shortest(cough, 45);
         }
         return new SymptomProfile(fever, Math.max(speed, 0.5F), attackDamage, attackSpeed, maxHealth,
                 Math.max(mining, 0.3F), coldDampening, heatDampening, healing, exhaustion,

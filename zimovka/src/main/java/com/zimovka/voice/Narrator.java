@@ -58,6 +58,15 @@ public final class Narrator {
                 return Thought.RECOVERED;
             }
         }
+        if (now.blizzard() && !before.blizzard()) {
+            return Thought.BLIZZARD;
+        }
+        if (now.bleeding() && !before.bleeding()) {
+            return Thought.BLEEDING;
+        }
+        if (now.broken() && !before.broken()) {
+            return Thought.BROKEN;
+        }
         if (now.food() <= 6 && before.food() > 6) {
             return Thought.STARVING;
         }
@@ -101,6 +110,10 @@ public final class Narrator {
         List<Thought> worries = new ArrayList<>();
         int body = BodyState.of(now.body()).level();
         add(worries, now.drowning(), Thought.DROWNING);
+        add(worries, now.blizzard(), Thought.BLIZZARD);
+        add(worries, now.bleeding(), Thought.BLEEDING);
+        add(worries, now.broken(), Thought.BROKEN);
+        add(worries, now.aftermath() && !illnessActive(now), Thought.AFTERMATH);
         add(worries, now.health() <= 0.25F, Thought.CRITICAL);
         add(worries, body <= -3, Thought.FREEZING);
         add(worries, body >= 3, Thought.OVERHEATED);
@@ -119,6 +132,15 @@ public final class Narrator {
         add(worries, now.food() > 6 && now.food() <= 12, Thought.HUNGRY);
         add(worries, now.nearHeat() && (body < 0 || now.wetness() >= 0.25F), Thought.BY_FIRE);
         return worries;
+    }
+
+    private static boolean illnessActive(Condition now) {
+        for (Disease disease : Disease.values()) {
+            if (now.stage(disease) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void add(List<Thought> worries, boolean bothers, Thought thought) {

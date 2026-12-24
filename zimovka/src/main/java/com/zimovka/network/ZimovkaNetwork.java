@@ -47,6 +47,19 @@ public final class ZimovkaNetwork {
                 .decoder(ClothingSyncPacket::decode)
                 .consumerMainThread(ClothingSyncPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(BlizzardSyncPacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BlizzardSyncPacket::encode)
+                .decoder(BlizzardSyncPacket::decode)
+                .consumerMainThread(BlizzardSyncPacket::handle)
+                .add();
+    }
+
+    /** Tells the client whether a snowstorm is blowing. */
+    public static void blizzard(ServerPlayer player, boolean active) {
+        if (player instanceof FakePlayer || player.connection == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BlizzardSyncPacket(active));
     }
 
     /** Asks the server, from the client, to switch the inventory to the disassembly tab. */

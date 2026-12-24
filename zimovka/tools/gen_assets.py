@@ -528,6 +528,41 @@ ITEMS = {
         "....ssssssss....", "..ssUUUFUUUUss..", "..sUUUFFFUUUUs..", "..ssUUUFUUUUss..",
         "..tsssssssssst..", "..tYYYYYYYYYYt..", "..tYZYYYYYYYyt..", "..tyyyyyyyyyyt..",
         "...tsssssssst...", "....tttttttt....", "................", "................"],
+    "cooling_gel": [
+        "................", "................", "................", ".....ssssss.....",
+        "....sUUUUUUss...", "...sUufFfUUUs...", "..siUfFffFUUis..", "..siUfFffFUUis..",
+        "..siUfFffUUUis..", "..siuFffUUUis...", "...suUUUUUs.....", "....ssssssss....",
+        "...tssFFFFFFt...", "..ttZZZZZZZZtt..", "...tttttttttt...", "................"],
+    "cough_drops": [
+        "................", "................", "................", "......LLL.......",
+        "......MMM.......", "......zzz.......", ".....zzazz......", "....zaaazzz.....",
+        "....zaazzzzz....", "....zaawwwwwz...", "....zawwrrwwz...", "....zwwrrrrwz...",
+        "....zwwrrwwz....", "....zaaaaaz.....", "....zzzzzzzz....", "................"],
+    "vitamins": [
+        "................", "................", "....YYYYYYYY....", "....yyyyyyyy....",
+        "....yyyyyyyy....", "...ffFFffFFFFf..", "...fFffFFxxxxf..", "...fFxxFFFFFff..",
+        "...fFxxxxxxFFF..", "...fFFxxxxxxxF..", "...ffFFFFFFff...", "...ffffffffff...", 
+        "....ffffffffff..", "................", "................", "................"],
+    "painkillers": [
+        "................", "................", ".....wwwww......", "....wwwwwww.....",
+        "....wwrrwww.....", "....wrrrrww.....", "...wwrwrrww.....", "...wwwrrrrw.....",
+        "...wwrrwrrw.....", "...wrrrrwww.....", "....wwwwww......", "....eqqqqeq.....",
+        "....eqqqqeq.....", ".....qqqqq......", "................", "................"],
+    "honey_tea": [
+        "................", "................", "................", "................",
+        "................", "....ssssssssss..", "....sznQzzQzst..", "....sQQQQQQQts..",
+        "....sQQQQQQQts..", "....sQQWWQQQts..", "....sQQQQQQtss..", "....sQQQQQQts...",
+        "....uuUUUUUUu...", ".....tttttttt...", "................", "................"],
+    "plantain_compress": [
+        "................", "...nnnnnnnnn....", "..nGGGnnGGGn....", ".nGGnnnGGnGn....",
+        ".GnnnGGGnnnG....", ".GnnnGGnnnGG....", ".GnnGGGGnGnG....", "..nnGGGGnnG.....",
+        "..nGGGnnGGGn....", "..nnGGGnnnGn....", "..nGGnnnGGGn....", "...nn.nnn.n.....",
+        "...n..n...n.....", "...n..n..n......", "................", "................"],
+    "flu_vaccine": [
+        "................", "................", "......ss........", "......ss........",
+        "......ss........", "....ssssssss....", "..ssuuuuuuuss...", "..suuUuuUUUus...",
+        "..suUUUuuuUus...", "..suuUUuuuUus...", "...suUUUUUus....", "....suuuuus.....",
+        ".....ssssss.....", "................", "................", "................"],
 }
 
 
@@ -568,6 +603,21 @@ CLOTHES = {
         "....dddddddd....", "....TTTdTTTT....", "....ddddTddd....", "....TTT..TTT....",
         "....ddd..ddd....", "....TTT..TTT....", "....ddd..ddd....", "....TTT..TTT....",
         "....ddd..ddd....", "....ddd..ddd....", "................", "................"],
+    "sun_glass": [
+        "................", "................", ".kkkkkkkkkkkkkk.", ".kkkkkkkkkkkkkk.", 
+        "..kkkkkkkkkkkk..", "..khhhhhhhhhhk..", "..khkkkkkkkhhk..", "..khhhhhhhhhhk..",
+        "..kkkhkkkkhkkk..", "...kkkkkkkkkk...", "................", "................",
+        "................", "................", "................", "................"],
+    "filter_mask": [
+        "................", "................", "................", ".....eeeeee.....",
+        "....ewwwwwwe....", "...ewwwrwwwe....", "...ewwwwwwe..e..", "..ewwwwttweee...",
+        "..ewwwtttewe....", "...ewwttwe......", "....eewwee......", ".....eeee.......",
+        "...ee....ee.....", "..eee....eee....", "................", "................"],
+    "waterproof_cloak": [
+        "................", "................", ".....uuuuuu.....", "....uuUUUUuu....",
+        "...uuuuuuuuuu...", "..uuuuuuuuuuuu..", "..uUUuUuUuUUuU..", "..uuuuuuuuuuuu..",
+        "..uUUuUuUuUUuU..", "..uuuuuuuuuuuu..", "..uUUuUuUuUUuU..", "...uuuuuuuuuu...",
+        "...uUUuUuUuUu...", "...uuuuuuuuu....", "....uuuuuuuu....", "...uuuuuuuuuu..."],
     "felt_boots": [
         "................", "................", "...HHH....HHH...", "...III....III...",
         "...HHH....HHH...", "...III....III...", "...III....III...", "...IIH....IIH...",

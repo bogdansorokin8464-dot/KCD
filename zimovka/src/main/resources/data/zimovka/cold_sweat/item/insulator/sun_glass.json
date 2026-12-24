@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:sun_glass"
+    ]
+  },
+  "insulation": {
+    "cold": 0,
+    "heat": 0
+  }
+}

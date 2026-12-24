@@ -15,9 +15,14 @@ import com.momosoftworks.coldsweat.data.codec.impl.RequirementHolder;
 import com.zimovka.ZimovkaMod;
 import com.zimovka.clothing.ClothingCapability;
 import com.zimovka.clothing.ClothingLayer;
+import com.zimovka.clothing.Garment;
 import com.zimovka.clothing.Wardrobe;
 import com.zimovka.config.ZimovkaClientConfig;
+import com.zimovka.health.HealthCapability;
+import com.zimovka.health.PlayerHealth;
 import com.zimovka.health.Surroundings;
+import com.zimovka.item.ClothingItem;
+import com.zimovka.registry.ModItems;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -84,6 +89,11 @@ public final class ColdSweatBridge {
                 }
             }
         }
+        if (isWinterKit(wardrobe)) {
+            own = own.plus(new Warmth(4, 2));
+        } else if (isThermalKit(wardrobe)) {
+            own = own.plus(new Warmth(2, 0));
+        }
         // Counted with the other things worn besides armor.
         if (own.cold() > 0) {
             event.setProperty("cold_curios", event.getProperty("cold_curios") + own.cold());
@@ -128,6 +138,18 @@ public final class ColdSweatBridge {
             cold += Math.min(defense, 20);
             heat += Math.min(defense, 20);
         }
+        // Soaked clothes and threadbare ones hold less warmth than dry and whole ones.
+        PlayerHealth health = HealthCapability.of(player);
+        if (health != null && health.wetness() > 0) {
+            double factor = 1 - 0.35 * health.wetness();
+            cold *= factor;
+            heat *= factor;
+        }
+        if (stack.getItem() instanceof ClothingItem) {
+            double factor = 1 - ClothingItem.wearOf(stack) / 200.0;
+            cold *= factor;
+            heat *= factor;
+        }
         return new Warmth(cold, heat);
     }
 
@@ -166,7 +188,32 @@ public final class ColdSweatBridge {
         for (int row = 0; row < 4; row++) {
             cold += warmth(player, wardrobe.get(layer, Wardrobe.part(row))).cold();
         }
+        if (layer == ClothingLayer.CLOTHING && isWinterKit(wardrobe)) {
+            cold += 4;
+        } else if (layer == ClothingLayer.UNDERWEAR && isThermalKit(wardrobe)) {
+            cold += 2;
+        }
         return cold;
+    }
+
+    private static boolean wearing(Wardrobe wardrobe, ClothingLayer layer, EquipmentSlot part, Garment garment) {
+        return wardrobe.get(layer, part).is(ModItems.of(garment));
+    }
+
+    /** The polar outfit whole: fur hat, long coat, snow pants and tall boots. Layers add up. */
+    private static boolean isWinterKit(Wardrobe wardrobe) {
+        return wearing(wardrobe, ClothingLayer.CLOTHING, EquipmentSlot.HEAD, Garment.USHANKA)
+                && wearing(wardrobe, ClothingLayer.CLOTHING, EquipmentSlot.CHEST, Garment.WINTER_COAT)
+                && wearing(wardrobe, ClothingLayer.CLOTHING, EquipmentSlot.LEGS, Garment.SNOW_PANTS)
+                && wearing(wardrobe, ClothingLayer.CLOTHING, EquipmentSlot.FEET, Garment.WINTER_BOOTS);
+    }
+
+    /** The full thermal underwear: knit cap, flannel shirt, long johns and wool socks. */
+    private static boolean isThermalKit(Wardrobe wardrobe) {
+        return wearing(wardrobe, ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD, Garment.KNIT_CAP)
+                && wearing(wardrobe, ClothingLayer.UNDERWEAR, EquipmentSlot.CHEST, Garment.FLANNEL_SHIRT)
+                && wearing(wardrobe, ClothingLayer.UNDERWEAR, EquipmentSlot.LEGS, Garment.LONG_JOHNS)
+                && wearing(wardrobe, ClothingLayer.UNDERWEAR, EquipmentSlot.FEET, Garment.WOOL_SOCKS);
     }
 
     /** Chameleon armor gives players an empty model, and Cold Sweat draws it itself from the armor slots. */

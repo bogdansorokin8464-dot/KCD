@@ -19,28 +19,34 @@ import java.util.Map;
  * @param illness   stage of every active disease
  */
 public record Condition(float body, float health, int food, float wetness, boolean drowning, boolean nearHeat,
-                        boolean rested, boolean medicated, Map<Disease, Integer> illness) {
+                        boolean rested, boolean medicated, Map<Disease, Integer> illness,
+                        boolean blizzard, boolean bleeding, boolean broken, boolean aftermath) {
 
-    public static final Condition WELL = new Condition(0, 1, 20, 0, false, false, false, false, Map.of());
+    public static final Condition WELL = new Condition(0, 1, 20, 0, false, false, false, false, Map.of(),
+            false, false, false, false);
 
     public int stage(Disease disease) {
         return illness.getOrDefault(disease, 0);
     }
 
     public Condition withBody(float value) {
-        return new Condition(value, health, food, wetness, drowning, nearHeat, rested, medicated, illness);
+        return new Condition(value, health, food, wetness, drowning, nearHeat, rested, medicated, illness,
+                blizzard, bleeding, broken, aftermath);
     }
 
     public Condition withHealth(float value) {
-        return new Condition(body, value, food, wetness, drowning, nearHeat, rested, medicated, illness);
+        return new Condition(body, value, food, wetness, drowning, nearHeat, rested, medicated, illness,
+                blizzard, bleeding, broken, aftermath);
     }
 
     public Condition withFood(int value) {
-        return new Condition(body, health, value, wetness, drowning, nearHeat, rested, medicated, illness);
+        return new Condition(body, health, value, wetness, drowning, nearHeat, rested, medicated, illness,
+                blizzard, bleeding, broken, aftermath);
     }
 
     public Condition withWetness(float value) {
-        return new Condition(body, health, food, value, drowning, nearHeat, rested, medicated, illness);
+        return new Condition(body, health, food, value, drowning, nearHeat, rested, medicated, illness,
+                blizzard, bleeding, broken, aftermath);
     }
 
     /** The same condition with a disease at a stage; stage 0 takes it away. */
@@ -52,6 +58,7 @@ public record Condition(float body, float health, int food, float wetness, boole
         } else {
             changed.remove(disease);
         }
-        return new Condition(body, health, food, wetness, drowning, nearHeat, rested, medicated, changed);
+        return new Condition(body, health, food, wetness, drowning, nearHeat, rested, medicated, changed,
+                blizzard, bleeding, broken, aftermath);
     }
 }

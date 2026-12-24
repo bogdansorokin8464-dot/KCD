@@ -14,9 +14,14 @@ public final class PlayerHealth {
     public static final class Case {
         private float severity;
         private float trend;
+        /** Seconds of the hidden incubation after catching the illness by cough: no symptoms yet. */
+        private int incubation;
+        /** The worst stage this case has reached, for what it leaves behind after recovery. */
+        private int worstStage;
 
         private Case(float severity) {
             this.severity = severity;
+            this.worstStage = Disease.stage(severity);
         }
 
         public float severity() {
@@ -31,11 +36,29 @@ public final class PlayerHealth {
         public float trend() {
             return trend;
         }
+
+        public int incubation() {
+            return incubation;
+        }
+
+        void setIncubation(int seconds) {
+            incubation = Math.max(0, seconds);
+        }
+
+        public int worstStage() {
+            return worstStage;
+        }
+
+        void seeStage() {
+            worstStage = Math.max(worstStage, Disease.stage(severity));
+        }
     }
 
     private final EnumMap<Disease, Case> cases = new EnumMap<>(Disease.class);
     private final EnumMap<Medicine, Integer> medicine = new EnumMap<>(Medicine.class);
     private final EnumMap<Disease, Integer> resistance = new EnumMap<>(Disease.class);
+    /** How many times each disease has been survived and cured: the diary's chronicle. */
+    private final EnumMap<Disease, Integer> survived = new EnumMap<>(Disease.class);
 
     private float immunity = DEFAULT_IMMUNITY;
     /** Exposure meters from 0 to 100; a full meter may make the player ill. */
@@ -48,6 +71,14 @@ public final class PlayerHealth {
     private int protection;
     /** Seconds of the bonus a full night of sleep gives. */
     private int rested;
+    /** Seconds of bleeding from an open wound: it stops on its own, or at once under a bandage. */
+    private int bleeding;
+    /** Seconds of lingering cough and weakness after a serious illness is cured. */
+    private int aftermath;
+    /** Seconds a fracture or bad sprain needs to mend. */
+    private int fracture;
+    /** How used to the cold the body is, 0 to 1: living in it turns the chill down. */
+    private float acclimation;
 
     // Not saved: timers of the symptoms.
     int coughCooldown;
@@ -90,6 +121,7 @@ public final class PlayerHealth {
             cases.put(disease, new Case(clamped));
         } else {
             active.severity = clamped;
+            active.seeStage();
         }
     }
 
@@ -205,6 +237,52 @@ public final class PlayerHealth {
         rested = Math.max(0, seconds);
     }
 
+    public int bleedingSeconds() {
+        return bleeding;
+    }
+
+    public void setBleeding(int seconds) {
+        bleeding = Math.max(0, seconds);
+    }
+
+    public int aftermathSeconds() {
+        return aftermath;
+    }
+
+    public void setAftermath(int seconds) {
+        aftermath = Math.max(0, seconds);
+    }
+
+    public int fractureSeconds() {
+        return fracture;
+    }
+
+    public void setFracture(int seconds) {
+        fracture = Math.max(0, seconds);
+    }
+
+    public float acclimation() {
+        return acclimation;
+    }
+
+    public void setAcclimation(float value) {
+        acclimation = Mth.clamp(value, 0, 1);
+    }
+
+    /** How many times the disease was beaten and cured. */
+    public int survived(Disease disease) {
+        return survived.getOrDefault(disease, 0);
+    }
+
+    public void recordSurvived(Disease disease) {
+        survived.merge(disease, 1, Integer::sum);
+    }
+
+    /** Every survived count, for the diary. */
+    public Map<Disease, Integer> survivedAll() {
+        return survived;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         CompoundTag diseases = new CompoundTag();
@@ -212,6 +290,8 @@ public final class PlayerHealth {
             CompoundTag entry = new CompoundTag();
             entry.putFloat("severity", active.severity);
             entry.putFloat("trend", active.trend);
+            entry.putInt("incubation", active.incubation);
+            entry.putInt("worst", active.worstStage);
             diseases.put(disease.id(), entry);
         });
         tag.put("diseases", diseases);
@@ -228,6 +308,13 @@ public final class PlayerHealth {
         tag.putFloat("wetness", wetness);
         tag.putInt("protection", protection);
         tag.putInt("rested", rested);
+        tag.putInt("bleeding", bleeding);
+        tag.putInt("aftermath", aftermath);
+        tag.putInt("fracture", fracture);
+        tag.putFloat("acclimation", acclimation);
+        CompoundTag chronicle = new CompoundTag();
+        survived.forEach((disease, times) -> chronicle.putInt(disease.id(), times));
+        tag.put("survived", chronicle);
         return tag;
     }
 
@@ -243,6 +330,14 @@ public final class PlayerHealth {
                 CompoundTag entry = diseases.getCompound(disease.id());
                 setSeverity(disease, entry.getFloat("severity"));
                 setTrend(disease, entry.getFloat("trend"));
+                Case active = cases.get(disease);
+                if (active != null) {
+                    active.setIncubation(entry.getInt("incubation"));
+                    int worst = entry.getInt("worst");
+                    if (worst > 0) {
+                        active.worstStage = worst;
+                    }
+                }
             }
             setResistance(disease, immune.getInt(disease.id()));
         }
@@ -256,5 +351,17 @@ public final class PlayerHealth {
         setWetness(tag.getFloat("wetness"));
         setProtection(tag.getInt("protection"));
         setRested(tag.getInt("rested"));
+        setBleeding(tag.getInt("bleeding"));
+        setAftermath(tag.getInt("aftermath"));
+        setFracture(tag.getInt("fracture"));
+        setAcclimation(tag.getFloat("acclimation"));
+        survived.clear();
+        CompoundTag chronicle = tag.getCompound("survived");
+        for (Disease disease : Disease.values()) {
+            int times = chronicle.getInt(disease.id());
+            if (times > 0) {
+                survived.put(disease, times);
+            }
+        }
     }
 }

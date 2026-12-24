@@ -1,7 +1,12 @@
 package com.zimovka.health;
 
+import com.zimovka.clothing.ClothingCapability;
+import com.zimovka.clothing.ClothingLayer;
+import com.zimovka.clothing.Garment;
+import com.zimovka.clothing.Wardrobe;
 import com.zimovka.compat.ColdSweatBridge;
 import com.zimovka.config.ZimovkaConfig;
+import com.zimovka.registry.ModItems;
 import com.zimovka.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -104,7 +110,13 @@ public final class Symptoms {
             }
             PlayerHealth target = HealthCapability.of(other);
             if (target != null) {
-                HealthLogic.tryCatch(target, disease, chance, other.getRandom(), new Notifier(other, target));
+                float caught = chance;
+                Wardrobe wardrobe = ClothingCapability.of(other);
+                if (wardrobe != null && (wardrobe.get(ClothingLayer.CLOTHING, EquipmentSlot.HEAD).is(ModItems.of(Garment.FILTER_MASK))
+                        || wardrobe.get(ClothingLayer.UNDERWEAR, EquipmentSlot.HEAD).is(ModItems.of(Garment.FILTER_MASK)))) {
+                    caught *= 0.3F;
+                }
+                HealthLogic.tryCatch(target, disease, caught, other.getRandom(), new Notifier(other, target));
             }
         }
     }

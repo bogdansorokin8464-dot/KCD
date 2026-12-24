@@ -129,6 +129,10 @@ public class JournalScreen extends Screen {
                 health.immunity() < 40 ? Hud.WARN : Hud.TEXT);
         value(graphics, Icon.SMALL_DROPLET, x + 132, y + 12, "status.zimovka.wetness",
                 Math.round(health.wetness() * 100) + "%", health.wetness() > 0.5F ? Hud.COLD : Hud.TEXT);
+        if (health.acclimation() > 0.05F) {
+            value(graphics, Icon.SMALL_SNOWFLAKE, x, y + 24, "screen.zimovka.helps.acclimated",
+                    Math.round(health.acclimation() * 100) + "%", Hud.TEXT);
+        }
 
         // What helps the body fight back.
         Hud.text(graphics, Component.translatable("screen.zimovka.helps"), x, top + 54, Hud.TEXT);
@@ -142,6 +146,17 @@ public class JournalScreen extends Screen {
         Hud.separator(graphics, left + 7, top + 78, WIDTH - 14);
 
         int row = top + 83;
+        if (!health.survivedAll().isEmpty()) {
+            Hud.text(graphics, Component.translatable("screen.zimovka.chronicle"), x, row, Hud.FAINT);
+            StringBuilder line = new StringBuilder();
+            health.survivedAll().forEach((disease, times) -> {
+                if (line.length() > 0) line.append(", ");
+                line.append(Component.translatable("screen.zimovka.chronicle.line",
+                        disease.displayName().getString(), times).getString());
+            });
+            Hud.text(graphics, Component.literal(line.toString()), x, row + 12, Hud.GRAY);
+            row += 24;
+        }
         if (health.cases().isEmpty()) {
             Hud.icon(graphics, Icon.CHECK, x, row);
             Hud.text(graphics, Component.translatable("screen.zimovka.healthy"), x + 12, row + 1, Hud.GOOD);
