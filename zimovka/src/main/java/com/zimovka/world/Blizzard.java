@@ -32,7 +32,7 @@ public final class Blizzard {
         long next;
 
         static Data of(ServerLevel level) {
-            return level.getDataStorage().computeIfAbsent(Data::new, Data::load, ZimovkaMod.MOD_ID + "_blizzard");
+            return level.getDataStorage().computeIfAbsent(Data::load, Data::new, ZimovkaMod.MOD_ID + "_blizzard");
         }
 
         private static Data load(CompoundTag tag) {
@@ -53,8 +53,7 @@ public final class Blizzard {
     /** Whether a storm is blowing in this level right now. */
     public static boolean isActive(Level level) {
         if (level instanceof ServerLevel server) {
-            Data data = server.getDataStorage().get(Data.class, ZimovkaMod.MOD_ID + "_blizzard");
-            return data != null && level.getGameTime() < data.until;
+            return level.getGameTime() < Data.of(server).until;
         }
         return clientActive && level.isClientSide();
     }

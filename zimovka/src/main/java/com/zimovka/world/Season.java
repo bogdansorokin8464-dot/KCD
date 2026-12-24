@@ -67,7 +67,7 @@ public final class Season {
         boolean announced;
 
         static Data of(ServerLevel level) {
-            return level.getDataStorage().computeIfAbsent(Data::new, Data::load, ZimovkaMod.MOD_ID + "_season");
+            return level.getDataStorage().computeIfAbsent(Data::load, Data::new, ZimovkaMod.MOD_ID + "_season");
         }
 
         private static Data load(CompoundTag tag) {
