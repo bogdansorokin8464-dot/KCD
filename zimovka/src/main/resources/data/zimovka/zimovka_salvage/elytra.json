@@ -1,0 +1,12 @@
+{
+  "input": {
+    "item": "minecraft:elytra"
+  },
+  "tool": "shears",
+  "results": [
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 4
+    }
+  ]
+}

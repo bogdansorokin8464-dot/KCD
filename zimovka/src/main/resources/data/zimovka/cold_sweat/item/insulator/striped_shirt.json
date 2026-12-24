@@ -1,0 +1,12 @@
+{
+  "type": "armor",
+  "item": {
+    "items": [
+      "zimovka:striped_shirt"
+    ]
+  },
+  "insulation": {
+    "cold": 3,
+    "heat": 0
+  }
+}

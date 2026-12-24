@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "tag": "zimovka:fat"
+    },
+    {
+      "tag": "zimovka:tea_herbs"
+    }
+  ],
+  "result": {
+    "item": "zimovka:frostbite_salve",
+    "count": 2
+  }
+}

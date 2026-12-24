@@ -1,0 +1,16 @@
+{
+  "input": {
+    "item": "minecraft:suspicious_stew"
+  },
+  "results": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "item": "minecraft:red_mushroom"
+    }
+  ]
+}

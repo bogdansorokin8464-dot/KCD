@@ -1,0 +1,131 @@
+name: Zimovka
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'zimovka/**'
+      - '.github/workflows/zimovka.yml'
+  pull_request:
+    paths:
+      - 'zimovka/**'
+      - '.github/workflows/zimovka.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+env:
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  build:
+    name: Build mod jar
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: zimovka
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java 17 and 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: |
+            17
+            21
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build
+        id: build
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace 2>&1 | tee build.log
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: zimovka-mod
+          path: zimovka/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Report build failure
+        if: failure() && steps.build.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/report.py log report-build build.log
+
+      # Server tests of the disease rules, items, recipes and the Cold Sweat link.
+      - name: GameTests
+        id: gametest
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer --stacktrace 2>&1 | tee gametest.log
+
+      - name: Report GameTests
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/report.py log report-gametest gametest.log
+
+      # The jar is tried the way a player installs it: a real Forge server, Cold Sweat and our jar.
+      - name: Server smoke test
+        id: production
+        if: always() && steps.build.outcome == 'success'
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          bash ci/production_server.sh 2>&1 | tee production.log
+
+      - name: Report server smoke test
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/report.py log report-production production.log
+
+      # A real client under a virtual display walks through the HUD and saves screenshots.
+      - name: Screenshots
+        id: screenshots
+        if: always() && steps.build.outcome == 'success'
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+          mkdir -p run-screenshots/config
+          cp ci/options.txt run-screenshots/options.txt
+          echo 'earlyWindowControl = false' > run-screenshots/config/fml.toml
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runScreenshots --stacktrace 2>&1 | tee screenshots.log
+          ls run-screenshots/screenshots/18_back_in_inventory.png run-screenshots/screenshots/24_third_person.png run-screenshots/screenshots/13_inventory_recipe_book.png
+
+      - name: Upload screenshots
+        if: always() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: zimovka-screenshots
+          path: zimovka/run-screenshots/screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Report screenshots
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 ci/report.py log report-screenshots screenshots.log run-screenshots/logs/latest.log
+          pip install -q pillow
+          if ls run-screenshots/screenshots/*.png >/dev/null 2>&1; then
+            python3 ci/to_jpeg.py run-screenshots/screenshots
+            python3 ci/report.py files run-screenshots/screenshots/*.jpg
+          fi

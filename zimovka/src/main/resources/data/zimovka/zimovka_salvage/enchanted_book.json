@@ -1,0 +1,14 @@
+{
+  "input": {
+    "item": "minecraft:enchanted_book"
+  },
+  "results": [
+    {
+      "item": "minecraft:paper",
+      "count": 3
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ]
+}

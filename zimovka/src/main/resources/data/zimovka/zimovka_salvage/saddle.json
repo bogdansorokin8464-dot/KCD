@@ -1,0 +1,19 @@
+{
+  "input": {
+    "item": "minecraft:saddle"
+  },
+  "tool": "shears",
+  "results": [
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:string",
+      "count": 2
+    }
+  ]
+}

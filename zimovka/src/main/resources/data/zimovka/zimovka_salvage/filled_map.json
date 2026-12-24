@@ -1,0 +1,14 @@
+{
+  "input": {
+    "item": "minecraft:filled_map"
+  },
+  "results": [
+    {
+      "item": "minecraft:paper",
+      "count": 8
+    },
+    {
+      "item": "minecraft:compass"
+    }
+  ]
+}

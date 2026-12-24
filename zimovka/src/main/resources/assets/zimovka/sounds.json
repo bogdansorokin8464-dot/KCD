@@ -1,0 +1,8 @@
+{
+  "cough": {
+    "subtitle": "subtitles.zimovka.cough",
+    "sounds": [
+      "zimovka:cough"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "input": {
+    "item": "minecraft:bell"
+  },
+  "tool": "pickaxe",
+  "results": [
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 5
+    }
+  ]
+}

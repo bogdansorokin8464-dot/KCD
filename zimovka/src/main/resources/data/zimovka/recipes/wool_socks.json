@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "tag": "forge:string"
+    }
+  },
+  "result": {
+    "item": "zimovka:wool_socks"
+  }
+}
